@@ -194,9 +194,125 @@ window.buildJerusalemEarlyModels = function (T, box, cylinder, xz, ll, elevAt) {
     box(1,.22,1,x,porticoHeight-.12,z,bronze,firstTemple);
   }
 
+  // The SUP Bible phase envelopes remain the only plan constraints. The streets,
+  // roof footprints and masonry heights below are illustrative urban massing.
+  const unitBox = new T.BoxGeometry();
+  const massingMaterial = new T.MeshStandardMaterial({roughness: .92});
+  const ground = (x, z) => elevAt(...ll(x, z));
+  function massing(name, build) {
+    const parts = [];
+    build((x, y, z, w, h, d, angle, color) => parts.push({x, y, z, w, h, d, angle, color}));
+    const mesh = new T.InstancedMesh(unitBox, massingMaterial, parts.length);
+    const dummy = new T.Object3D();
+    const tint = new T.Color();
+    for (const [i, part] of parts.entries()) {
+      dummy.position.set(part.x, part.y, part.z);
+      dummy.scale.set(part.w, part.h, part.d);
+      dummy.rotation.y = part.angle;
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setColorAt(i, tint.setHex(part.color));
+    }
+    mesh.name = name;
+    return mesh;
+  }
+  function walk(coordinates, spacing, visit) {
+    const path = coordinates.map(point => xz(...point));
+    for (let i = 1, offset = spacing / 2; i < path.length; i++) {
+      const [x, z] = path[i - 1], [endX, endZ] = path[i];
+      const length = Math.hypot(endX - x, endZ - z);
+      const dx = (endX - x) / length, dz = (endZ - z) / length;
+      for (; offset < length; offset += spacing) visit(x + dx * offset, z + dz * offset, dx, dz);
+      offset -= length;
+    }
+  }
+  function inside(x, z, polygon) {
+    let hit = false;
+    for (let i = 1; i < polygon.length; i++) {
+      const [a, b] = polygon[i - 1], [c, d] = polygon[i];
+      if ((b > z) !== (d > z) && x < a + (z - b) * (c - a) / (d - b)) hit = !hit;
+    }
+    return hit;
+  }
+  function buildNeighborhood(name, extent, route, clearings) {
+    const polygon = extent.map(point => xz(...point));
+    const roofColors = [0xb88b62, 0xc8a47a, 0xd3b18c, 0xa67e59];
+    return massing(name, add => {
+      let seed = 181;
+      const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
+      function building(x, z, width, depth, height, angle, color, dx, dz) {
+        const platform = Math.max(ground(x,z), ground(x-dx*depth/2,z-dz*depth/2), ground(x+dx*depth/2,z+dz*depth/2));
+        const foundation = platform - Math.min(ground(x,z),ground(x-dx*depth/2,z-dz*depth/2),ground(x+dx*depth/2,z+dz*depth/2)) + 2;
+        add(x, platform + (height-foundation)/2, z, width, height+foundation, depth, angle, 0xcfb99c);
+        add(x, platform+height, z, width+.32, .32, depth+.32, angle, color);
+      }
+      walk(route, 5, (x,z,dx,dz) => {
+        add(x,ground(x,z)+.15,z,3.4,.25,5.2,Math.atan2(dx,dz),0xb5a086);
+      });
+      walk(route, 13, (x,z,dx,dz) => {
+        const angle = Math.atan2(dx,dz);
+        for (const side of [-1,1]) {
+          for (const offset of [8,20,32,44,56,68]) {
+            if (random() < (offset > 32 ? .52 : .17)) continue;
+            const w = 6 + random()*4, d = 6 + random()*4;
+            const lateral = side*(offset+(random()-.5)*4);
+            const forward = (random()-.5)*5;
+            const xc = x + dz*lateral + dx*forward, zc = z - dx*lateral + dz*forward;
+            if (clearings.some(([cx,cz,r]) => Math.hypot(xc-cx,zc-cz)<r)) continue;
+            if (![-1,1].every(f => [-1,1].every(g =>
+              inside(xc+dz*f*(w/2+4)+dx*g*(d/2+2),zc-dx*f*(w/2+4)+dz*g*(d/2+2),polygon)))) continue;
+            if (Math.abs(ground(xc+dz*w/2,zc-dx*w/2)-ground(xc-dz*w/2,zc+dx*w/2)) > 5) continue;
+            const color = roofColors[Math.floor(random()*roofColors.length)];
+            const height = 3.1+random()*2.5;
+            const buildingAngle = angle+(random()-.5)*.28;
+            if (random() < .27) {
+              building(xc-dz*w*.18,zc+dx*w*.18,w*.62,d,height,buildingAngle,color,dx,dz);
+              building(xc+dz*w*.32+dx*d*.26,zc-dx*w*.32+dz*d*.26,w*.38,d*.48,height-.8,buildingAngle,color,dx,dz);
+            } else {
+              building(xc,zc,w,d,height,buildingAngle,color,dx,dz);
+            }
+          }
+        }
+      });
+    });
+  }
+  function cityWalls(name, polygon) {
+    return massing(name, add => {
+      walk(polygon, 5, (x,z,dx,dz) => {
+        const y = ground(x,z), angle = Math.atan2(dx,dz);
+        add(x,y+.10,z,2.7,3.7,5.5,angle,0xbeb1a2);
+        add(x,y+1.95,z,2.9,.22,5.35,angle,0xe2ccb1);
+      });
+    });
+  }
+  const davidWalls = cityWalls('SUP Bible · David wall hypothesis', outlines.david);
+  const solomonWalls = cityWalls('SUP Bible · Solomon wall hypothesis', outlines.solomon);
+  const davidTown = buildNeighborhood('David ridge · illustrative dwellings', outlines.david, [
+    [35.23517,31.77139], [35.23533,31.77207], [35.23554,31.77308],
+    [35.23563,31.77392], [35.23566,31.77474], [35.23568,31.77540]
+  ], [[areaGX,areaGZ,32]]);
+  const royalSite = [35.23594,31.77691];
+  const [royalX,royalZ] = xz(...royalSite);
+  const solomonTown = buildNeighborhood('Ophel · illustrative dwellings', outlines.solomon, [
+    [35.23568,31.77529], [35.23580,31.77587], [35.23591,31.77648],
+    [35.23594,31.77691], [35.23598,31.77739], templeSite
+  ], [[royalX,royalZ,28],[templeX,templeZ,37]]);
+  const royalCourt = massing('Royal and temple precincts · schematic setting', add => {
+    const y = ground(royalX,royalZ);
+    add(royalX,y-2,royalZ,44,5,35,0,0xbda584);
+    add(royalX-10,y+2,royalZ+2,17,9,25,0,0xe3c8a4);
+    add(royalX+10,y+1,royalZ+8,14,6,11,0,0xd9c09d);
+    add(royalX+6,y-1,royalZ-10,23,5,4,0,0xccaa83);
+    // Small forecourt for visual context, with no Herodian retaining platform.
+    const templeCourtY = firstTemple.position.y-1.2;
+    add(templeX+10,templeCourtY-1.4,templeZ,58,3,36,0,0xdcc6a5);
+  });
+
   const worldPoint = (group, x, y, z) => group.localToWorld(new T.Vector3(x,y,z));
   return {
     davidOutline, solomonOutline, areaG, firstTemple, exterior,
+    davidTown, solomonTown, davidWalls, solomonWalls, royalCourt,
+    royalLabel: new T.Vector3(royalX, ground(royalX,royalZ)+9, royalZ),
     areaGLabel: worldPoint(areaG,0,19,0),
     templeLabel: worldPoint(firstTemple,0,height+2,0),
     rooms: [
