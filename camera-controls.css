@@ -1,0 +1,73 @@
+.atlas-camera {
+  position: fixed;
+  z-index: 12;
+  inset-inline-end: max(12px, env(safe-area-inset-right));
+  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  color: #213e3b;
+  font: 600 14px/1.35 system-ui, sans-serif;
+}
+.atlas-camera > summary,
+.atlas-camera-panel {
+  background: #fffdf6;
+  border: 1px solid #c7d2ca;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px #13282328;
+}
+.atlas-camera > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 66px;
+  min-height: 44px;
+  padding: 0 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.atlas-camera > summary::-webkit-details-marker { display: none; }
+.atlas-camera-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + 6px);
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  padding: 8px;
+}
+.atlas-camera-arrows { display: flex; flex-wrap: wrap; gap: 4px; }
+.atlas-camera button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #c7d2ca;
+  border-radius: 6px;
+  background: #fffdf6;
+  color: inherit;
+  font: 700 19px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.atlas-camera button:hover:not(:disabled),
+.atlas-camera[open] > summary { background: #eaf0e9; }
+.atlas-camera button:disabled { opacity: .45; cursor: default; }
+.atlas-camera :is(button, summary, input):focus-visible { outline: 2px solid #315e58; outline-offset: 2px; }
+.atlas-camera [hidden] { display: none !important; }
+.atlas-camera fieldset {
+  margin: 7px 0 0;
+  padding: 3px 0 0;
+  border: 0;
+  border-block-start: 1px solid #d8ded8;
+}
+.atlas-camera legend,
+.atlas-camera .atlas-camera-fixed { padding: 0 3px; font-size: 12px; }
+.atlas-camera .atlas-camera-fixed { margin: 7px 0 0; }
+.atlas-camera label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  margin-inline-end: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.atlas-camera input { accent-color: #315e58; }

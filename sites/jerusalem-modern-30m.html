@@ -13,7 +13,10 @@
 #footPaths{fill:#dce3e0;fill-opacity:.57;stroke:#263c42;stroke-width:.58;stroke-opacity:.8;stroke-linejoin:round}
 #deckBorder{fill:#caa570;fill-opacity:.14;stroke:#e5bb71;stroke-width:2;stroke-linejoin:round}
 label input{accent-color:#e4c47d}
-</style><main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>예루살렘 · 성전산에서 감람산까지</h1><p>한 화면에 보는 성전산, 기드론 골짜기, 감람산 능선 · 현대 표면고도와 실제 건물 윤곽</p></header>
+</style>
+<link rel="stylesheet" href="../camera-controls.css">
+<script src="../camera-controls.js"></script>
+<main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>예루살렘 · 성전산에서 감람산까지</h1><p>한 화면에 보는 성전산, 기드론 골짜기, 감람산 능선 · 현대 표면고도와 실제 건물 윤곽</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">성전산</button><button data-view="centre">기드론 · 감람산</button><button data-view="south">다윗성 · 실로암</button><button id="top">정면 ↔ 위에서</button></nav>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="cityLines" aria-hidden="true"><path id="footPaths"/><path id="deckBorder"/></svg><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><div class="legend">표면 고도(m)<div class="bar"></div>500　　　　　 840</div><div id="status" class="fail" hidden></div></section>
 <div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="2" selected>강조 ×2</option><option value="3">강조 ×3</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="buildings" type="checkbox" checked> 현대 건물 윤곽 (확보 구역)</label><label><input id="deckOutline" type="checkbox" checked> 성전산 외곽</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
@@ -129,8 +132,11 @@ c.addEventListener('wheel',e=>{e.preventDefault();adj(Math.exp(-Math.sign(e.delt
 const pts=new Map();
 const dist=()=>{const [a,b]=[...pts.values()];return Math.max(6,Math.hypot(a.x-b.x,a.y-b.y));};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});};
+const atlasCamera=window.AtlasCamera.attach({
+  rotate(dx,dy){angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));rerender();}
+});
 c.onpointermove=e=>{const old=pts.get(e.pointerId);if(!old)return;const d=pts.size===2?dist():0,dx=e.clientX-old.x,dy=e.clientY-old.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(d){adj(dist()/d);return;}
-if(e.shiftKey){const sl=.013/zoom;cx+=(-dx*Math.cos(angle)-dy*Math.sin(angle))*sl;cy+=(-dx*Math.sin(angle)+dy*Math.cos(angle))*sl;}else{angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));}rerender();};
+if(e.shiftKey){const sl=.013/zoom;cx+=(-dx*Math.cos(angle)-dy*Math.sin(angle))*sl;cy+=(-dx*Math.sin(angle)+dy*Math.cos(angle))*sl;rerender();}else{atlasCamera.drag(dx,dy);}};
 c.onpointerup=c.onpointercancel=e=>pts.delete(e.pointerId);
 c.onkeydown=e=>{switch(e.key){case 'ArrowLeft':angle-=.15;break;case 'ArrowRight':angle+=.15;break;case 'ArrowUp':tilt=Math.min(1,tilt+.08);break;case 'ArrowDown':tilt=Math.max(.2,tilt-.08);break;case '+':case '=':adj(1.2);break;case '-':adj(1/1.2);break;default:return;}e.preventDefault();rerender();};
 q1("buildings").onchange=rerender;q1("deckOutline").onchange=rerender;refreshMap=rerender;zoomToSlice=(name)=>view(name);new ResizeObserver(rerender).observe(c);rerender();

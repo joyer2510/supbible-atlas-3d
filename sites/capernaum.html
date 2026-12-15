@@ -1,7 +1,10 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가버나움 · 마을에서 집터까지</title>
 <style>
 :root{--ink:#1f3832;--weak:#4d665e;--line:#d3ded3;--bg:#eff3eb;--accent:#9c542d}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:1rem/1.57 system-ui,sans-serif;color:var(--ink)}main{max-width:1400px;margin:auto;padding:1.15rem}.mast{padding:clamp(1rem,3vw,1.8rem);border-radius:14px;background:#133f36;color:#f8fbef}.mast span{color:#a9d4c4;font-size:.86rem;font-weight:760;letter-spacing:.04em}.mast h1{font-size:clamp(1.8rem,4.5vw,3rem);margin:.12rem 0 .35rem;letter-spacing:-.05em;line-height:1.14}.mast p{color:#d8e9dd;margin:.25rem 0}.tabs,.tools,.features{display:flex;gap:.4rem;flex-wrap:wrap}.tabs{margin:.8rem 0}.tabs button{padding:.48rem .78rem}button{font:inherit;font-size:.9rem;font-weight:700;color:#20493d;background:#fbfdf8;border:1px solid #a2b9aa;border-radius:8px;padding:.4rem .6rem;cursor:pointer}button[aria-pressed=true]{background:#205447;color:white;border-color:#205447}button:focus-visible,a:focus-visible{outline:3px solid #a4632b;outline-offset:2px}button:disabled{opacity:.45;cursor:default}.grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(280px,1fr);gap:.9rem;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.78rem}.card+.card{margin-top:.62rem}.card h2{font-size:1.16rem;margin:.1rem 0 .4rem}.card p{margin:.38rem 0}.fine{font-size:.9rem;color:var(--weak)}.stage{background:#e2ebe1;border-radius:8px;overflow:hidden;margin:.6rem 0}.stage svg{width:100%;height:auto;display:block;user-select:none}.stage svg[data-drag="yes"]{touch-action:none;cursor:grab}.stage svg text{pointer-events:none}.stage svg [data-pin]{cursor:pointer}.picked{background:#f5f6e9;border-left:4px solid var(--accent);padding:.48rem .68rem;margin-top:.68rem;min-height:4rem}.picked strong{display:block}.features{margin:.5rem 0}.jump{display:inline-flex;align-items:center;margin-top:.55rem}.srcs{margin:.25rem 0;padding-left:1.1rem}.srcs li+li{margin-top:.32rem}a{color:#15594c}.note{border-left:3px solid #b8885e;padding-left:.65rem}.utility{margin:.55rem 0 0}[hidden]{display:none!important}@media(max-width:790px){.grid{grid-template-columns:1fr}main{padding:.68rem}.card{padding:.6rem}}
-</style></head><body><main><div class="mast"><span>섭바이블 · 갈릴리 호수 북쪽</span><h1>가버나움: 호숫가 마을에서 집 안으로</h1><p>마을의 지형, 회당과 주거 구역, 방과 마당을 한 페이지에서 차례로 확대합니다.</p></div>
+</style>
+<link rel="stylesheet" href="../camera-controls.css">
+<script src="../camera-controls.js"></script>
+</head><body><main><div class="mast"><span>섭바이블 · 갈릴리 호수 북쪽</span><h1>가버나움: 호숫가 마을에서 집 안으로</h1><p>마을의 지형, 회당과 주거 구역, 방과 마당을 한 페이지에서 차례로 확대합니다.</p></div>
 <div class="tabs" aria-label="살펴볼 범위"><button id="terrain">1. 마을 지형</button><button id="town">2. 발굴 마을 평면</button><button id="interior">3. 집터 상세</button></div>
 <div class="grid"><div class="card">
 <div id="terrain-tools" class="tools"><button id="topo3">3D 지형</button><button id="topo2">북쪽이 위인 지도</button><button id="topoprofile">내륙에서 호수 단면</button><button id="turn">시점 돌리기</button><button id="exag" aria-pressed="true">높이 강조 ×2</button></div>
@@ -158,7 +161,12 @@ $('iplan').onclick=()=>{im='plan';draw()};$('ithree').onclick=()=>{im='3d';draw(
 for(const id of ['early','fourth','church','superimpose'])$(id).onclick=()=>{ip=id;pick(['fourth','church'].includes(id)?3:sel)};
 S.onclick=e=>{let i=e.target.dataset.pin;if(i!==undefined){pick(+i);}};
 let drag=null;S.onpointerdown=e=>{if(S.dataset.drag==='yes'&&e.target.dataset.pin===undefined){drag=e.clientX;S.setPointerCapture(e.pointerId)}};
-S.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.009;drag=e.clientX;draw()}};for(const t of ['pointerup','pointercancel','lostpointercapture'])S.addEventListener(t,()=>drag=null);
+const atlasCamera=window.AtlasCamera.attach({
+  rotate(dx,dy){angle+=dx*.009;draw();},
+  vertical:false,
+  canRotate:()=>S.dataset.drag==='yes'
+});
+S.onpointermove=e=>{if(drag!==null){const dx=e.clientX-drag;drag=e.clientX;atlasCamera.drag(dx,0)}};for(const t of ['pointerup','pointercancel','lostpointercapture'])S.addEventListener(t,()=>drag=null);
 S.onkeydown=e=>{if(S.dataset.drag!=='yes'||!['ArrowLeft','ArrowRight'].includes(e.key))return;angle+=e.key==='ArrowLeft'?.17:-.17;e.preventDefault();draw()};
 show('terrain');
 </script></body></html>

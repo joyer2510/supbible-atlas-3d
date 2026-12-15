@@ -10,6 +10,9 @@
 .survey .refs{display:flex;flex-wrap:wrap;gap:7px 14px}
 @media(max-width:640px){.survey .measure{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="../camera-controls.css">
+<script src="../camera-controls.js"></script>
+
 <main><header><div class="eyebrow">섭바이블 · 예루살렘 현장 성경지도</div><h1>비아 돌로로사와 성묘교회</h1><p>올드시티의 현대 지형 위에서 순례 전승의 길을 보고, 성묘교회 안에서는 공간의 높이 관계를 따로 살펴봅니다.</p></header>
 <nav aria-label="지도 보기"><button id="angled" type="button" aria-pressed="true">입체 보기</button><button id="top" type="button" aria-pressed="false">위에서 보기</button><button id="big" type="button" aria-pressed="false">길 가까이</button><a href="#measured-survey" style="align-self:center;padding:7px 10px">실측 도면 ↓</a><a href="./holy-sepulchre-plan.html" style="align-self:center;padding:7px 10px;font-weight:750">성묘교회 실측 3D →</a></nav>
 <div class="layout"><section class="panel"><canvas id="c" class="scene" aria-label="올드시티 현대 고도와 전승 순례길 I–IX을 투영한 지도"></canvas><div class="pad seg"><span class="key">━ 현 순례 전승 경로 개략</span> &nbsp; ◆ 성묘교회 &nbsp; · &nbsp; 입체 보기에서 드래그로 회전</div></section>
@@ -57,5 +60,10 @@ ctx.fillStyle='#e5ead9';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.
 function resize(){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
 new ResizeObserver(resize).observe(c);
 for(const [id,act] of Object.entries({angled:()=>{topdown=false;yaw=.05},top:()=>{topdown=true;yaw=0},big:()=>{zoom=!zoom}}))document.getElementById(id).onclick=()=>{act();document.getElementById('angled').setAttribute('aria-pressed',!topdown);document.getElementById('top').setAttribute('aria-pressed',topdown);document.getElementById('big').setAttribute('aria-pressed',zoom);draw()};
-let px=null;c.onpointerdown=e=>{if(e.pointerType==='touch')return;px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px!==null&&!topdown){yaw+=(e.clientX-px)*.009;px=e.clientX;draw()}};c.onpointerup=c.onpointercancel=()=>{px=null};select(0)
+let px=null;c.onpointerdown=e=>{if(e.pointerType==='touch')return;px=e.clientX;c.setPointerCapture(e.pointerId)};const atlasCamera=window.AtlasCamera.attach({
+  rotate(dx,dy){yaw+=dx*.009;draw();},
+  vertical:false,
+  canRotate:()=>!topdown
+});
+c.onpointermove=e=>{if(px!==null&&!topdown){const dx=e.clientX-px;px=e.clientX;atlasCamera.drag(dx,0)}};c.onpointerup=c.onpointercancel=()=>{px=null};select(0)
 </script>

@@ -9,7 +9,10 @@
 .sliceRead{display:flex;flex-wrap:wrap;align-items:center;gap:9px;color:#e8d7a5;font-variant-numeric:tabular-nums}
 .sliceRead input{accent-color:#e9ca82;flex:1 1 170px}
 #section{touch-action:pan-y;cursor:crosshair}
-</style><main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>이스라엘과 주변 지형</h1><p>헤르몬에서 에일랏까지 · 현대 고도 데이터로 보는 남북 능선과 동서 고도차</p></header>
+</style>
+<link rel="stylesheet" href="./camera-controls.css">
+<script src="./camera-controls.js"></script>
+<main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>이스라엘과 주변 지형</h1><p>헤르몬에서 에일랏까지 · 현대 고도 데이터로 보는 남북 능선과 동서 고도차</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">갈릴리 · 헤르몬</button><button data-view="centre">예루살렘 · 요단계곡</button><button data-view="south">네게브 · 아라바</button><button id="top">정면 ↔ 위에서</button></nav><nav class="fieldLaunch" aria-label="유적 상세 3D"><span>유적 자료실</span><button id="openJerusalem">예루살렘 현대 지형 →</button><button class="pilgrimageLaunch" id="openSecondTemple">제2성전기 예루살렘 →</button><button class="pilgrimageLaunch" id="openViaDolorosa">비아 돌로로사 · 성묘교회 →</button><button id="openCapernaum">가버나움 발굴 3D →</button><button id="openMasada">마사다 3D →</button><button class="pilgrimageLaunch" id="openMagdala">마그달라 발굴 3D →</button><button class="pilgrimageLaunch" id="openHerodium">헤로디움 3D →</button><button class="pilgrimageLaunch" id="openMegiddo">므깃도 3D →</button><button class="pilgrimageLaunch" id="openNazareth">나사렛 발굴 3D →</button><button class="pilgrimageLaunch" id="openTelDan">텔단 3D →</button></nav><nav class="fieldLaunch" aria-label="새 유적과 순례지"><span>유적·순례지 추가</span><button class="pilgrimageLaunch" id="openCaesarea">가이사랴 · 헤롯 궁전 →</button><button class="pilgrimageLaunch" id="openBeitShean">벳산 3D →</button><button class="pilgrimageLaunch" id="openJericho">여리고 · 헤롯 겨울궁전 →</button><button class="pilgrimageLaunch" id="openNativity">베들레헴 탄생교회 →</button><button class="pilgrimageLaunch" id="openTellEsSultan">여리고 · 텔 에스술탄 →</button><button class="pilgrimageLaunch" id="openBanias">바니아스 · 가이사랴 빌립보 →</button><button class="pilgrimageLaunch" id="openHazor">하솔 3D →</button><button class="pilgrimageLaunch" id="openLachish">라기스 3D →</button></nav>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><div class="legend">표면 고도(m)<div class="bar"></div>−430　　　　　 +2800</div><div id="status" class="fail" hidden></div></section>
 <div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="5">강조 ×5</option><option value="10" selected>강조 ×10</option><option value="18">강조 ×18</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
@@ -113,8 +116,11 @@ c.addEventListener('wheel',e=>{e.preventDefault();adj(Math.exp(-Math.sign(e.delt
 const pts=new Map();
 const dist=()=>{const [a,b]=[...pts.values()];return Math.max(6,Math.hypot(a.x-b.x,a.y-b.y));};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});};
+const atlasCamera=window.AtlasCamera.attach({
+  rotate(dx,dy){angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));rerender();}
+});
 c.onpointermove=e=>{const old=pts.get(e.pointerId);if(!old)return;const d=pts.size===2?dist():0,dx=e.clientX-old.x,dy=e.clientY-old.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(d){adj(dist()/d);return;}
-if(e.shiftKey){const sl=1.1/zoom;cx+=(-dx*Math.cos(angle)-dy*Math.sin(angle))*sl;cy+=(-dx*Math.sin(angle)+dy*Math.cos(angle))*sl;}else{angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));}rerender();};
+if(e.shiftKey){const sl=1.1/zoom;cx+=(-dx*Math.cos(angle)-dy*Math.sin(angle))*sl;cy+=(-dx*Math.sin(angle)+dy*Math.cos(angle))*sl;rerender();}else{atlasCamera.drag(dx,dy);}};
 c.onpointerup=c.onpointercancel=e=>pts.delete(e.pointerId);
 c.onkeydown=e=>{switch(e.key){case 'ArrowLeft':angle-=.15;break;case 'ArrowRight':angle+=.15;break;case 'ArrowUp':tilt=Math.min(1,tilt+.08);break;case 'ArrowDown':tilt=Math.max(.2,tilt-.08);break;case '+':case '=':adj(1.2);break;case '-':adj(1/1.2);break;default:return;}e.preventDefault();rerender();};
 refreshMap=rerender;zoomToSlice=(name)=>view(name);new ResizeObserver(rerender).observe(c);rerender();

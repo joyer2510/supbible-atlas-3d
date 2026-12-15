@@ -21,7 +21,10 @@ label input{accent-color:#e4c47d}
 .keyReal{color:#e6c893!important}.keyMaybe{color:#8dd3e7}.keyLate{color:#c8a3d6}
 .separate{background:#263a37;border:1px solid #485c53;border-radius:9px;padding:12px;margin-top:13px;font-size:14px;line-height:1.65}
 @media(max-width:780px){.ruinGrid{grid-template-columns:1fr}}
-body[data-photo=true] .legend{display:none}.photoSource{display:none;position:absolute;bottom:11px;left:11px;z-index:2;padding:5px 7px;border-radius:5px;background:#162824e8;color:#e9ece3;font-size:11px;pointer-events:none}body[data-photo=true] .photoSource{display:block}.terrainLens{position:absolute;top:10px;left:10px;z-index:2;padding:6px 9px;border-radius:6px;background:#162824ef;color:#ffe2a3;font-size:12px;pointer-events:none}</style><main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>가이사랴 마리티마 · 헤롯의 해안 궁전</h1><p>지중해 연안을 따라 궁전·극장·경기장과 세바스토스 항구 구역이 어떻게 놓였는지 봅니다. 상·하부 궁전의 주요 발굴 평면을 따로 확대해 볼 수 있습니다.</p></header>
+body[data-photo=true] .legend{display:none}.photoSource{display:none;position:absolute;bottom:11px;left:11px;z-index:2;padding:5px 7px;border-radius:5px;background:#162824e8;color:#e9ece3;font-size:11px;pointer-events:none}body[data-photo=true] .photoSource{display:block}.terrainLens{position:absolute;top:10px;left:10px;z-index:2;padding:6px 9px;border-radius:6px;background:#162824ef;color:#ffe2a3;font-size:12px;pointer-events:none}</style>
+<link rel="stylesheet" href="../camera-controls.css">
+<script src="../camera-controls.js"></script>
+<main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>가이사랴 마리티마 · 헤롯의 해안 궁전</h1><p>지중해 연안을 따라 궁전·극장·경기장과 세바스토스 항구 구역이 어떻게 놓였는지 봅니다. 상·하부 궁전의 주요 발굴 평면을 따로 확대해 볼 수 있습니다.</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">항구·십자군 성벽</button><button data-view="centre">궁전·극장</button><button data-view="south">해안 경기장</button><button id="ruinJump">헤롯 궁전 확대 ↓</button><button id="top">정면 ↔ 위에서</button></nav>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="cityLines" aria-hidden="true"></svg><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><span id="terrainLens" class="terrainLens">현대 지형 · 수직 강조 ×5</span><div class="legend">지면 고도(m)<div class="bar"></div>0　　　　　 30</div><span class="photoSource">현대 위성사진</span><div id="status" class="fail" hidden></div></section>
 <div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="2">강조 ×2</option><option value="1.5">강조 ×1.5</option><option value="3">강조 ×3</option><option value="5" selected>강조 ×5</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="photo" type="checkbox" checked> 위성사진</label><label><input id="archLayer" type="checkbox" checked> 유적 위치 윤곽</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
@@ -150,8 +153,11 @@ c.addEventListener('wheel',e=>{e.preventDefault();adj(Math.exp(-Math.sign(e.delt
 const pts=new Map();
 const dist=()=>{const [a,b]=[...pts.values()];return Math.max(6,Math.hypot(a.x-b.x,a.y-b.y));};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});};
+const atlasCamera=window.AtlasCamera.attach({
+  rotate(dx,dy){angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));rerender();}
+});
 c.onpointermove=e=>{const old=pts.get(e.pointerId);if(!old)return;const d=pts.size===2?dist():0,dx=e.clientX-old.x,dy=e.clientY-old.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(d){adj(dist()/d);return;}
-if(e.shiftKey){const sl=.004/zoom;cx+=(-dx*Math.cos(angle)-dy*Math.sin(angle))*sl;cy+=(-dx*Math.sin(angle)+dy*Math.cos(angle))*sl;}else{angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));}rerender();};
+if(e.shiftKey){const sl=.004/zoom;cx+=(-dx*Math.cos(angle)-dy*Math.sin(angle))*sl;cy+=(-dx*Math.sin(angle)+dy*Math.cos(angle))*sl;rerender();}else{atlasCamera.drag(dx,dy);}};
 c.onpointerup=c.onpointercancel=e=>pts.delete(e.pointerId);
 c.onkeydown=e=>{switch(e.key){case 'ArrowLeft':angle-=.15;break;case 'ArrowRight':angle+=.15;break;case 'ArrowUp':tilt=Math.min(1,tilt+.08);break;case 'ArrowDown':tilt=Math.max(.2,tilt-.08);break;case '+':case '=':adj(1.2);break;case '-':adj(1/1.2);break;default:return;}e.preventDefault();rerender();};
 q1("photo").onchange=rerender;q1("archLayer").onchange=rerender;refreshMap=rerender;zoomToSlice=(name)=>view(name);new ResizeObserver(rerender).observe(c);rerender();

@@ -1,5 +1,8 @@
 <!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>베들레헴 탄생교회 | 섭바이블</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#172422;color:#f6efdc;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:24px}small{color:#e8bf78;letter-spacing:.08em}h1{margin:.3em 0}p{line-height:1.55;color:#d8dfd8;margin:.55em 0}nav{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 10px}button{border:1px solid #8c9b8b;background:#233631;color:#fff;padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#f0c780;color:#132621}button:focus-visible{outline:3px solid #f6edbb}canvas{width:100%;height:clamp(340px,60vw,570px);display:block;background:#ecdfc7;border-radius:12px;touch-action:none}a{color:#f6cb83}footer{margin-top:18px;font-size:.86rem}.note{min-height:2em}@media(max-width:520px){main{padding:14px}}</style>
+<link rel="stylesheet" href="../camera-controls.css">
+<script src="../camera-controls.js"></script>
+
 <main><small>섭바이블 · 지상 예배 공간과 지하 기념 공간</small><h1>베들레헴 탄생교회</h1><p>서쪽 광장에서 들어가 긴 회중석을 지나면, 동쪽 제단부 아래에 탄생을 기념해 온 동굴이 있어요.</p>
 <nav aria-label="모형 보기"><button data-mode="cut" aria-pressed="true">동굴 단면</button><button data-mode="roof" aria-pressed="false">현존 교회</button><button data-mode="plan" aria-pressed="false">평면 배치</button><button data-mode="early" aria-pressed="false">4세기 교회</button><button id="reset">시점 초기화</button></nav>
 <canvas id="draw" aria-label="베들레헴 탄생교회 회전형 입체 개념도" tabindex="0"></canvas>
@@ -58,5 +61,8 @@ ctx.font='bold '+(w<510?11:14)+'px system-ui';ctx.textAlign='center';ctx.lineJoi
 ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillStyle='#574636';ctx.fillText('공간 관계를 보여주는 개념도 · 축척 없음',14,23);
 }
 function set(m){mode=m;az=m==='plan'?0:m==='cut'?-.35:-.49;el=m==='cut'?.64:.53;note.textContent=notes[m];document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===m));render()}
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>set(b.dataset.mode));document.querySelector('#reset').onclick=()=>set(mode);cvs.onpointerdown=e=>{cvs.setPointerCapture(e.pointerId); active=[e.clientX,e.clientY];};cvs.onpointermove=e=>{if(!active)return;az+=(e.clientX-active[0])*.009;el=Math.max(.24,Math.min(1.35,el+(e.clientY-active[1])*.009));active=[e.clientX,e.clientY];render()};cvs.onpointerup=cvs.onpointercancel=()=>active=null;cvs.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();az+=e.key==='ArrowRight'?.15:e.key==='ArrowLeft'?-.15:0;el=Math.max(.24,Math.min(1.35,el+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));render()};addEventListener('resize',render);set('cut');
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>set(b.dataset.mode));document.querySelector('#reset').onclick=()=>set(mode);const atlasCamera=window.AtlasCamera.attach({
+  rotate(dx,dy){az+=dx*.009;el=Math.max(.24,Math.min(1.35,el+dy*.009));render();}
+});
+cvs.onpointerdown=e=>{cvs.setPointerCapture(e.pointerId); active=[e.clientX,e.clientY];};cvs.onpointermove=e=>{if(!active)return;const dx=e.clientX-active[0],dy=e.clientY-active[1];active=[e.clientX,e.clientY];atlasCamera.drag(dx,dy)};cvs.onpointerup=cvs.onpointercancel=()=>active=null;cvs.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();az+=e.key==='ArrowRight'?.15:e.key==='ArrowLeft'?-.15:0;el=Math.max(.24,Math.min(1.35,el+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));render()};addEventListener('resize',render);set('cut');
 </script>
