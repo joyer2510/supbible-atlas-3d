@@ -212,7 +212,7 @@ cn.onpointermove=e=>{let p=P.get(e.pointerId);if(!p)return;let dx=e.clientX-p[0]
  if(P.size>=2){let [a,b]=[...P.values()],dist=Math.hypot(a[0]-b[0],a[1]-b[1]);P.set(e.pointerId,[e.clientX,e.clientY]);[a,b]=[...P.values()];pan(dx/2,dy/2);zoomBy(Math.hypot(a[0]-b[0],a[1]-b[1])/Math.max(1,dist));return}
  P.set(e.pointerId,[e.clientX,e.clientY]);if(e.buttons===2||e.shiftKey){pan(dx,dy);draw()}else atlasCamera.drag(dx,dy)
 };
-cn.onpointercancel=cn.onpointerup=cn.onlostpointercapture=e=>P.delete(e.pointerId);cn.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0017))},{passive:false});
+cn.onpointercancel=cn.onpointerup=cn.onlostpointercapture=e=>P.delete(e.pointerId);window.AtlasCamera.bindWheel(cn,zoomBy);
 const resize=()=>{W=host.clientWidth;H=host.clientHeight;r.setSize(W,H);draw()};new ResizeObserver(resize).observe(host);resize();go('land');document.body.dataset.ready='true';
 })();
 </script></body></html>

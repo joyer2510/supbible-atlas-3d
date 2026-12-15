@@ -149,7 +149,7 @@ document.querySelector('#plus').onclick=()=>adj(1.23);document.querySelector('#m
 document.querySelector('#reset').onclick=()=>{angle=-.22;tilt=.69;ex.value=5;view('all')};
 document.querySelector('#top').onclick=()=>{tilt=tilt===1?.69:1;angle=tilt===1?0:-.22;rerender();};
 ex.onchange=rerender;document.querySelector('#labels').onchange=rerender;
-c.addEventListener('wheel',e=>{e.preventDefault();adj(Math.exp(-Math.sign(e.deltaY)*.16))},{passive:false});
+window.AtlasCamera.bindWheel(c,adj);
 const pts=new Map();
 const dist=()=>{const [a,b]=[...pts.values()];return Math.max(6,Math.hypot(a.x-b.x,a.y-b.y));};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});};

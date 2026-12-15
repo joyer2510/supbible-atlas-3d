@@ -175,7 +175,7 @@ const atlasCamera=window.AtlasCamera.attach({
 });
 cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;const old=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [p,q]=pts.values(),n=Math.hypot(q[0]-p[0],q[1]-p[1]);if(oldPinch>1)dist=clip(dist*oldPinch/Math.max(1,n),conf[mode].d*.33,conf[mode].d*3);oldPinch=n;draw()}else if(pts.size===1){atlasCamera.drag(e.clientX-old[0],e.clientY-old[1])}};
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);oldPinch=0};
-cv.addEventListener('wheel',e=>{e.preventDefault();dist=clip(dist*Math.exp(e.deltaY*.001),conf[mode].d*.33,conf[mode].d*3);draw()},{passive:false});
+window.AtlasCamera.bindWheel(cv,factor=>{dist=clip(dist/factor,conf[mode].d*.33,conf[mode].d*3);draw()});
 for(const id of ['cityLayer','houses','contrast']) document.getElementById(id).onchange=()=>{const k=mode;cityGate.visible=k!=='section'&&document.getElementById('cityLayer').checked;houseLayer.visible=cityGate.visible&&document.getElementById('houses').checked;bounds.visible=outer.visible=courts.visible=k!=='section'&&document.getElementById('contrast').checked;temple.visible=k==='section'||document.getElementById('contrast').checked;document.body.dataset.city=String(cityGate.visible);document.body.dataset.temple=String(temple.visible);draw()};go('site');size();new ResizeObserver(size).observe(host);document.body.dataset.ready='true';
 })();
 </script>

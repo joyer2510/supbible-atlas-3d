@@ -253,7 +253,7 @@ cn.onpointermove=e=>{const old=touches.get(e.pointerId);if(!old)return;const bef
 cn.onpointerup=cn.onpointercancel=cn.onlostpointercapture=e=>touches.delete(e.pointerId);
 function zd(k){zoom=Math.max(.61,Math.min(2.2,zoom*k));schedule();}
 q('zoomIn').onclick=()=>zd(1.2);q('zoomOut').onclick=()=>zd(1/1.2);
-cn.addEventListener('wheel',e=>{e.preventDefault();zd(Math.exp(-Math.sign(e.deltaY)*.11));},{passive:false});
+window.AtlasCamera.bindWheel(cn,zd);
 cn.onkeydown=e=>{if(e.key==='+'||e.key==='=')zd(1.16);else if(e.key==='-')zd(1/1.16);else if(e.key==='ArrowLeft'&&!topModes.has(mode)&&!allSec.has(mode))yaw-=.13;else if(e.key==='ArrowRight'&&!topModes.has(mode)&&!allSec.has(mode))yaw+=.13;else return;e.preventDefault();schedule();};
 new ResizeObserver(schedule).observe(frame);set('ground');
 }

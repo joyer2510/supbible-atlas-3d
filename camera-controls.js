@@ -16,12 +16,13 @@
     let direction = readDirection();
     const tools = document.createElement('details');
     tools.className = 'atlas-camera';
+    tools.classList.toggle('atlas-camera-horizontal', !vertical);
     tools.innerHTML = `
       <summary>↻ <span>회전</span></summary>
       <div class="atlas-camera-panel">
         <div class="atlas-camera-arrows" role="group" aria-label="3D 회전">
-          <button type="button" data-x="-22" data-y="0" aria-label="왼쪽으로 회전" title="왼쪽으로 회전">←</button>
           <button type="button" data-x="0" data-y="18" aria-label="위쪽으로 회전" title="위쪽으로 회전">↑</button>
+          <button type="button" data-x="-22" data-y="0" aria-label="왼쪽으로 회전" title="왼쪽으로 회전">←</button>
           <button type="button" data-x="0" data-y="-18" aria-label="아래쪽으로 회전" title="아래쪽으로 회전">↓</button>
           <button type="button" data-x="22" data-y="0" aria-label="오른쪽으로 회전" title="오른쪽으로 회전">→</button>
         </div>
@@ -96,5 +97,28 @@
     };
   }
 
-  window.AtlasCamera = Object.freeze({ attach });
+  function bindWheel(surface, zoomBy) {
+    let distance = 0;
+    let frame = 0;
+
+    surface.addEventListener('wheel', event => {
+      const mode = event.deltaMode;
+      const { deltaX, deltaY } = event;
+      if (!deltaY || Math.abs(deltaX) > Math.abs(deltaY)) return;
+      event.preventDefault();
+
+      const pixelsPerUnit = mode === 1 ? 16 : mode === 2 ? surface.clientHeight : 1;
+      distance += Math.max(-180, Math.min(180, deltaY * pixelsPerUnit));
+      if (frame) return;
+
+      frame = requestAnimationFrame(() => {
+        const factor = Math.exp(-Math.max(-240, Math.min(240, distance)) * .0016);
+        distance = 0;
+        frame = 0;
+        if (factor !== 1) zoomBy(factor);
+      });
+    }, { passive: false });
+  }
+
+  window.AtlasCamera = Object.freeze({ attach, bindWheel });
 })();

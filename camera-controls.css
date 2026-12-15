@@ -33,7 +33,17 @@
   max-width: calc(100vw - 28px);
   padding: 8px;
 }
-.atlas-camera-arrows { display: flex; flex-wrap: wrap; gap: 4px; }
+.atlas-camera-arrows {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  justify-content: center;
+  gap: 4px;
+}
+.atlas-camera-arrows [data-y="18"] { grid-area: 1 / 2; }
+.atlas-camera-arrows [data-x="-22"] { grid-area: 2 / 1; }
+.atlas-camera-arrows [data-y="-18"] { grid-area: 2 / 2; }
+.atlas-camera-arrows [data-x="22"] { grid-area: 2 / 3; }
+.atlas-camera-horizontal .atlas-camera-arrows { display: flex; }
 .atlas-camera button {
   display: grid;
   place-items: center;

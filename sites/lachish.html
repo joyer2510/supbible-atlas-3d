@@ -237,7 +237,7 @@ $('relief').onclick=()=>{if(mode<2)lift=lift===2?1:2;else raised=!raised;rebuild
 $('reset').onclick=()=>aim(0);$('plan').onclick=()=>{if(!overhead){savedAngle=[az,el];az=0;el=Math.PI/2-.0001}else [az,el]=savedAngle;overhead=!overhead;ui();draw()};
 function zoomBy(f){zoom=clamp(zoom*f,.58,5.5);draw()}
 $('plus').onclick=()=>zoomBy(1.24);$('minus').onclick=()=>zoomBy(1/1.24);
-let touches=new Map();const gl=$('gl');gl.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0013))};gl.oncontextmenu=e=>e.preventDefault();
+let touches=new Map();const gl=$('gl');window.AtlasCamera.bindWheel(gl,zoomBy);gl.oncontextmenu=e=>e.preventDefault();
 function rotate(x,y){if(overhead){overhead=false;$('plan').textContent='평면';$('plan').setAttribute('aria-pressed','false')}az-=x*.008;el=clamp(el+y*.006,.23,1.565);draw()}
 function pan(x,y){let unit=span/W;tx-=unit*(x*Math.cos(az)+y*Math.sin(az)/Math.sin(el));tz-=unit*(-x*Math.sin(az)+y*Math.cos(az)/Math.sin(el));draw()}
 gl.onpointerdown=e=>{gl.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY])};
