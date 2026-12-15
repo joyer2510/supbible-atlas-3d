@@ -13,11 +13,12 @@
     }
   }
 
-  function attach({ rotate, vertical = true, canRotate = () => true }) {
+  function attach({ rotate, vertical = true, canRotate = () => true, mount = document.body }) {
     let direction = readDirection();
     const tools = document.createElement('details');
     tools.className = 'atlas-camera';
     tools.classList.toggle('atlas-camera-horizontal', !vertical);
+    tools.classList.toggle('atlas-camera-inline', mount !== document.body);
     tools.innerHTML = `
       <summary>↻ <span>회전</span></summary>
       <div class="atlas-camera-panel">
@@ -88,7 +89,7 @@
       }
     });
 
-    document.body.append(tools);
+    mount.append(tools);
     refresh();
 
     return {

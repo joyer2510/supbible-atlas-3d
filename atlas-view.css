@@ -19,6 +19,44 @@
 .atlas-sites-group { padding: 0 10px 10px; }
 .atlas-home .atlas-sites .fieldLaunch { margin: 0; }
 .atlas-home .atlas-sites .fieldLaunch button { min-height: 44px; }
+.atlas-map-camera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-block-end: 7px;
+}
+.atlas-map-camera[hidden] { display: none; }
+.atlas-map-camera > button,
+.atlas-map-camera .atlas-camera-inline > summary {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #4d665f;
+  border-radius: 7px;
+  background: #203632;
+  color: #f7f0db;
+  box-shadow: none;
+  font: 650 13px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.atlas-map-camera > button:focus-visible,
+.atlas-map-camera .atlas-camera-inline > summary:focus-visible {
+  outline: 2px solid #e1c38f;
+  outline-offset: 2px;
+}
+.atlas-map-camera > button:hover,
+.atlas-map-camera .atlas-camera-inline > summary:hover,
+.atlas-map-camera .atlas-camera-inline[open] > summary {
+  background: #34534b;
+}
+.atlas-camera-inline {
+  position: relative;
+  inset: auto;
+}
+.atlas-camera-inline > .atlas-camera-panel {
+  inset-block: calc(100% + 6px) auto;
+}
 .atlas-static-preview {
   margin: 0 0 14px;
   overflow: hidden;
