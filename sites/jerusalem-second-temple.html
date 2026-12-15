@@ -2,16 +2,36 @@
 <style>
 
 *{box-sizing:border-box}body{margin:0;background:#101d22;color:#f7f0e1;font:15px/1.55 "Noto Sans CJK KR",system-ui,sans-serif}main{width:min(1460px,100%);margin:auto;padding:clamp(14px,3vw,38px)}h1{margin:3px 0 6px;font-size:clamp(27px,4.3vw,52px);letter-spacing:-.055em}.eyebrow{letter-spacing:.17em;color:#efd092;font-size:12px;font-weight:850}header p{margin:0;color:#bdccc8}.controls{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}button{cursor:pointer;border-radius:9px;border:1px solid #516c6d;background:#23383c;color:#fff2db;padding:9px 12px;font:inherit}button[aria-pressed=true]{background:#ead09b;color:#273331;border-color:#ead09b;font-weight:750}button:focus-visible,a:focus-visible{outline:2px solid #fff}.layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(235px,1fr);gap:12px}.panel{border:1px solid #435e60;border-radius:15px;background:#192b31;overflow:hidden}.viewport{height:clamp(390px,53vw,750px);position:relative;background:radial-gradient(ellipse at 60% 28%,#4a6262,#203436 70%);overflow:hidden}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.vlabel{position:absolute;white-space:nowrap;pointer-events:none;color:#fff2db;font-size:12px;border:1px solid #afc8c38a;border-radius:5px;padding:3px 6px;background:#1a3033da;transform:translate(-50%,-50%)}.tag{position:absolute;top:12px;left:12px;padding:4px 8px;border-radius:30px;background:#172a2deb;color:#e4cc9e;font-size:12px}.direc{position:absolute;right:12px;bottom:12px;font-size:11px;color:#e5e9df;background:#172a2de0;border-radius:4px;padding:6px 8px}.pad{padding:16px}.lead{color:#f3d29a;font-weight:760}.muted,footer{color:#bdccc8}h2{font-size:23px;line-height:1.22;margin:.3em 0 .55em}ol{padding-left:18px}.legend p{margin:.5em 0;font-size:13px}.legend{border-top:1px solid #41595b;margin-top:20px;padding-top:9px}.chip{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.layer{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:10px;color:#deca9c}footer{font-size:12px;margin:14px 0 0}a{color:#ecd095}.fallback{position:absolute;inset:0;display:grid;place-items:center;padding:1em;text-align:center}.fallback[hidden]{display:none}@media(max-width:800px){.layout{grid-template-columns:1fr}.viewport{height:clamp(350px,103vw,530px)}button{font-size:13px;padding:7px 9px}.vlabel{font-size:10px}.pad{padding:12px}}
+.layer[hidden], .legend[hidden], .map-north[hidden], .geo-legend[hidden] { display:none }
+.map-north { position:absolute; inset:12px 12px auto auto; width:2rem; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; border:1px solid #afc8c38a; background:#172a2deb; color:#fff2db; pointer-events:none }
+.map-north span { line-height:1 }
+.geo-vlabel { z-index:1; padding:3px 7px; font-size:clamp(11px,1.3vw,15px); font-weight:750; transform:translate(-50%,-128%); background:#1a3033f2 }
+.geo-vlabel::after { content:""; position:absolute; inset:auto auto -7px 50%; width:5px; height:5px; border-radius:50%; background:#f4db9f; transform:translateX(-50%) }
+.geo-vlabel.water { z-index:2; border-color:#89d0da; color:#e5fbff }
+.geo-vlabel.water::after { background:#a9ecf3; box-shadow:0 0 0 2px #19383c }
+.geo-vlabel small { display:block; font-size:.78em; text-align:center; font-weight:500 }
+.geo-vlabel.left { transform:translate(-100%,-128%) }
+.geo-vlabel.left::after { inset-inline-start:calc(100% - 3px) }
+.geo-vlabel.right { transform:translate(0,-128%) }
+.geo-vlabel.right::after { inset-inline-start:3px }
+.geo-legend { padding-top:.8rem; border-top:1px solid #41595b; display:flex; flex-wrap:wrap; gap:6px 12px; font-size:13px }
+@media (max-width:550px) {
+ body[data-mode="terrain"] .direc { display:none }
+ .geo-vlabel.west-edge { transform:translate(0,-128%) }
+ .geo-vlabel.west-edge::after { inset-inline-start:3px }
+ .geo-vlabel.east-edge { transform:translate(-100%,-128%) }
+ .geo-vlabel.east-edge::after { inset-inline-start:calc(100% - 3px) }
+}
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
 
-<main><header><div class="eyebrow">섭바이블 · 건축으로 읽는 성경</div><h1>후기 제2성전기 예루살렘</h1><p>성벽과 거주 구역, 헤롯의 성전을 같은 지형 위에 놓았습니다. 성전으로 확대해도 같은 장면이 이어집니다.</p></header>
-<nav class="controls" aria-label="모형 보기"><button type="button" data-view="site" aria-pressed="true">① 도시 전체</button><button type="button" data-view="court" aria-pressed="false">② 성전산 가까이</button><button type="button" data-view="section" aria-pressed="false">③ 성전 본체 절개</button><button type="button" id="plan" aria-pressed="false">위에서 보기</button><button type="button" id="reset">시점 초기화</button></nav>
-<div class="layer" aria-label="비교 레이어"><label><input type="checkbox" id="cityLayer" checked> 성벽·도시 구조</label> <label><input type="checkbox" id="houses" checked> 주거 구역 예시</label> <label><input type="checkbox" id="contrast" checked> 성전 건축</label></div><div class="layout"><section class="panel"><div class="viewport" id="scene"><div class="tag">서기 66년 무렵 · 도시 배치안</div><div class="direc">회전: 드래그 · 확대: 휠 / 두 손가락</div><div class="fallback" hidden id="fallback">이 브라우저에서 WebGL 3D를 열 수 없어요. 다른 브라우저에서 파일을 열어 주세요.</div></div></section>
-<aside class="panel pad"><div class="eyebrow">어디를 보고 있나요?</div><div id="desc" aria-live="polite"></div><div class="legend"><p><span class="chip" style="background:#74958e"></span><b>외곽 기준</b> · 현존 성전산 옹벽을 참고한 대략 범위</p><p><span class="chip" style="background:#eedbc0"></span><b>건축 복원</b> · 문헌과 비교 복원안에 따른 배치</p><p><span class="chip" style="background:#b49361"></span><b>표현상 보충</b> · 주거 덩어리는 밀도와 구역 관계만 설명하는 예시. 개별 건물 위치·수량·크기가 아님</p></div></aside></div>
-<footer><b>자료 구분</b>　기반: <a href="https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1">Google Research GEM-15 v1.1</a> 현대 지면 표본(CC BY 4.0, Google 제작; 절단·재투영). 원본 지도의 빈 영역 4개 표본은 Copernicus로 보완. 성전산의 상면 접합은 모형 시각화 처리입니다. 성벽선 배치: <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=7">Loffreda 도판</a>, 주민 구역 비교: <a href="https://www.gov.il/en/pages/jerusalem-the-upper-city-during-the-second-temple-period">상부 도시 발굴 소개</a>, <a href="https://hadashot.iaa.org.il/report_detail_eng.aspx?id=26183">IAA 실로암 계단길</a>. 고대 지면 자체를 실측 복원한 모형이 아닙니다.<br>　시각 참조: <a href="https://www.imj.org.il/en/node/6594684">이스라엘박물관 Holyland 모형</a> (Avi‑Yonah 계열, 스캔·복제 아님) · 배치 참조: <a href="https://www.cambridge.org/core/books/class-and-power-in-roman-palestine/economy-of-the-sacred/2DAAD99576327AD2549273828B9699D5">Ritmeyer 평면, Cambridge Fig. 4.1</a> · 문헌: <a href="https://lexundria.com/j_bj/5.184-5.227/wst">요세푸스 《유대 전쟁사》 5.184–227</a>, <a href="https://www.sefaria.org/Mishnah_Middot.2.1">《미슈나 미도트》 2장</a>, <a href="https://www.sefaria.org/Mishnah_Middot.4.6-7">4:6–7</a>, <a href="https://www.sefaria.org/Mishnah_Middot.5.1">5:1</a>. 문헌은 서로 다른 전승과 치수를 포함합니다. 여기는 부위별 관계를 설명하는 한 가지 복원안입니다.<br>Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</footer></main>
+<main><header><div class="eyebrow">섭바이블 · 건축으로 읽는 성경</div><h1>후기 제2성전기 예루살렘</h1><p>다윗성의 지형과 두 물터를 살펴보고, 같은 지형에 후기 제2성전기 도시를 겹쳐 보세요.</p></header>
+<nav class="controls" aria-label="모형 보기"><button type="button" data-view="terrain" aria-pressed="false">지형과 물터</button><button type="button" data-view="site" aria-pressed="true">① 도시 전체</button><button type="button" data-view="court" aria-pressed="false">② 성전산 가까이</button><button type="button" data-view="section" aria-pressed="false">③ 성전 본체 절개</button><button type="button" id="plan" aria-pressed="false">위에서 보기</button><button type="button" id="reset">시점 초기화</button></nav>
+<div class="layer" id="cityOptions" aria-label="비교 레이어"><label><input type="checkbox" id="cityLayer" checked> 성벽·도시 구조</label> <label><input type="checkbox" id="houses" checked> 주거 구역 예시</label> <label><input type="checkbox" id="contrast" checked> 성전 건축</label></div><div class="layer" id="terrainOptions" aria-label="지형 보기 옵션" hidden><label><input type="checkbox" id="terrainCity"> 후기 제2성전기 건축 겹쳐 보기</label></div><div class="layout"><section class="panel"><div class="viewport" id="scene"><div class="tag" id="modelTag">서기 66년 무렵 · 도시 배치안</div><div class="map-north" id="mapNorth" aria-label="화살표가 북쪽을 가리킵니다" role="img" hidden><span>↑</span></div><div class="direc">드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</div><div class="fallback" hidden id="fallback">이 브라우저에서 WebGL 3D를 열 수 없어요. 다른 브라우저에서 파일을 열어 주세요.</div></div></section>
+<aside class="panel pad"><div class="eyebrow">어디를 보고 있나요?</div><div id="desc" aria-live="polite"></div><div class="geo-legend" id="terrainSources" hidden><a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=18">지형과 수원 도판</a><a href="https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=27736">기혼 샘 주변 발굴</a><a href="https://www.academia.edu/70230759/The_Bir_Ayyub_Well_En_Rogel_at_Jerusalem_a_New_Plan_and_Discussion_Based_on_Maps_and_Historic_Photographs">비르 아유브 우물 도면</a><a href="https://www.biblegateway.com/passage/?search=1+Kings+1%3A9%2C33-39&amp;version=NET">열왕기상 1장</a></div><div class="legend" id="cityLegend"><p><span class="chip" style="background:#74958e"></span><b>외곽 기준</b> · 현존 성전산 옹벽을 참고한 대략 범위</p><p><span class="chip" style="background:#eedbc0"></span><b>건축 복원</b> · 문헌과 비교 복원안에 따른 배치</p><p><span class="chip" style="background:#b49361"></span><b>표현상 보충</b> · 주거 덩어리는 밀도와 구역 관계만 설명하는 예시. 개별 건물 위치·수량·크기가 아님</p></div></aside></div>
+<footer><b>자료 구분</b>　기반: <a href="https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1">Google Research GEM-15 v1.1</a> 현대 지면 표본(CC BY 4.0, Google 제작; 절단·재투영). 원본 지도의 빈 영역 4개 표본은 Copernicus로 보완. 성전산의 상면 접합은 모형 시각화 처리입니다. 성벽선 배치: <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=7">Loffreda 후기 제2성전기 최대 범위안</a> · <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=44">도시 범위 비교</a>, 주민 구역 비교: <a href="https://www.gov.il/en/pages/jerusalem-the-upper-city-during-the-second-temple-period">상부 도시 발굴 소개</a>, <a href="https://hadashot.iaa.org.il/report_detail_eng.aspx?id=26183">IAA 실로암 계단길</a>. 고대 지면 자체를 실측 복원한 모형이 아닙니다.<br>　시각 참조: <a href="https://www.imj.org.il/en/node/6594684">이스라엘박물관 Holyland 모형</a> (Avi‑Yonah 계열, 스캔·복제 아님) · 배치 참조: <a href="https://www.cambridge.org/core/books/class-and-power-in-roman-palestine/economy-of-the-sacred/2DAAD99576327AD2549273828B9699D5">Ritmeyer 평면, Cambridge Fig. 4.1</a> · 문헌: <a href="https://lexundria.com/j_bj/5.184-5.227/wst">요세푸스 《유대 전쟁사》 5.184–227</a>, <a href="https://www.sefaria.org/Mishnah_Middot.2.1">《미슈나 미도트》 2장</a>, <a href="https://www.sefaria.org/Mishnah_Middot.4.6-7">4:6–7</a>, <a href="https://www.sefaria.org/Mishnah_Middot.5.1">5:1</a>. 문헌은 서로 다른 전승과 치수를 포함합니다. 여기는 부위별 관계를 설명하는 한 가지 복원안입니다.<br>Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</footer></main>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -118,15 +138,57 @@ const aSkew=Math.atan2(per[1][1]-per[0][1],per[1][0]-per[0][0]);
 function shift(g){g.rotation.y=-aSkew;g.position.set(sx+65*Math.cos(aSkew)-39*Math.sin(aSkew),38,sz+65*Math.sin(aSkew)+39*Math.cos(aSkew));g.updateMatrixWorld(true)}
 shift(courts);shift(temple);
 const TEMPLE_TARGET=[sx-7,47,sz];
-const terrain=new T.Group(),cityGate=new T.Group(), houseLayer=new T.Group();scene.add(terrain,cityGate,houseLayer);
-const geoT=new T.PlaneGeometry(2410,2060,120,103);geoT.rotateX(-Math.PI/2);geoT.translate(-355,0,-20);
-const vert=geoT.attributes.position, colors=new Float32Array(vert.count*3);
-const ca=new T.Color(0x355f60),cb=new T.Color(0xc6b88b),cc=new T.Color();
-for(let i=0;i<vert.count;i++){const x=vert.getX(i),z=vert.getZ(i),[lo,la]=ll(x,z);let h=elevAt(lo,la);
- if(inPoly(x,z,per))h=Math.min(35.5,h);
- vert.setY(i,h);cc.copy(ca).lerp(cb,Math.max(0,Math.min(1,(h+50)/157)));colors.set([cc.r,cc.g,cc.b],i*3)}
-geoT.setAttribute('color',new T.BufferAttribute(colors,3));geoT.computeVertexNormals();
-terrain.add(new T.Mesh(geoT,new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide})));
+const cityGate=new T.Group(), houseLayer=new T.Group();
+scene.add(cityGate,houseLayer);
+const terrainMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide});
+const lowTerrain=new T.Color(0x355f60), highTerrain=new T.Color(0xc6b88b);
+function buildTerrain(templePlatform, span){
+ const geo=new T.PlaneGeometry(2410,span,120,span/20);
+ geo.rotateX(-Math.PI/2);
+ geo.translate(-355,0,span/2-1050);
+ const vertices=geo.attributes.position, colors=new Float32Array(vertices.count*3), color=new T.Color();
+ for(let i=0;i<vertices.count;i++){
+  const x=vertices.getX(i), z=vertices.getZ(i);
+  let height=elevAt(...ll(x,z));
+  if(templePlatform&&inPoly(x,z,per))height=Math.min(35.5,height);
+  vertices.setY(i,height);
+  color.copy(lowTerrain).lerp(highTerrain,Math.max(0,Math.min(1,(height+50)/157)));
+  colors.set([color.r,color.g,color.b],i*3);
+ }
+ geo.setAttribute('color',new T.BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ return new T.Mesh(geo,terrainMaterial);
+}
+const terrain=buildTerrain(true,2060), sharedTerrain=buildTerrain(false,2320);
+const terrainWithCity=buildTerrain(true,2320);
+scene.add(terrain,sharedTerrain,terrainWithCity);
+function terrainContours(mesh){
+ const {index,attributes:{position}}=mesh.geometry;
+ const lines=[];
+ for(let i=0;i<index.count;i+=3){
+  const triangle=[index.getX(i),index.getX(i+1),index.getX(i+2)];
+  const heights=triangle.map(vertex=>position.getY(vertex));
+  for(let level=Math.ceil(Math.min(...heights)/20)*20;level<Math.max(...heights);level+=20){
+   const hits=[];
+   for(let edge=0;edge<3;edge++){
+    const next=(edge+1)%3, first=heights[edge], last=heights[next];
+    if((first<=level)===(last<=level))continue;
+    const fraction=(level-first)/(last-first), a=triangle[edge], b=triangle[next];
+    hits.push(
+      T.MathUtils.lerp(position.getX(a),position.getX(b),fraction),
+      level+.8,
+      T.MathUtils.lerp(position.getZ(a),position.getZ(b),fraction)
+    );
+   }
+   if(hits.length===6)lines.push(...hits);
+  }
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(lines,3));
+ return new T.LineSegments(geometry,new T.LineBasicMaterial({color:0x273d38,transparent:true,opacity:.35}));
+}
+const contours=terrainContours(sharedTerrain);
+scene.add(contours);
 const wallPalette=[0xcb9c77,0xc79583,0xa77f78];
 for(let j=0;j<CITY.walls.length;j++){const [n,pts]=CITY.walls[j];const c=wallPalette[Math.min(j,2)];for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],[a,b]=xz(...p),[d,e]=xz(...q);
  const y0=elevAt(...p),y1=elevAt(...q),y=(y0+y1)*.5;const zwall=5.3+Math.abs(y0-y1)*.8;beam(a,b,d,e,y+2.25,4.4,zwall,c,cityGate);
@@ -152,18 +214,94 @@ for(const [key,list] of Object.entries(texts))for(const [name,x,y,z] of list){
  const e=document.createElement('span');e.className='vlabel';e.textContent=name;e.hidden=true;host.append(e);const v=new T.Vector3(x,y,z); (key==='site'||key==='court'? (key==='court'&&name==='왕의 주랑'?outer:temple):temple).localToWorld(v); labels.push([key,e,v])
 }
 for(const [name,lo,la] of [['상부 도시',35.2300,31.7751],['다윗성 · 하부 도시',35.2360,31.7719],['기드론 골짜기',35.2400,31.7739],['성벽 복원안',35.2274,31.7802],['베데스다 못 부근',35.2364,31.7815]]){const [x,z]=xz(lo,la);const e=document.createElement('span');e.className='vlabel';e.textContent=name;host.append(e);labels.push(['site',e,new T.Vector3(x,elevAt(lo,la)+20,z)])}
+// Water points reuse the SUP Bible place IDs and coordinates. Valley labels mark representative locations from Loffreda's water map.
+const terrainNames=[
+ ['다윗성 능선',35.23535,31.7726,'left'],
+ ['기드론 골짜기',35.23865,31.77755,'right east-edge'],
+ ['티로포에온',35.23362,31.77565,'left'],
+ ['힌놈 골짜기',35.2286,31.7691,'left west-edge'],
+ ['기혼 샘',35.2372,31.7733,'right water','jerusalem-gihon'],
+ ['엔로겔',35.2357,31.7683,'right water','en-rogel','비르 아유브로 비정']
+];
+for(const [name,lon,lat,style,id,note] of terrainNames){
+ const [x,z]=xz(lon,lat);
+ const label=document.createElement('span');
+ label.className='vlabel geo-vlabel '+style;
+ label.textContent=name;
+ label.hidden=true;
+ if(id)label.dataset.placeId=id;
+ if(note){
+  const detail=document.createElement('small');
+  detail.textContent=note;
+  label.append(detail);
+ }
+ host.append(label);
+ labels.push(['terrain',label,new T.Vector3(x,elevAt(lon,lat)+4,z)]);
+}
 const conf={
+ terrain:{t:[-205,-20,550],a:.10,p:1.04,d:1790,title:'다윗성 능선과 두 물터',lead:'동쪽 기슭의 기혼 샘에서 기드론을 따라 남쪽으로 내려가면 엔로겔로 보는 우물에 이릅니다.',body:'열왕기상 1장에서 솔로몬은 기혼에서 기름부음을 받고, 아도니야는 엔로겔 곁에 모입니다. 현대 고도 자료 위에 지형과 지명을 표시했습니다.'},
  site:{t:[-275,52,35],a:.27,p:.83,d:2520,title:'성벽 안의 도시',lead:'성전산을 중심으로 상부 도시와 다윗성 능선을 구분해 보세요.',body:'성벽선은 지형 위에 올린 배치 가설이고 성벽의 높이는 예시입니다. 황토색 주거 덩어리는 구역을 읽기 위한 표시이며 개별 집 유구의 복원이 아닙니다. 공식 박물관 모형 전체를 복제하지 않았습니다.'},
  court:{t:[-6,51,6],a:.68,p:.70,d:750,title:'지형 위의 성전산',lead:'성전산 옹벽·왕의 주랑·안쪽 뜰·성전 본체를 차례로 봅니다.',body:'여인의 뜰 → 니카노르 문 → 이스라엘·제사장의 뜰 → 번제단과 성전 본체를 따라 읽을 수 있도록 정리했어요. 제사·출입의 구분과 공간 배치가 핵심이며, 문과 계단의 외관 및 세부 배치는 복원입니다.'},
  section:{t:[...TEMPLE_TARGET],a:.24,p:.69,d:129,title:'성전 본체 절개',lead:'현관에서 성소를 지나면 안쪽에 지성소가 있습니다.',body:'관계를 읽기 위해 지붕과 남쪽 벽 상부를 걷어냈어요. 미도트 4:7에 나오는 성소 길이 40규빗, 지성소 20규빗의 관계를 통상적인 환산값으로 반영했어요. 물건·재료 색이나 천장 높이는 실측값이 아닙니다.'}
 };
 let mode='site',ang,elev,dist,top=false,target=new T.Vector3(),W,Hpx;
-function go(k){mode=k;top=false;const q=conf[k];ang=q.a;elev=q.p;dist=q.d;target.set(...q.t);
- terrain.visible=k!=='section'; cityGate.visible=k!=='section'&&document.getElementById('cityLayer').checked;houseLayer.visible=cityGate.visible&&document.getElementById('houses').checked; bounds.visible=outer.visible=courts.visible=k!=='section'&&document.getElementById('contrast').checked;temple.visible=k==='section'||document.getElementById('contrast').checked;shell.visible=k!=='section';section.visible=k==='section';
- document.getElementById('desc').innerHTML='<h2>'+q.title+'</h2><p class="lead">'+q.lead+'</p><p class="muted">'+q.body+'</p>';
- for(const el of document.querySelectorAll('[data-view]'))el.setAttribute('aria-pressed',el.dataset.view===mode);
- document.getElementById('plan').setAttribute('aria-pressed',false);document.body.dataset.mode=mode;draw()}
-function draw(){if(!W)return;cam.position.set(target.x+Math.sin(ang)*Math.cos(elev)*dist,target.y+Math.sin(elev)*dist,target.z+Math.cos(ang)*Math.cos(elev)*dist);cam.lookAt(target);r.render(scene,cam);for(const [m,e,v] of labels){if(m!==mode||(mode==='site'&&e.textContent==='헤롯 성전'&&!temple.visible)||(mode==='court'&&!temple.visible)||(e.textContent==='성벽 복원안'&&!cityGate.visible)){e.hidden=true;continue}const p=v.clone().project(cam);e.hidden=Math.abs(p.x)>1||Math.abs(p.y)>.91;e.style.left=((p.x+1)*.5*W)+'px';e.style.top=((1-p.y)*.5*Hpx)+'px'}}
+const controls=Object.fromEntries(['cityLayer','houses','contrast','terrainCity','cityOptions','terrainOptions','terrainSources','cityLegend','modelTag','mapNorth','desc','plan'].map(id=>[id,document.getElementById(id)]));
+function updateLayers(){
+ const geography=mode==='terrain', cutaway=mode==='section';
+ const overlay=geography&&controls.terrainCity.checked;
+ const city=!geography&&!cutaway;
+ const showTemple=overlay||(city&&controls.contrast.checked);
+ terrain.visible=!geography&&!cutaway;
+ sharedTerrain.visible=geography&&!showTemple;
+ contours.visible=sharedTerrain.visible;
+ terrainWithCity.visible=geography&&showTemple;
+ cityGate.visible=overlay||(city&&controls.cityLayer.checked);
+ houseLayer.visible=overlay||(cityGate.visible&&controls.houses.checked);
+ bounds.visible=outer.visible=courts.visible=showTemple;
+ temple.visible=cutaway||showTemple;
+ shell.visible=!cutaway;
+ section.visible=cutaway;
+ controls.cityOptions.hidden=geography;
+ controls.terrainOptions.hidden=!geography;
+ controls.terrainSources.hidden=!geography;
+ controls.cityLegend.hidden=geography&&!overlay;
+ controls.mapNorth.hidden=!geography;
+ controls.modelTag.textContent=geography?(overlay?'현대 지형 · 서기 66년 무렵 건축':'현대 지형 · 등고선 간격 20m'):'서기 66년 무렵 · 도시 배치안';
+ document.body.dataset.city=String(cityGate.visible);
+ document.body.dataset.temple=String(temple.visible);
+}
+function go(k){
+ mode=k;
+ top=false;
+ const q=conf[k];
+ ang=q.a;
+ elev=q.p;
+ dist=q.d;
+ target.set(...q.t);
+ updateLayers();
+ controls.desc.innerHTML='<h2>'+q.title+'</h2><p class="lead">'+q.lead+'</p><p class="muted">'+q.body+'</p>';
+ for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',button.dataset.view===mode);
+ controls.plan.setAttribute('aria-pressed',false);
+ document.body.dataset.mode=mode;
+ draw();
+}
+function draw(){
+ if(!W)return;
+ cam.position.set(target.x+Math.sin(ang)*Math.cos(elev)*dist,target.y+Math.sin(elev)*dist,target.z+Math.cos(ang)*Math.cos(elev)*dist);
+ cam.lookAt(target);
+ r.render(scene,cam);
+ if(mode==='terrain')controls.mapNorth.firstElementChild.style.transform='rotate('+ang+'rad)';
+ for(const [view,label,position] of labels){
+  if(view!==mode||(view==='site'&&label.textContent==='헤롯 성전'&&!temple.visible)||(view==='court'&&!temple.visible)||(label.textContent==='성벽 복원안'&&!cityGate.visible)){
+   label.hidden=true;
+   continue;
+  }
+  const p=position.clone().project(cam);
+  label.hidden=p.z>1||p.z< -1||Math.abs(p.x)>1||Math.abs(p.y)>.91;
+  label.style.left=((p.x+1)*.5*W)+'px';
+  label.style.top=((1-p.y)*.5*Hpx)+'px';
+ }
+}
 function size(){W=host.clientWidth;Hpx=host.clientHeight;cam.aspect=W/Hpx;cam.fov=W/Hpx<.95?51:39;cam.updateProjectionMatrix();r.setSize(W,Hpx,false);draw()}
 const clip=(x,l,h)=>Math.max(l,Math.min(x,h));
 for(const el of document.querySelectorAll('[data-view]'))el.onclick=()=>go(el.dataset.view);
@@ -172,11 +310,44 @@ document.getElementById('plan').onclick=()=>{top=!top;elev=top?1.565:conf[mode].
 const pts=new Map(), cv=r.domElement;let oldPinch=0;
 cv.onpointerdown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);oldPinch=0};
 const atlasCamera=window.AtlasCamera.attach({
-  rotate(dx,dy){ang-=dx*.009;elev=clip(elev+dy*.007,.14,1.565);draw();}
+ rotate(dx,dy){
+  ang-=dx*.009;
+  elev=clip(elev+dy*.007,.14,1.565);
+  if(top){
+   top=false;
+   controls.plan.setAttribute('aria-pressed',false);
+  }
+  draw();
+ }
 });
-cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;const old=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [p,q]=pts.values(),n=Math.hypot(q[0]-p[0],q[1]-p[1]);if(oldPinch>1)dist=clip(dist*oldPinch/Math.max(1,n),conf[mode].d*.33,conf[mode].d*3);oldPinch=n;draw()}else if(pts.size===1){atlasCamera.drag(e.clientX-old[0],e.clientY-old[1])}};
+function pan(dx,dy){
+ const metresPerPixel=2*dist*Math.tan(T.MathUtils.degToRad(cam.fov/2))/Hpx;
+ const right=dx*metresPerPixel, up=dy*metresPerPixel/Math.max(.3,Math.sin(elev));
+ target.x-=Math.cos(ang)*right+Math.sin(ang)*up;
+ target.z+=Math.sin(ang)*right-Math.cos(ang)*up;
+ draw();
+}
+cv.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return;
+ const old=pts.get(e.pointerId);
+ pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){
+  const [p,q]=pts.values(), n=Math.hypot(q[0]-p[0],q[1]-p[1]);
+  if(oldPinch>1)dist=clip(dist*oldPinch/Math.max(1,n),conf[mode].d*.33,conf[mode].d*3);
+  oldPinch=n;
+  draw();
+ }else if(pts.size===1){
+  const dx=e.clientX-old[0], dy=e.clientY-old[1];
+  if(e.shiftKey)pan(dx,dy);
+  else atlasCamera.drag(dx,dy);
+ }
+};
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);oldPinch=0};
 window.AtlasCamera.bindWheel(cv,factor=>{dist=clip(dist/factor,conf[mode].d*.33,conf[mode].d*3);draw()});
-for(const id of ['cityLayer','houses','contrast']) document.getElementById(id).onchange=()=>{const k=mode;cityGate.visible=k!=='section'&&document.getElementById('cityLayer').checked;houseLayer.visible=cityGate.visible&&document.getElementById('houses').checked;bounds.visible=outer.visible=courts.visible=k!=='section'&&document.getElementById('contrast').checked;temple.visible=k==='section'||document.getElementById('contrast').checked;document.body.dataset.city=String(cityGate.visible);document.body.dataset.temple=String(temple.visible);draw()};go('site');size();new ResizeObserver(size).observe(host);document.body.dataset.ready='true';
+for(const id of ['cityLayer','houses','contrast','terrainCity'])controls[id].onchange=()=>{updateLayers();draw()};
+go(location.hash==='#terrain'?'terrain':'site');
+size();
+new ResizeObserver(size).observe(host);
+document.body.dataset.ready='true';
 })();
 </script>
