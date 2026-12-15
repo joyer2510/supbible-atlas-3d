@@ -412,14 +412,15 @@ controls.earlyFocus.onclick=()=>{
  updateLayers();
  frameCamera();
 };
-const directView=location.hash.slice(1);
-if(directView==='david'||directView==='solomon'){
- controls.terrainPeriod.value=directView;
- controls.solomonCut.checked=directView==='solomon';
- go('terrain',true);
-}else{
- go(directView==='terrain'?'terrain':'site');
+function openLinkedView(){
+ const view=location.hash.slice(1);
+ const showDetail=view==='david'||view==='solomon';
+ controls.terrainPeriod.value=showDetail?view:'land';
+ controls.solomonCut.checked=view==='solomon';
+ go(showDetail||view==='terrain'?'terrain':'site',showDetail);
 }
+openLinkedView();
+window.addEventListener('hashchange',openLinkedView);
 size();
 new ResizeObserver(size).observe(host);
 document.body.dataset.ready='true';
