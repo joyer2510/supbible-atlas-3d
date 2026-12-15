@@ -7,6 +7,18 @@
 #terrainOptions label { display:inline-flex; align-items:center; gap:7px }
 #terrainOptions select, #terrainOptions button { font:inherit; min-height:36px; padding:5px 8px; border:1px solid #516c6d; border-radius:7px; color:#fff2db; background:#23383c }
 #terrainOptions select:focus-visible { outline:2px solid #fff }
+.model-reference { border-top:1px solid #41595b; margin:1rem 0 0; padding:.8rem 0 0 }
+.model-reference[hidden], .temple-dimensions[hidden] { display:none }
+.model-reference summary { cursor:pointer; color:#f0d8a4; font-weight:700 }
+.model-reference figure { margin:.65rem 0 0 }
+.model-reference img { display:block; width:100%; height:clamp(150px,16vw,218px); object-fit:cover; object-position:50% 67%; border-radius:7px }
+.model-reference figcaption { color:#bdccc8; font-size:11px; line-height:1.4; margin-top:5px }
+.temple-dimensions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; font-size:12px; margin:1rem 0 .5rem }
+.temple-dimensions div { padding:.45rem .3rem; border-block-start:2px solid #c2a370; background:#15272b; text-align:center }
+.temple-dimensions dt { font-weight:750; color:#f4dca8 }
+.temple-dimensions dd { margin:0; color:#e1e4db }
+body[data-detail="true"] .map-north { opacity:.86 }
+
 .geo-vlabel.model-label { border-color:#e5c589; color:#fff0c6 }
 .geo-vlabel.model-room { font-size:clamp(11px,1.1vw,13px) }
 .map-north { position:absolute; inset:12px 12px auto auto; width:2rem; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; border:1px solid #afc8c38a; background:#172a2deb; color:#fff2db; pointer-events:none }
@@ -32,12 +44,12 @@
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
-<script src="./jerusalem-early-models.js"></script>
+<script src="./jerusalem-early-models.js?v=2"></script>
 
 <main><header><div class="eyebrow">섭바이블 · 건축으로 읽는 성경</div><h1>예루살렘 3D</h1><p>다윗성의 지형과 두 물터를 살펴보고, 같은 지형에 후기 제2성전기 도시를 겹쳐 보세요.</p></header>
 <nav class="controls" aria-label="모형 보기"><button type="button" data-view="terrain" aria-pressed="false">지형과 물터</button><button type="button" data-view="site" aria-pressed="true">① 도시 전체</button><button type="button" data-view="court" aria-pressed="false">② 성전산 가까이</button><button type="button" data-view="section" aria-pressed="false">③ 성전 본체 절개</button><button type="button" id="plan" aria-pressed="false">위에서 보기</button><button type="button" id="reset">시점 초기화</button></nav>
 <div class="layer" id="cityOptions" aria-label="비교 레이어"><label><input type="checkbox" id="cityLayer" checked> 성벽·도시 구조</label> <label><input type="checkbox" id="houses" checked> 주거 구역 예시</label> <label><input type="checkbox" id="contrast" checked> 성전 건축</label></div><div class="layer" id="terrainOptions" aria-label="지형 보기 옵션" hidden><label>건축 보기 <select id="terrainPeriod"><option value="land">지형과 물터만</option><option value="david">다윗성</option><option value="solomon">다윗성 · 솔로몬 성전</option><option value="herod">후기 제2성전기</option></select></label><button id="earlyFocus" type="button" aria-pressed="false" hidden>가까이 보기</button><label id="solomonCutControl" hidden><input type="checkbox" id="solomonCut"> 성전 절개</label></div><div class="layout"><section class="panel"><div class="viewport" id="scene"><div class="tag" id="modelTag">서기 66년 무렵 · 도시 배치안</div><div class="map-north" id="mapNorth" aria-label="화살표가 북쪽을 가리킵니다" role="img" hidden><span>↑</span></div><div class="direc">드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</div><div class="fallback" hidden id="fallback">이 브라우저에서 WebGL 3D를 열 수 없어요. 다른 브라우저에서 파일을 열어 주세요.</div></div></section>
-<aside class="panel pad"><div class="eyebrow">어디를 보고 있나요?</div><div id="desc" aria-live="polite"></div><div class="geo-legend" id="terrainSources" hidden><a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=18">지형과 수원 도판</a><a href="https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=27736">기혼 샘 주변 발굴</a><a href="https://www.academia.edu/70230759/The_Bir_Ayyub_Well_En_Rogel_at_Jerusalem_a_New_Plan_and_Discussion_Based_on_Maps_and_Historic_Photographs">비르 아유브 우물 도면</a><a href="https://www.biblegateway.com/passage/?search=1+Kings+1%3A9%2C33-39&amp;version=NET">열왕기상 1장</a><a id="areaGSource" href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=35" hidden>다윗성 G구역 발굴도</a><a id="solomonSource" href="https://www.mdpi.com/2077-1444/10/3/198#fig7" hidden>제1성전 복원 도안</a><a id="solomonText" href="https://www.biblegateway.com/passage/?search=1+Kings+6-7&amp;version=NET" hidden>열왕기상 6–7장</a></div><div class="legend" id="cityLegend"><p><span class="chip" style="background:#74958e"></span><b>외곽 기준</b> · 현존 성전산 옹벽을 참고한 대략 범위</p><p><span class="chip" style="background:#eedbc0"></span><b>건축 복원</b> · 문헌과 비교 복원안에 따른 배치</p><p><span class="chip" style="background:#b49361"></span><b>표현상 보충</b> · 주거 덩어리는 밀도와 구역 관계만 설명하는 예시. 개별 건물 위치·수량·크기가 아님</p></div></aside></div>
+<aside class="panel pad"><div class="eyebrow">어디를 보고 있나요?</div><div id="desc" aria-live="polite"></div><dl class="temple-dimensions" id="templeDimensions" hidden><div><dt>현관</dt><dd>깊이 10규빗</dd></div><div><dt>성소</dt><dd>길이 40규빗</dd></div><div><dt>지성소</dt><dd>각 변 20규빗</dd></div></dl><details class="model-reference" id="areaGPhoto" hidden><summary>발굴 현장 사진</summary><figure><a href="https://commons.wikimedia.org/wiki/File:JRSLM_210416_City_of_David_Area_G_01.jpg"><img src="./media/jerusalem-area-g-oren-rozen.jpg" width="500" height="750" loading="lazy" alt="다윗성 G구역의 동쪽 사면에 남은 계단식 석조 옹벽과 주변 벽체"></a><figcaption>Oren Rozen · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 미리보기 일부 표시</figcaption></figure></details><div class="geo-legend" id="terrainSources" hidden><a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=18">지형과 수원 도판</a><a href="https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=27736">기혼 샘 주변 발굴</a><a href="https://www.academia.edu/70230759/The_Bir_Ayyub_Well_En_Rogel_at_Jerusalem_a_New_Plan_and_Discussion_Based_on_Maps_and_Historic_Photographs">비르 아유브 우물 도면</a><a href="https://www.biblegateway.com/passage/?search=1+Kings+1%3A9%2C33-39&amp;version=NET">열왕기상 1장</a><a id="areaGSource" href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=35" hidden>다윗성 G구역 발굴도</a><a id="solomonSource" href="https://www.mdpi.com/2077-1444/10/3/198#fig7" hidden>제1성전 복원 도안</a><a id="solomonText" href="https://www.biblegateway.com/passage/?search=1+Kings+6-7&amp;version=NET" hidden>열왕기상 6–7장</a></div><div class="legend" id="cityLegend"><p><span class="chip" style="background:#74958e"></span><b>외곽 기준</b> · 현존 성전산 옹벽을 참고한 대략 범위</p><p><span class="chip" style="background:#eedbc0"></span><b>건축 복원</b> · 문헌과 비교 복원안에 따른 배치</p><p><span class="chip" style="background:#b49361"></span><b>표현상 보충</b> · 주거 덩어리는 밀도와 구역 관계만 설명하는 예시. 개별 건물 위치·수량·크기가 아님</p></div></aside></div>
 <footer><b>자료 구분</b>　기반: <a href="https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1">Google Research GEM-15 v1.1</a> 현대 지면 표본(CC BY 4.0, Google 제작; 절단·재투영). 원본 지도의 빈 영역 4개 표본은 Copernicus로 보완. 성전산의 상면 접합은 모형 시각화 처리입니다. 성벽선 배치: <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=7">Loffreda 후기 제2성전기 최대 범위안</a> · <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=44">도시 범위 비교</a>, 주민 구역 비교: <a href="https://www.gov.il/en/pages/jerusalem-the-upper-city-during-the-second-temple-period">상부 도시 발굴 소개</a>, <a href="https://hadashot.iaa.org.il/report_detail_eng.aspx?id=26183">IAA 실로암 계단길</a>. 고대 지면 자체를 실측 복원한 모형이 아닙니다.<br>　시각 참조: <a href="https://www.imj.org.il/en/node/6594684">이스라엘박물관 Holyland 모형</a> (Avi‑Yonah 계열, 스캔·복제 아님) · 배치 참조: <a href="https://www.cambridge.org/core/books/class-and-power-in-roman-palestine/economy-of-the-sacred/2DAAD99576327AD2549273828B9699D5">Ritmeyer 평면, Cambridge Fig. 4.1</a> · 문헌: <a href="https://lexundria.com/j_bj/5.184-5.227/wst">요세푸스 《유대 전쟁사》 5.184–227</a>, <a href="https://www.sefaria.org/Mishnah_Middot.2.1">《미슈나 미도트》 2장</a>, <a href="https://www.sefaria.org/Mishnah_Middot.4.6-7">4:6–7</a>, <a href="https://www.sefaria.org/Mishnah_Middot.5.1">5:1</a>. 문헌은 서로 다른 전승과 치수를 포함합니다. 여기는 부위별 관계를 설명하는 한 가지 복원안입니다.<br>Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</footer></main>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -53,7 +65,7 @@ try{r=new T.WebGLRenderer({alpha:true,antialias:true});}catch(e){document.getEle
 r.setPixelRatio(Math.min(devicePixelRatio,1.65));r.setClearColor(0,0);r.outputColorSpace=T.SRGBColorSpace;host.prepend(r.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(39,1,1,3000), bounds=new T.Group(), outer=new T.Group(), courts=new T.Group(), temple=new T.Group(), shell=new T.Group(), section=new T.Group();
 scene.add(bounds,outer,courts,temple);temple.add(shell,section);
-scene.add(new T.HemisphereLight(0xf5eee0,0x6c6860,2.15));
+const sky=new T.HemisphereLight(0xf5eee0,0x6c6860,2.15);scene.add(sky);
 const sun=new T.DirectionalLight(0xffead4,2.15);sun.position.set(180,330,-230);scene.add(sun);
 const stone=0xe1cca9, cream=0xf2e3cc, sand=0xb49b74, roof=0xaf8158, gold=0xb88739, shade=0x776854, blue=0x6a948c;
 const mats={};const mat=c=>mats[c]??=new T.MeshStandardMaterial({color:c,roughness:.88});
@@ -263,18 +275,18 @@ const conf={
  section:{t:[...TEMPLE_TARGET],a:.24,p:.69,d:129,title:'성전 본체 절개',lead:'현관에서 성소를 지나면 안쪽에 지성소가 있습니다.',body:'관계를 읽기 위해 지붕과 남쪽 벽 상부를 걷어냈어요. 미도트 4:7에 나오는 성소 길이 40규빗, 지성소 20규빗의 관계를 통상적인 환산값으로 반영했어요. 물건·재료 색이나 천장 높이는 실측값이 아닙니다.'}
 };
 const detailViews={
- david:{t:early.areaGLabel.clone().add(new T.Vector3(4,-6,0)).toArray(),a:1.2,p:.66,d:152},
- solomon:{t:early.templeLabel.clone().add(new T.Vector3(0,-10,0)).toArray(),a:.79,p:.83,d:82}
+ david:{t:early.areaGLabel.clone().add(new T.Vector3(7,-8,1)).toArray(),a:1.15,p:.61,d:125},
+ solomon:{t:early.templeLabel.clone().add(new T.Vector3(3,-9,0)).toArray(),a:.98,p:.69,d:75}
 };
 const periodCopy={
- david:{title:'다윗성의 좁은 능선',lead:'점선은 초기 성읍의 추정 범위입니다. 동쪽 사면에서 G구역의 계단식 석조 구조와 기혼 샘을 살펴보세요.',body:'계단 구조는 발굴 형태를 단순화했습니다. 구조의 연대와 기능에는 견해가 여럿 있습니다.'},
- solomon:{title:'다윗성에서 성전산으로',lead:'다윗성 북쪽에 솔로몬 성전의 복원 모형을 놓았습니다. 더 넓어진 점선은 성읍의 추정 범위입니다.',body:'열왕기상 6–7장에 따라 본체를 60×20×30규빗으로 표현했습니다. 교육용으로 1규빗을 0.45m로 환산했고, 정확한 터와 지붕·외관은 복원 가정입니다.'}
+ david:{title:'다윗성의 좁은 능선',lead:'점선은 초기 성읍의 추정 범위입니다. 동쪽 사면에서 G구역의 계단식 석조 구조와 기혼 샘을 살펴보세요.',body:'옹벽은 동쪽 사면을 받치고, 아래쪽에는 낮은 석조 벽체가 남아 있습니다. 여러 시기의 발굴 유적을 개략적으로 표현했습니다.'},
+ solomon:{title:'다윗성에서 성전산으로',lead:'다윗성 북쪽에 솔로몬 성전의 복원 모형을 놓았습니다. 더 넓어진 점선은 성읍의 추정 범위입니다.',body:'현관 앞의 야긴과 보아스, 곁방 세 층, 본체 60×20×30규빗을 표시했습니다. 지붕·창·외장과 정확한 터는 복원 가정입니다. 1규빗은 교육용으로 0.45m를 적용했습니다.'}
 };
 let mode='site',detail=false,ang,elev,dist,top=false,target=new T.Vector3(),W,Hpx;
 function frame(){
  return detail?detailViews[controls.terrainPeriod.value]:conf[mode];
 }
-const controls=Object.fromEntries(['cityLayer','houses','contrast','terrainPeriod','earlyFocus','solomonCutControl','solomonCut','areaGSource','solomonSource','solomonText','cityOptions','terrainOptions','terrainSources','cityLegend','modelTag','mapNorth','desc','plan'].map(id=>[id,document.getElementById(id)]));
+const controls=Object.fromEntries(['cityLayer','houses','contrast','terrainPeriod','earlyFocus','solomonCutControl','solomonCut','areaGPhoto','templeDimensions','areaGSource','solomonSource','solomonText','cityOptions','terrainOptions','terrainSources','cityLegend','modelTag','mapNorth','desc','plan'].map(id=>[id,document.getElementById(id)]));
 function updateLayers(){
  const geography=mode==='terrain', cutaway=mode==='section';
  const period=controls.terrainPeriod.value;
@@ -290,13 +302,20 @@ function updateLayers(){
  controls.earlyFocus.textContent=detail?'넓게 보기':showDavid?'다윗성 가까이':'성전 가까이';
  controls.earlyFocus.setAttribute('aria-pressed',detail);
  controls.solomonCutControl.hidden=!showSolomon;
+ controls.templeDimensions.hidden=!showSolomon||!controls.solomonCut.checked;
+ controls.areaGPhoto.hidden=!showDavid;
+ controls.areaGPhoto.open=showDavid&&detail;
  controls.areaGSource.hidden=!showDavid&&!showSolomon;
  controls.solomonSource.hidden=controls.solomonText.hidden=!showSolomon;
  const city=!geography&&!cutaway;
  const showTemple=overlay||(city&&controls.contrast.checked);
  terrain.visible=!geography&&!cutaway;
  sharedTerrain.visible=geography&&!showTemple;
- contours.visible=sharedTerrain.visible;
+ contours.visible=sharedTerrain.visible&&(!detail||showDavid);
+ terrainMaterial.color.setHex(!detail?0xffffff:showDavid?0xc0b9a6:0x92948a);
+ sky.intensity=detail?1.63:2.15;
+ sun.intensity=detail?2.35:2.15;
+ document.body.dataset.detail=String(detail);
  terrainWithCity.visible=geography&&showTemple;
  cityGate.visible=overlay||(city&&controls.cityLayer.checked);
  houseLayer.visible=overlay||(cityGate.visible&&controls.houses.checked);
@@ -408,7 +427,7 @@ controls.terrainPeriod.onchange=()=>{
 };
 controls.earlyFocus.onclick=()=>{
  detail=!detail;
- if(detail&&controls.terrainPeriod.value==='solomon')controls.solomonCut.checked=true;
+ if(detail&&controls.terrainPeriod.value==='solomon')controls.solomonCut.checked=false;
  updateLayers();
  frameCamera();
 };
@@ -416,7 +435,7 @@ function openLinkedView(){
  const view=location.hash.slice(1);
  const showDetail=view==='david'||view==='solomon';
  controls.terrainPeriod.value=showDetail?view:'land';
- controls.solomonCut.checked=view==='solomon';
+ controls.solomonCut.checked=false;
  go(showDetail||view==='terrain'?'terrain':'site',showDetail);
 }
 openLinkedView();
