@@ -6,6 +6,7 @@
 @media(max-width:590px){main{padding:0 12px 14px}.stamp{font-size:10px;letter-spacing:.06em;gap:5px}.stamp svg{width:21px}header{gap:8px;padding:10px 0}h1{font-size:20px}h1 span{font-size:11px;margin-left:4px}#sources{font-size:12px;padding:11px 8px}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:9px 0}nav button{padding:12px 1px;font-size:14px}nav em,nav .sep,.controls span{display:none}#stage{height:clamp(355px,51svh,510px);border-radius:9px}.tools{right:8px;bottom:8px}.tools button{height:40px;min-width:39px;padding:0 9px;font-size:12px}.scale{bottom:18px;left:14px;font-size:10px}.flag{top:10px;left:10px;font-size:11px;padding:7px 9px;gap:6px}#compass{right:8px;top:6px;width:45px;height:54px}#pins .pin{font-size:11px;padding:5px 7px}.controls{gap:6px}.controls button,.chip{font-size:13px;padding:10px 12px;min-height:41px}.side{padding-top:9px}.side h2{font-size:24px}.lead{font-size:15px;margin:0 0 13px}.facts{margin:13px 0}.eyebrow{font-size:10px}.row{font-size:14px;padding:11px 0}.key{gap:11px;font-size:12px}dialog{padding:0 17px 18px}}@media(max-width:355px){.stamp span,h1 span{display:none}.tools button{min-width:35px;padding:0 6px}.controls button{padding:8px}}
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
+<link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
 </head>
 <body><main>
@@ -71,7 +72,7 @@ const views=[
  ['SIX-CHAMBERED GATE  /  04','통로 양쪽으로 세 방씩','두 탑 사이로 들어선 뒤 가운데 통로를 따라가 보세요. 양쪽에 세 방씩, 모두 여섯 방이 열립니다.',[['#875032','성문 벽체'],['#4b887b','통로'],['#d6ab75','여섯 방']],[['외곽','약 18.3 × 20.7m. 바깥쪽 두 탑까지 포함한 크기입니다.'],['통로','폭 약 4.2m. 입구 앞 두 탑 사이의 간격과 구별됩니다.'],['다른 성문','이곳은 철기 상부 도시의 문입니다. 청동기 하부 도시의 K·P구역 성문과 다릅니다.']],'왕상 9:15와 함께 읽되, 통칭 ‘솔로몬의 문’만으로 건립자를 확정하지 않습니다.','철기 도시로 돌아가기',1]];
 let mode=0,flags=[true,true,false,true],names=true,lift=3,raised=true,zone=0,zoom=1,az=0,el=.9,tx=0,tz=0,ty=0,W=1,H=1,span=1,renderer,model,overhead=false,markers=[],savedAngle=[0,.85],pending=false;
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,15000);
-try{renderer=new T.WebGLRenderer({canvas:$('gl'),alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'default'});renderer.setClearColor(0,0)}catch(e){$('fallback').hidden=false}
+try{renderer=new T.WebGLRenderer({canvas:$('gl'),alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'default'});renderer.setClearColor(0,0)}catch(e){$('fallback').hidden=false;window.AtlasCamera.showPreview($('stage'));}
 const ambient=new T.HemisphereLight(0xfffcf6,0xa7aaa4,1.87),sun=new T.DirectionalLight(0xfff7e4,2.23);
 scene.add(ambient,sun,sun.target);if(renderer){renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap}sun.shadow.mapSize.set(1024,1024);
 function height(x,z){let u=(x-D.start[0])/D.delta[0],v=(z-D.start[1])/D.delta[1],i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j;let a=D.dem[j],b=D.dem[j+1];return ((1-g)*((1-f)*a[i]+f*a[i+1])+g*((1-f)*b[i]+f*b[i+1])-208)*lift}
@@ -239,10 +240,10 @@ let touches=new Map();const gl=$('gl');window.AtlasCamera.bindWheel(gl,zoomBy);g
 function rotate(x,y){if(overhead){overhead=false;$('plan').textContent='평면';$('plan').setAttribute('aria-pressed','false')}az-=x*.008;el=clamp(el+y*.006,.23,1.565);draw()}
 function pan(x,y){let unit=span/W;tx-=unit*(x*Math.cos(az)+y*Math.sin(az)/Math.sin(el));tz-=unit*(-x*Math.sin(az)+y*Math.cos(az)/Math.sin(el));draw()}
 gl.onpointerdown=e=>{gl.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY])};
-const atlasCamera=window.AtlasCamera.attach({rotate});
+const atlasCamera=renderer?window.AtlasCamera.attach({rotate}):null;
 gl.onpointermove=e=>{let a=touches.get(e.pointerId);if(!a)return;let x=e.clientX,y=e.clientY,dx=x-a[0],dy=y-a[1];if(touches.size===2){
  let b=[...touches].find(([id])=>id!==e.pointerId)[1];let r=Math.hypot(x-b[0],y-b[1]),r0=Math.hypot(a[0]-b[0],a[1]-b[1]);if(r0>4&&r>4)zoomBy(r/r0);pan(dx/2,dy/2)
- }else if(e.shiftKey||e.buttons===2)pan(dx,dy);else atlasCamera.drag(dx,dy);touches.set(e.pointerId,[x,y])};
+ }else if(e.shiftKey||e.buttons===2)pan(dx,dy);else atlasCamera?.drag(dx,dy);touches.set(e.pointerId,[x,y])};
 gl.onpointercancel=gl.onlostpointercapture=gl.onpointerup=e=>touches.delete(e.pointerId);
 gl.onkeydown=e=>{let q={ArrowRight:[22,0],ArrowLeft:[-22,0],ArrowUp:[0,18],ArrowDown:[0,-18]}[e.key];if(q){e.preventDefault();rotate(...q)}if(e.key==='+'||e.key==='=')zoomBy(1.2);if(e.key==='-')zoomBy(1/1.2);if(e.key==='Home')aim(0)};
 new ResizeObserver(draw).observe(stage);document.fonts.ready.then(draw);aim(0);rebuild();document.body.dataset.mode='0';

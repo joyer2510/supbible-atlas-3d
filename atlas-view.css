@@ -1,0 +1,57 @@
+.atlas-sites {
+  margin: 0 0 12px;
+  border: 1px solid #42645c;
+  border-radius: 10px;
+  background: #182d2d;
+}
+.atlas-sites > summary {
+  min-height: 44px;
+  padding: 11px 13px;
+  color: #f4e6c3;
+  font-weight: 750;
+  cursor: pointer;
+}
+.atlas-sites > summary:focus-visible {
+  outline: 2px solid #e1c38f;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.atlas-sites-group { padding: 0 10px 10px; }
+.atlas-home .atlas-sites .fieldLaunch { margin: 0; }
+.atlas-home .atlas-sites .fieldLaunch button { min-height: 44px; }
+.atlas-static-preview {
+  margin: 0 0 14px;
+  overflow: hidden;
+  background: #102121;
+  color: #eef0e6;
+  border: 1px solid #506963;
+  border-radius: 10px;
+}
+.atlas-static-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 68vh;
+  object-fit: contain;
+}
+.atlas-static-preview figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font: 650 13px/1.4 system-ui, sans-serif;
+  border-block-start: 1px solid #36504a;
+}
+.atlas-static-preview figcaption a { color: #f1ddb0; }
+.atlas-hidden-webgl { display: none !important; }
+.atlas-static-links {
+  margin-block: 0 14px;
+  padding: 8px 12px;
+}
+@media (max-width: 600px) {
+  main:not(.atlas-home) > .map {
+    height: clamp(300px, 100vw, 440px);
+    min-height: 0;
+  }
+  .atlas-home > .map { height: clamp(380px, 64svh, 560px); }
+}

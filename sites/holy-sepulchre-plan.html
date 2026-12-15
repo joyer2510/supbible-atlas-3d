@@ -4,6 +4,7 @@
 nav{column-gap:9px;row-gap:6px;margin-bottom:12px}nav>.views,nav>.controls{display:flex;flex-wrap:wrap;gap:6px}.controls{margin-left:auto}.controls button{min-width:37px}.frame{isolation:isolate}.scale span{display:block;margin-top:2px}.north{position:absolute;right:9px;bottom:9px;padding:6px 8px;border-radius:5px;background:#102625e9;color:#f2d6a4;font-size:12px;font-weight:800;pointer-events:none}.detail-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 10px;color:#e9d2ad}.detail-toolbar button{border-color:#bea777}.route{color:#f2d6a4}.num-pin{border-color:#d2a967;background:#172722f5;color:#ffdfaa}.pin:after{left:var(--leader-x,50%)}.pin.leader-up:after{top:auto;bottom:100%}.num-pin.pin:after{height:5px}footer .edition{color:#eac891;font-weight:700}footer a{display:inline-block}.strong{font-weight:750}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:675px){nav>.controls{margin-left:0}.detail-toolbar button{padding:6px 9px}.frame{height:44vh}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
+<link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
 </head><body><main>
 <header><div class="overline">SUP BIBLE · 예루살렘 · 현존 성묘교회</div><h1>성묘교회 실측 평면과 종단면</h1><p>현존 교회를 위와 옆에서 살펴보고, 무덤을 감싸는 예배당과 십자가 발견 전승이 있는 지하 동굴을 확대해 보세요.</p></header>
@@ -48,7 +49,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 'use strict';
 const q=id=>document.getElementById(id), cn=q('plan3'), frame=q('frame'), msg=q('msg');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas:cn,antialias:true,alpha:true});}catch(e){q('fallback').hidden=false;cn.hidden=true; q('scale').hidden=true;}
+try{renderer=new THREE.WebGLRenderer({canvas:cn,antialias:true,alpha:true});}catch(e){q('fallback').hidden=false;cn.hidden=true;q('scale').hidden=true;window.AtlasCamera.showPreview(frame,q('fallback'));}
 if(renderer){
 const scene=new THREE.Scene();scene.background=null;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x112626,0);
 const cam=new THREE.OrthographicCamera(-50,50,45,-45,.1,800);scene.add(new THREE.HemisphereLight(0xffedc9,0x62887d,2.5));

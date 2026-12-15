@@ -32,6 +32,7 @@ label input{accent-color:#e4c47d}
 #gateState{max-width:72ch}#zoneRead{min-height:3em}
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
+<link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
 <main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>텔 단 · 샘과 두 시대의 성문</h1><p>단 샘에서 유적 언덕과 헤르몬 기슭까지. 청동기 성문과 철기 성문은 별개입니다.</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">단 샘과 수계</button><button data-view="centre">텔 전체</button><button data-view="south">헤르몬 기슭</button><button id="planLink">유적 배치·성문 ↓</button><button id="top">기울여 보기 ↔ 수직</button></nav>
@@ -133,7 +134,7 @@ function gateDraw(mode){
 document.querySelectorAll('[data-gview]').forEach(el=>el.onclick=()=>gateDraw(el.dataset.gview));gateDraw('oblique');
 
 const g=c.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
-if(!g){st.hidden=false;st.textContent='이 브라우저에서 WebGL 2를 사용할 수 없어요. 아래 단면은 확인할 수 있습니다.';}
+if(!g){st.hidden=false;st.textContent='이 브라우저에서 WebGL 2를 사용할 수 없어요. 아래 단면은 확인할 수 있습니다.';window.AtlasCamera.showPreview(c.parentElement);}
 else {
 const pg=g.createProgram();
 function shader(type,s){const sh=g.createShader(type);g.shaderSource(sh,s);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));g.attachShader(pg,sh);}

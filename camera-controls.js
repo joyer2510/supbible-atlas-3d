@@ -2,6 +2,7 @@
   'use strict';
 
   const storageKey = 'supbible-atlas-3d:drag-direction';
+  const previewRoot = new URL('./previews/', document.currentScript.src);
 
   function readDirection() {
     try {
@@ -120,5 +121,32 @@
     }, { passive: false });
   }
 
-  window.AtlasCamera = Object.freeze({ attach, bindWheel });
+  function showPreview(stage, links) {
+    const name = location.pathname.split('/').at(-1) || 'index.html';
+    const figure = document.createElement('figure');
+    figure.className = 'atlas-static-preview';
+    const image = document.createElement('img');
+    image.alt = document.title + ' 첫 장면';
+    const caption = document.createElement('figcaption');
+    caption.textContent = '3D 첫 장면 · 정적 미리보기';
+    const full = document.createElement('a');
+    full.textContent = '크게 보기';
+    full.href = new URL(name.replace(/\.html$/, '') + '.webp', previewRoot).href;
+    full.target = '_blank';
+    full.rel = 'noopener';
+    caption.append(full);
+    figure.append(image, caption);
+
+    image.addEventListener('load', () => {
+      stage.before(figure);
+      if (links) {
+        links.classList.add('atlas-static-links');
+        figure.after(links);
+      }
+      stage.classList.add('atlas-hidden-webgl');
+    }, { once: true });
+    image.src = full.href;
+  }
+
+  window.AtlasCamera = Object.freeze({ attach, bindWheel, showPreview });
 })();
