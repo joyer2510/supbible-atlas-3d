@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>베들레헴 탄생교회 | 섭바이블</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#172422;color:#f6efdc;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:24px}small{color:#e8bf78;letter-spacing:.08em}h1{margin:.3em 0}p{line-height:1.55;color:#d8dfd8;margin:.55em 0}nav{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 10px}button{border:1px solid #8c9b8b;background:#233631;color:#fff;padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#f0c780;color:#132621}button:focus-visible{outline:3px solid #f6edbb}canvas{width:100%;height:clamp(340px,60vw,570px);display:block;background:#ecdfc7;border-radius:12px;touch-action:none}a{color:#f6cb83}footer{margin-top:18px;font-size:.86rem}.note{min-height:2em}@media(max-width:520px){main{padding:14px}}</style>
+<main><small>섭바이블 · 지상 예배 공간과 지하 기념 공간</small><h1>베들레헴 탄생교회</h1><p>서쪽 광장에서 들어가 긴 회중석을 지나면, 동쪽 제단부 아래에 탄생을 기념해 온 동굴이 있어요.</p>
+<nav aria-label="모형 보기"><button data-mode="cut" aria-pressed="true">동굴 단면</button><button data-mode="roof" aria-pressed="false">현존 교회</button><button data-mode="plan" aria-pressed="false">평면 배치</button><button data-mode="early" aria-pressed="false">4세기 교회</button><button id="reset">시점 초기화</button></nav>
+<canvas id="draw" aria-label="베들레헴 탄생교회 회전형 입체 개념도" tabindex="0"></canvas>
+<p id="note" class="note" aria-live="polite"></p><p>드래그 또는 방향키로 회전 · 서쪽 입구에서 동쪽 제단부 방향으로 읽으세요.</p>
+<footer><p>교육용 개념도입니다. 벽 높이, 동굴 깊이, 계단 단수·폭은 실측 재현이 아닙니다. ‘탄생 동굴’은 기념 전승을 가리키며 1세기 탄생 지점을 고고학적으로 확정하지 않습니다.</p><p><a href="https://whc.unesco.org/document/204944#page=42">보존 보고서: 지상·지하 평면 및 단면</a> · <a href="https://bethlehem.org/wp-content/uploads/2020/10/Church-of-The-Nativity-HR-Final_compressed.pdf#page=8">현존 교회 평면 17번: 두 계단</a> · <a href="https://whc.unesco.org/en/list/1433/">UNESCO: 4세기와 6세기 건립 단계</a></p></footer></main>
+<script>
+const cvs=document.querySelector('#draw'), ctx=cvs.getContext('2d'), note=document.querySelector('#note');
+let mode='cut', az=-.35, el=.62, active;
+const notes={cut:'북·남쪽 계단이 동쪽 제단부 아래 같은 기념 동굴로 이어지는 관계를 보여줍니다. 동굴은 알아보기 쉽게 바닥 아래에 벌려 그렸습니다.',roof:'현존 교회의 주된 골격은 6세기 바실리카입니다. 중앙 회중석과 양옆 두 줄씩의 측랑, 동쪽 세 후진을 보세요.',plan:'현존 교회 평면: 중앙 회중석과 양옆 측랑, 동쪽 세 후진, 서쪽 구유 광장. 주변 수도원은 생략했습니다.',early:'4세기 선대 교회는 동쪽에 동굴을 감싸는 팔각 부분을 두었던 것으로 UNESCO가 설명합니다. 현존 교회와 겹쳐 그리지 않았고, 세부 입면은 보여주지 않습니다.'};
+function render(){
+const box=cvs.getBoundingClientRect(), w=box.width,h=box.height,d=Math.min(devicePixelRatio||1,2);cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+let faces=[],labels=[], c=Math.cos(az),s=Math.sin(az), e=mode==='plan'?Math.PI/2:el, k=Math.min(w/90,h/66);
+function project([x,y,z]){let v=x*s+y*c;return [w*.50+k*(x*c-y*s),h*.48+k*(v*Math.sin(e)-z*Math.cos(e)),v*Math.cos(e)+z*Math.sin(e)]}
+function face(p,f,stroke='#72624f',lw=.55){const q=p.map(project);faces.push([q,q.reduce((a,x)=>a+x[2],0)/q.length,f,stroke,lw])}
+function rect(x,y,X,Y,z,col){face([[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]],col)}
+function cube(x,y,X,Y,z,H,col='#c9ad86'){ const a=[x,y,z],b=[X,y,z],c=[X,Y,z],d=[x,Y,z],A=[x,y,H],B=[X,y,H],C=[X,Y,H],D=[x,Y,H];face([a,b,B,A],'#ae926d');face([b,c,C,B],'#907657');face([c,d,D,C],'#ae926d');face([d,a,A,D],'#907657');face([A,B,C,D],col)}
+function arc(cx,cy,r,start,stop,z,col,H=0,n=16){let p=[];for(let i=0;i<=n;i++){let t=start+(stop-start)*i/n;p.push([cx+r*Math.cos(t),cy+r*Math.sin(t),z]);}face(p,col);if(H)for(let i=1;i<p.length;i++){let a=p[i-1],b=p[i];face([a,b,[b[0],b[1],H],[a[0],a[1],H]],'#bca17c');} }
+function label(x,y,z,v){labels.push([[x,y,z],v]);}
+const roof=mode==='roof', plan=mode==='plan', cut=mode==='cut', early=mode==='early', low=plan?.15:1.45;
+rect(-42,-14,-22,14,.01,'#c9baa0'); label(-33,3,.3,'구유 광장 · 서쪽');
+if(early){rect(-27,-10,10,10,.1,'#cbb89a');cube(-27,-10,-26,10,.1,.7);cube(-26,-10,10,-9,.1,.7);cube(-26,9,10,10,.1,.7);arc(17,0,8,Math.PI/8,Math.PI/8+Math.PI*2,.15,'#c19a61',0,8);arc(17,0,3,0,Math.PI*2,.24,'#554458');label(-9,2,.3,'4세기 바실리카 · 개념');label(17,-4,.4,'동쪽 팔각부');}
+else{
+const wall=roof?6:low;
+rect(-26,-13,13,-5,0,'#dac6a3');rect(-26,5,13,13,0,'#dac6a3');rect(-26,-5,13,5,0,'#e7d7b9');
+rect(13,-12,25,12,0,'#dac09c');
+arc(25,0,6.1,-Math.PI/2,Math.PI/2,.05,'#cfa976',wall);
+arc(19,-12,6,Math.PI,2*Math.PI,.05,'#cfa976',wall);
+arc(19,12,6,0,Math.PI,.05,'#cfa976',wall);
+cube(-26,-13,13,-12.1,0,wall);cube(-26,12.1,13,13,0,wall);cube(-26,-13,-25.1,-1.3,0,wall);cube(-26,1.3,-25.1,13,0,wall);
+for(const y of [-8.7,-4.4,4.4,8.7])for(let x=-22;x<=10;x+=4)cube(x-.28,y-.28,x+.28,y+.28,0,roof?(Math.abs(y)<5?8:4):low+.15,'#e9d4ae');
+if(roof){
+for(const [x,X,y,Y,z,H] of [[-26,13,-13,-4.4,5,6],[-26,13,-4.4,4.4,8,11],[-26,13,4.4,13,5,6],[13,25,-12,12,6,9]]){const m=(Y+y)/2;face([[x,y,z],[X,y,z],[X,m,H],[x,m,H]],'#947554');face([[x,m,H],[X,m,H],[X,Y,z],[x,Y,z]],'#795c40');face([[x,y,z],[x,m,H],[x,Y,z]],'#c4a47e');}
+label(-9,1,11.2,'6세기 바실리카의 골격');label(24,-1,6,'동쪽 제단부');
+}else{
+label(-11,0,.4,'중앙 회중석');label(21,-.5,.4,'동쪽 제단부');
+const col='#9a715b';
+for(const sign of [-1,1])for(let j=0;j<5;j++){let x=15+j*1.12, y=sign*5.1;rect(x,y-1,x+1.06,y+1,cut?-.22-j*.82:.19+j*.02,col)}
+if(cut){ // exploded underground schematic; clearance for the upper-floor footprint
+rect(14,-4.8,26,4.8,-7.1,'#736482');cube(14,-4.8,14.7,4.8,-7.1,-6.35,'#8a7896');cube(25.3,-4.8,26,4.8,-7.1,-6.35,'#8a7896');
+label(20,3,-6.75,'지하 기념 동굴');}
+label(16,-9,.4,'북쪽 계단');label(16,9,.4,'남쪽 계단');
+}}
+ctx.fillStyle='#ecdfc7';ctx.fillRect(0,0,w,h);
+// Draw the basement as a visible cutaway, not as true depth.
+if(cut){const q=project([20,0,-7]);ctx.strokeStyle='#7b627d';ctx.setLineDash([5,4]);const r=project([20,0,0]);ctx.beginPath();ctx.moveTo(...r.slice(0,2));ctx.lineTo(...q.slice(0,2));ctx.stroke();ctx.setLineDash([]);}
+faces.sort((a,b)=>a[1]-b[1]);for(const [p,_,f,l,lw] of faces){ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fillStyle=f;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=l;ctx.stroke();}
+if(cut){ // detached cave inset stays legible at all angles
+const X=w-173,Y=h-95;ctx.fillStyle='#624f6b';ctx.beginPath();ctx.roundRect(X,Y,158,78,8);ctx.fill();
+ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff8eb';ctx.fillText('제단부 아래 기념 동굴',X+79,Y+16);
+const entry=[[X+20,Y+29],[X+20,Y+60]], targets=[[X+56,Y+36],[X+56,Y+54]];
+ctx.strokeStyle='#6c5977';ctx.setLineDash([4,4]);ctx.beginPath();for(const [n,v] of [[-1,0],[1,1]]){const p=project([18,n*5.1,-2]);ctx.moveTo(...p.slice(0,2));ctx.lineTo(X+10,Y+v*26);}ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle='#bdacc5';ctx.beginPath();ctx.moveTo(X+50,Y+38);ctx.lineTo(X+73,Y+33);ctx.lineTo(X+113,Y+38);ctx.lineTo(X+133,Y+47);ctx.lineTo(X+112,Y+56);ctx.lineTo(X+69,Y+58);ctx.lineTo(X+50,Y+51);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#f4ddb0';ctx.lineWidth=2;ctx.beginPath();entry.forEach((q,i)=>{ctx.moveTo(...q);ctx.lineTo(...targets[i]);});ctx.stroke();ctx.fillStyle='#f4ddb0';ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillText('북',X+13,Y+28);ctx.fillText('남',X+13,Y+71);
+}
+ctx.font='bold '+(w<510?11:14)+'px system-ui';ctx.textAlign='center';ctx.lineJoin='round';for(const [p,t] of labels){if(t==='지하 기념 동굴')continue;const q=project(p);ctx.lineWidth=4;ctx.strokeStyle='#f9eed9';ctx.strokeText(t,q[0],q[1]);ctx.fillStyle='#292420';ctx.fillText(t,q[0],q[1]);}
+ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillStyle='#574636';ctx.fillText('공간 관계를 보여주는 개념도 · 축척 없음',14,23);
+}
+function set(m){mode=m;az=m==='plan'?0:m==='cut'?-.35:-.49;el=m==='cut'?.64:.53;note.textContent=notes[m];document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===m));render()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>set(b.dataset.mode));document.querySelector('#reset').onclick=()=>set(mode);cvs.onpointerdown=e=>{cvs.setPointerCapture(e.pointerId); active=[e.clientX,e.clientY];};cvs.onpointermove=e=>{if(!active)return;az+=(e.clientX-active[0])*.009;el=Math.max(.24,Math.min(1.35,el+(e.clientY-active[1])*.009));active=[e.clientX,e.clientY];render()};cvs.onpointerup=cvs.onpointercancel=()=>active=null;cvs.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();az+=e.key==='ArrowRight'?.15:e.key==='ArrowLeft'?-.15:0;el=Math.max(.24,Math.min(1.35,el+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));render()};addEventListener('resize',render);set('cut');
+</script>

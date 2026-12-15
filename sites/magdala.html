@@ -1,0 +1,62 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>섭바이블 · 마그달라 E1</title><style>
+*{box-sizing:border-box}body{margin:0;color:#edf0e4;background:#101f22;font:15px system-ui,sans-serif}main{max-width:1230px;margin:auto;padding:clamp(15px,3vw,36px)}h1{font-size:clamp(28px,5vw,52px);line-height:1.08;margin:.2em 0;letter-spacing:-.06em}h2{margin:0 0 9px;font-size:clamp(20px,3vw,29px)}p{line-height:1.6;margin:.4em 0 .8em}header p,footer{color:#bed0c9}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;color:#e9bc77}nav{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 10px}button{font:inherit;color:#fff1cd;background:#203b38;border:1px solid #55776b;border-radius:8px;cursor:pointer;padding:8px 12px}button[aria-pressed=true]{background:#e8cc92;color:#142927;border-color:#e8cc92;font-weight:750}.scene{position:relative;border:1px solid #4b6a60;border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#344948,#14282b 65%,#102023);height:clamp(365px,58vh,660px)}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.explain{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px}.card{min-width:0;background:#192d2b;border:1px solid #426059;border-radius:12px;padding:clamp(12px,2vw,22px)}.card svg{width:100%;height:auto;display:block}.card p{color:#cbd7ca}.color{color:#ffe3a1}.footer a,a{color:#ffdda6}.data{font-size:13px;color:#c1d3cb}.badge{position:absolute;bottom:10px;left:10px;padding:5px 8px;background:#102325e8;border:1px solid #557267;border-radius:7px;font-size:12px;pointer-events:none}.pins{position:absolute;inset:0;pointer-events:none}.pin{position:absolute;white-space:nowrap;transform:translate(-50%,-100%);font-size:clamp(11px,2.7vw,14px);font-weight:720;color:#fff2d2;background:#102529e8;border:1px solid #91b3a2;padding:3px 7px;border-radius:5px}.pin:after{position:absolute;content:'';width:1px;background:#c4e0d1;height:8px;top:100%;left:50%}.caption{min-height:42px;color:#dddbc4;font-size:14px;margin-top:8px}.fine{font-size:12px}footer{margin-top:14px;font-size:12px;line-height:1.65}@media(max-width:740px){.explain{grid-template-columns:1fr}.scene{height:53vh;min-height:365px}button{font-size:13px;padding:7px 10px}}
+</style></head><body><main><header><div class="eyebrow">SUP BIBLE · 갈릴리 발굴 3D · AREA A / E1</div><h1>마그달라 · 길과 뜰 사이 네 계단</h1><p>초기 로마기 E1 건물의 길·뜰·정결탕 관계를 읽는 입체 단면. 발굴 보고서의 수치와 설명용 배치를 구분했습니다.</p></header>
+<nav aria-label="입체 단면 선택"><button data-mode="route" aria-pressed="true">길 → 뜰 · 4단</button><button data-mode="bath" aria-pressed="false">정결탕 Mkv1 · 7단</button><button id="section">옆 단면</button><button id="up">＋</button><button id="down">−</button><button id="reset">시점 초기화</button></nav>
+<section class="scene" aria-label="회전 가능한 E1 입체 단면"><canvas id="magScene" tabindex="0" aria-label="드래그 또는 방향키로 회전, 더하기와 빼기로 확대·축소"></canvas><div class="pins" id="pins" aria-hidden="true"></div><div class="badge" id="badge">층계 4단 높이 근거 · 가로 배치는 설명용</div></section>
+<p class="caption" id="caption" aria-live="polite"></p>
+<div class="explain"><section class="card"><h2>Area A에서 E1의 위치</h2><svg viewBox="0 0 480 260" role="img" aria-label="개념 배치. 북쪽 E3, 사이에 길, 남쪽 E1. E1 뜰의 북동쪽에 Mkv1.">
+<rect x="3" y="3" width="474" height="254" rx="12" fill="#142729" stroke="#3f6057"/><g font-family="system-ui,sans-serif" font-weight="700">
+<rect x="52" y="20" width="335" height="54" rx="8" fill="#254742" stroke="#72968a"/><text x="70" y="53" fill="#d8e6d4" font-size="18">E3 · 북쪽 건물</text>
+<rect x="35" y="87" width="389" height="36" rx="5" fill="#513f2a" stroke="#c79d63"/><text x="52" y="112" fill="#ffdeb0" font-size="17">길 Str1</text>
+<rect x="52" y="139" width="335" height="96" rx="8" fill="#254742" stroke="#91ab91"/><text x="70" y="179" fill="#e2e8d8" font-size="20">E1 · 남쪽 건물</text><text x="71" y="210" fill="#adcbc2" font-size="15">Ps1 뜰 · 약 50㎡</text><rect x="266" y="148" width="109" height="32" rx="6" fill="#294e56" stroke="#8ccedb"/><text x="279" y="169" fill="#e3f2e3" font-size="14">Mkv1 · 북동쪽</text>
+<path d="M443 67V29l-6 10m6-10 6 10" fill="none" stroke="#dabf8e" stroke-width="2"/><text x="437" y="87" fill="#f2dcc3" font-size="13">북</text></g></svg>
+<p class="fine">방향과 공간 관계를 보여주는 그림입니다. 축척 평면이 아니며, 발굴 구역 A는 약 420㎡이고, 2009년에 발굴된 회당에서 남쪽으로 약 55m 떨어져 있습니다. E3의 정결탕 Mkv2는 이번 단면에 넣지 않았습니다.</p></section>
+<section class="card"><h2>발굴값과 표시 범위</h2><p><strong class="color">길 쪽 층계참 → 뜰: 4단 × 0.35m = 약 1.40m</strong><br>단의 높이는 본문 수치입니다. 계단 폭·디딤판 길이와 뜰의 윤곽·벽 높이는 복원하지 않았습니다.</p><p><strong class="color">뜰 북동쪽 Mkv1: 2.05 × 1.90m · 7단</strong><br>탕의 가로 치수와 단 수는 보고서에 있습니다. 단별 높이·총깊이, 정확한 계단 시작 방향은 이 모델에서 실측하지 않아 별도 설명 모형으로 표시했습니다.</p><p>뜰 동쪽에는 남은 폭 0.55m의 출입구를 통해 모자이크 방 C13(3.75 × 3.50m)으로 이어졌습니다. 이 방은 현재 입체 단면에 넣지 않았습니다.</p><p>발굴팀은 이 구역 정결탕이 지하수를 이용했다고 해석했습니다. 2012년 배수 관찰은 당시 지하 연결을 보여주지만 고대 수위를 정해 주지는 않습니다. <a href="https://www.anahuac.mx/mexico/EscuelasyFacultades/educacion/sites/default/files/inline-files/The-Magdala-Archaeological-Project.pdf#page=12">보고서 94쪽</a></p><p>뜰의 바닥은 현무암 판석, Mkv1 상부 벽면에는 흰 회반죽이 보고되었습니다. 이 화면은 재질을 구분하는 색을 사용하며, 돌 모양이나 수위를 재현한 것이 아닙니다.</p></section></div>
+<footer>근거: Zapata-Meza, Garza Díaz Barriga &amp; Sanz-Rincón (2018), <a href="https://publications.iaa.org.il/atiqot/vol90/iss1/7/">『‘Atiqot』 90 · 발굴 보고서</a> <a href="https://www.anahuac.mx/mexico/EscuelasyFacultades/educacion/sites/default/files/inline-files/The-Magdala-Archaeological-Project.pdf#page=8">본문 90–91쪽</a> · Plan 1, Sections 1–1·9–9·10–10 · <a href="https://www.academia.edu/figures/25564532/figure-8-area-courtyard-ps-looking-south">발굴팀 Ps1 사진</a>. 마그달라 전체 도시나 건물 상부 복원이 아닙니다.</footer></main>
+<script>
+'use strict';const q=id=>document.getElementById(id),ca=q('magScene'),g=ca.getContext('2d'),p=q('pins');
+let mode='route',yaw=-.53,tilt=.68,zoom=1,queued=false;
+const X=[]; const mat={soil:['#706249','#8b7858','#60533e'],court:['#566560','#76817a','#485852'],stone:['#6f7970','#a3a992','#66736a'],steps:['#88683d','#dcad6d','#725938'],white:['#a49b79','#e9dbb7','#8d8467'],bath:['#527876','#88aaa0','#466968'],mark:['#d8aa66','#fbdf9a','#ab814b']};
+function faces(x,y,z,w,d,h,m){const x1=x+w,y1=y+d,z1=z+h;const A=[x,y,z],B=[x1,y,z],C=[x1,y1,z],D=[x,y1,z],E=[x,y,z1],F=[x1,y,z1],G=[x1,y1,z1],H=[x,y1,z1];[[[A,B,F,E],0],[[B,C,G,F],2],[[C,D,H,G],0],[[D,A,E,H],2],[[E,F,G,H],1]].forEach(([pts,i])=>X.push({pts,color:mat[m][i]}));}
+function model(){
+ X.length=0;
+ if(mode==='route'){
+  faces(-2.1,-2.8,-1.9,4.2,1.8,1.90,'soil');faces(-2.1,-2.8,-.025,4.2,1.80,.025,'stone');
+  for(let i=1;i<=4;i++)faces(-1.10,-1+(i-1)*.50,-1.90,2.20,.50,1.90-i*.35,'steps');
+  faces(-2.80,1,-1.90,5.60,2.55,.50,'court');
+ }else{
+  const w=2.05,d=1.90;
+  for(let i=1;i<=7;i++)faces(-w/2,-d/2+(i-1)*.213,-1.52,w,.213,1.52-i*.17,'bath');
+  faces(-w/2,-d/2+7*.213,-1.52,w,d-7*.213,.33,'bath');
+  faces(-w/2-.11,-d/2,-1.52,.11,d,1.22,'white');faces(w/2,-d/2,-1.52,.11,d,1.22,'white');
+  faces(-w/2-.11,d/2,-1.52,w+.22,.11,0.28,'white');
+ }
+}
+const cfg={route:{name:'층계 4단 높이 근거 · 가로 배치는 설명용',note:'길에서 W49 입구를 지나 층계참에 닿고, 남쪽으로 네 단 내려가면 Ps1 뜰입니다. 층계참이 기준 0m입니다.',marks:[['층계참 · 0.00m',0,-1.94,.12],['4단 × 0.35m',0,-.1,-.38],['Ps1 뜰 · −1.40m',0,2.37,-1.26]]},bath:{name:'단수·가로 치수 확인 · 깊이는 모식값',note:'별도 모델: Mkv1은 뜰 북동쪽에 있었습니다. 보고서의 2.05 × 1.90m와 7단만 비교할 수 있습니다. 단 높이와 총깊이는 단 수를 보여주기 위해 임의로 그렸습니다. 실제 고대 수위도 표시하지 않았습니다.',marks:[['Mkv1 · 2.05 × 1.90m',0,-.72,.23],['7단 · 높이와 깊이는 설명용',0,.67,-.81]]}};
+function redraw(){if(!queued){queued=true;requestAnimationFrame(draw);}}
+function draw(){
+ queued=false;const w=ca.clientWidth,h=ca.clientHeight;if(!w||!h)return;const d=Math.min(3,window.devicePixelRatio||1);
+ if(ca.width!==Math.round(w*d)||ca.height!==Math.round(h*d)){ca.width=Math.round(w*d);ca.height=Math.round(h*d);}
+ g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ const a=Math.cos(yaw),b=Math.sin(yaw),s=Math.sin(tilt),t=Math.cos(tilt),sz=(mode==='route'?Math.min((w-38)/7.8,(h-35)/5.8):Math.min((w-30)/3.8,(h-30)/3.2))*zoom, elevation=mode==='route'?.86:.72;
+ function project([x,y,z]){const xx=a*x-b*y,yy=b*x+a*y,zz=z+elevation;return [w/2+xx*sz,h*.54+(yy*s-zz*t)*sz, yy*t+zz*s];}
+ const keep=X.map(({pts,color})=>({p:pts.map(project),color})).sort((m,n)=>m.p.reduce((a,b)=>a+b[2],0)-n.p.reduce((a,b)=>a+b[2],0));
+ g.lineJoin='round';g.lineWidth=1;
+ for(const {p,color} of keep){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=color;g.fill();g.strokeStyle='#192c2be6';g.stroke();}
+ if(mode==='route'){
+  // Dimension line is vertical: position offset from the physical model to avoid hiding the treads.
+  const L=project([2.47,.3,0]),R=project([2.47,.3,-1.4]);g.strokeStyle='#f4d399';g.lineWidth=1.4;
+  g.beginPath(); g.moveTo(L[0]-5,L[1]);g.lineTo(L[0]+5,L[1]);g.moveTo(L[0],L[1]);g.lineTo(R[0],R[1]);g.moveTo(R[0]-5,R[1]);g.lineTo(R[0]+5,R[1]);g.stroke();
+ }
+ p.replaceChildren();for(const [title,x,y,z] of cfg[mode].marks){const [px,py]=project([x,y,z]);const el=document.createElement('span');el.className='pin';el.textContent=title;el.style.left=Math.max(title.length*3.1+7,Math.min(w-title.length*3.1-7,px))+'px';el.style.top=Math.max(29,Math.min(h-14,py))+'px';p.append(el);}
+ document.body.dataset.ready='true';document.body.dataset.mode=mode;
+}
+function choose(next){mode=next;yaw=-.53;tilt=.68;zoom=1;model();q('badge').textContent=cfg[mode].name;q('caption').textContent=cfg[mode].note;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));redraw();}
+function adj(k){zoom=Math.min(2.2,Math.max(.56,zoom*k));redraw();}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>choose(b.dataset.mode);
+q('reset').onclick=()=>choose(mode);q('up').onclick=()=>adj(1.16);q('down').onclick=()=>adj(1/1.16);
+q('section').onclick=()=>{yaw=Math.PI/2;tilt=.055;redraw();};
+let last=null;ca.onpointerdown=e=>{ca.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY];};ca.onpointermove=e=>{if(!last)return;yaw+=(e.clientX-last[0])*.012;tilt=Math.min(1.53,Math.max(.035,tilt+(e.clientY-last[1])*.006));last=[e.clientX,e.clientY];redraw();};ca.onpointerup=ca.onpointercancel=()=>last=null;
+ca.onkeydown=e=>{if(e.key==='ArrowLeft')yaw-=.14;else if(e.key==='ArrowRight')yaw+=.14;else if(e.key==='ArrowUp')tilt=Math.min(1.53,tilt+.12);else if(e.key==='ArrowDown')tilt=Math.max(.035,tilt-.12);else if(e.key==='+'||e.key==='=')adj(1.16);else if(e.key==='-')adj(1/1.16);else return;e.preventDefault();redraw();};
+new ResizeObserver(redraw).observe(ca);choose('route');
+</script></body></html>
