@@ -73,7 +73,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 (()=>{const host=document.getElementById('scene'),T=THREE;let r;
 try{r=new T.WebGLRenderer({alpha:true,antialias:true});}catch(e){document.getElementById('fallback').hidden=false;window.AtlasCamera.showPreview(host);return}
 r.setPixelRatio(Math.min(devicePixelRatio,1.65));r.setClearColor(0,0);r.outputColorSpace=T.SRGBColorSpace;host.prepend(r.domElement);
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(39,1,1,3000), bounds=new T.Group(), outer=new T.Group(), courts=new T.Group(), temple=new T.Group(), shell=new T.Group(), section=new T.Group();
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(39,1,1,6000), bounds=new T.Group(), outer=new T.Group(), courts=new T.Group(), temple=new T.Group(), shell=new T.Group(), section=new T.Group();
 scene.add(bounds,outer,courts,temple);temple.add(shell,section);
 const sky=new T.HemisphereLight(0xf5eee0,0x6c6860,2.15);scene.add(sky);
 const sun=new T.DirectionalLight(0xffead4,2.15);sun.position.set(180,330,-230);scene.add(sun);
@@ -284,32 +284,44 @@ const terrainNames=[
  ['기혼 샘',35.2372,31.7733,'right water','jerusalem-gihon'],
  ['엔로겔',35.2357,31.7683,'right water','en-rogel','비르 아유브로 비정']
 ];
-function addTerrainLabel(name,position,style,id,note,show=()=>!detail,view='terrain'){
- const label=document.createElement('span');
- label.className='vlabel geo-vlabel '+style;
+function setLabelText(label,name,note){
  label.textContent=name;
- label.hidden=true;
- if(id)label.dataset.placeId=id;
  if(note){
   const caption=document.createElement('small');
   caption.textContent=note;
   label.append(caption);
  }
+}
+function addTerrainLabel(name,position,style,id,note,show=()=>!detail,view='terrain'){
+ const label=document.createElement('span');
+ label.className='vlabel geo-vlabel '+style;
+ setLabelText(label,name,note);
+ label.hidden=true;
+ if(id)label.dataset.placeId=id;
  host.append(label);
  labels.push([view,label,position,show]);
  return label;
 }
+let davidRidgeLabel,hinnomLabel;
 for(const [name,lon,lat,style,id,note] of terrainNames){
  const [x,z]=xz(lon,lat);
- const show=id==='jerusalem-gihon' ? ()=>!detail||controls.terrainPeriod.value==='david' : undefined;
- addTerrainLabel(name,new T.Vector3(x,elevAt(lon,lat)+4,z),style,id,note,show);
+ const show=id==='jerusalem-gihon' ? ()=>!detail||controls.terrainPeriod.value==='david' : id==='en-rogel' ? ()=>!detail&&sceneView!=='tribes' : undefined;
+ const label=addTerrainLabel(name,new T.Vector3(x,elevAt(lon,lat)+4,z),style,id,note,show);
+ if(name==='다윗성 능선')davidRidgeLabel=label;
 }
 for(const valley of valleys){
  const [x,z]=valley.anchor;
  const label=addTerrainLabel(valley.name,new T.Vector3(x,elevAt(...ll(x,z))+6,z),
   'valley-label '+(valley.labelClass??''),null,null,()=>!detail,'valleys');
  label.style.setProperty('--valley-accent',valley.accent);
+ if(valley.name==='힌놈 골짜기')hinnomLabel=label;
 }
+const [northRidgeX,northRidgeZ]=xz(35.2357,31.7790);
+addTerrainLabel('북쪽 능선',new T.Vector3(northRidgeX,elevAt(35.2357,31.7790)+4,northRidgeZ),'',null,null,()=>sceneView==='jebus'&&!detail);
+const [benjaminX,benjaminZ]=xz(35.2330,31.7840);
+addTerrainLabel('베냐민',new T.Vector3(benjaminX,elevAt(35.2330,31.7840)+4,benjaminZ),'',null,'수 18:28',()=>sceneView==='tribes'&&!detail);
+const [judahX,judahZ]=xz(35.2330,31.7660);
+addTerrainLabel('유다',new T.Vector3(judahX,elevAt(35.2330,31.7660)+4,judahZ),'',null,'수 15:8',()=>sceneView==='tribes'&&!detail);
 addTerrainLabel('계단식 석조 구조',early.areaGLabel,'model-label left',null,'발굴 유적 · 개략 모형',()=>early.areaG.visible&&detail&&controls.terrainPeriod.value==='david');
 addTerrainLabel('솔로몬 성전',early.templeLabel,'model-label',null,'본문에 따른 복원',()=>early.firstTemple.visible&&!detail);
 const [ophelX,ophelZ]=xz(35.2362,31.7753); // SUP Bible jerusalem-ophel-label
@@ -333,8 +345,23 @@ const periodCopy={
  david:{title:'다윗 시대 예루살렘',lead:'기드론과 중앙 골짜기 사이의 좁은 능선에 성읍이 자리합니다. 기혼샘은 성읍의 동쪽 사면에 있습니다.',body:'섭바이블의 시대별 성읍·성벽 추정선을 바탕으로 주거와 골목을 배치했습니다. 집의 위치와 성벽 높이는 강의용 예시입니다. 가까이 보기에서 G구역에 남은 여러 시기의 석조 유적을 볼 수 있습니다.'},
  solomon:{title:'솔로몬 시대 예루살렘',lead:'다윗성 능선을 따라 북쪽으로 올라가면 오벨을 거쳐 왕실 구역과 성전에 이릅니다.',body:'북쪽 확장은 섭바이블의 시대별 범위안을 따릅니다. 왕실 구역과 뜰의 위치·외형은 강의용 배치입니다. 성전 모형은 열왕기상 6–7장의 치수를 따르며, 1규빗은 0.45m로 환산했습니다.'}
 };
-let mode='site',detail=false,ang,elev,dist,top=false,target=new T.Vector3(),W,Hpx;
+const sceneViews={
+ jebus:{
+  t:[-180,-15,510],a:.08,p:1.03,d:1920,
+  title:'여부스의 세 골짜기와 기혼 샘',
+  lead:'동쪽 구릉은 기드론과 티로포에온 사이에 있고, 기혼 샘은 그 동쪽 기슭에 있습니다.',
+  body:'현대 고도 위의 개념 표시입니다. 초기 여부스 성읍은 동쪽 구릉에 있었고, 힌놈은 더 넓은 서쪽·남쪽 지형을 이룹니다. 북쪽 능선이 이어지는 것은 지형의 특징일 뿐 다윗이 들어간 길을 뜻하지 않습니다.'
+ },
+ tribes:{
+  t:[-200,-10,430],a:.08,p:1.14,d:3200,
+  title:'예루살렘과 지파 경계',
+  lead:'유다와 베냐민이 맞닿는 자리에 예루살렘이 있습니다.',
+  body:'여호수아 15:8은 유다의 경계가 힌놈의 아들 골짜기로 여부스 남쪽 어깨를 지난다고 하고, 18:28은 여부스를 베냐민 성읍에 넣습니다. 지도 경계선이 아니라 위치 관계를 보여 주는 표시입니다.'
+ }
+};
+let mode='site',detail=false,sceneView=null,ang,elev,dist,top=false,target=new T.Vector3(),W,Hpx;
 function frame(){
+ if(mode==='terrain'&&sceneView&&sceneViews[sceneView])return sceneViews[sceneView];
  const period=controls.terrainPeriod.value;
  if(mode==='terrain'&&detailViews[period])return detail?detailViews[period]:earlyOverview;
  return conf[mode];
@@ -395,12 +422,21 @@ function updateLayers(){
  const geographyTags={land:'현대 지형 · 등고선 간격 20m',david:detail?'다윗성 G구역 · 발굴 유적 모형':'다윗 시대 · 추정 도시 모형',solomon:detail?'솔로몬 성전 · 본문 기반 복원':'솔로몬 시대 · 추정 도시 모형',herod:'현대 지형 · 서기 66년 무렵 건축'};
  controls.modelTag.textContent=geography?geographyTags[period]:'서기 66년 무렵 · 도시 배치안';
  document.body.dataset.period=geography?period:'';
+ document.body.dataset.sceneView=geography&&sceneView?sceneView:'';
+ if(davidRidgeLabel){
+  if(geography&&sceneView==='jebus')setLabelText(davidRidgeLabel,'동쪽 구릉','초기 여부스 성읍');
+  else setLabelText(davidRidgeLabel,'다윗성 능선');
+ }
+ if(hinnomLabel){
+  if(geography&&sceneView==='tribes')setLabelText(hinnomLabel,'힌놈 골짜기','수 15:8 경계가 지나는 골짜기');
+  else setLabelText(hinnomLabel,'힌놈 골짜기');
+ }
  document.body.dataset.earlyCity=early.solomonTown.visible?'solomon':early.davidTown.visible?'david':'';
  document.body.dataset.city=String(cityGate.visible);
  document.body.dataset.temple=String(temple.visible);
 }
 function renderDescription(){
- const q=mode==='terrain'?(periodCopy[controls.terrainPeriod.value]||conf.terrain):conf[mode];
+ const q=mode==='terrain'?(sceneView&&sceneViews[sceneView]||periodCopy[controls.terrainPeriod.value]||conf.terrain):conf[mode];
  controls.desc.innerHTML='<h2>'+q.title+'</h2><p class="lead">'+q.lead+'</p><p class="muted">'+q.body+'</p>';
 }
 function frameCamera(){
@@ -450,7 +486,7 @@ function draw(){
 }
 function size(){W=host.clientWidth;Hpx=host.clientHeight;cam.aspect=W/Hpx;cam.fov=W/Hpx<.95?51:39;cam.updateProjectionMatrix();r.setSize(W,Hpx,false);draw()}
 const clip=(x,l,h)=>Math.max(l,Math.min(x,h));
-for(const el of document.querySelectorAll('[data-view]'))el.onclick=()=>go(el.dataset.view);
+for(const el of document.querySelectorAll('[data-view]'))el.onclick=()=>{sceneView=null;go(el.dataset.view)};
 document.getElementById('reset').onclick=()=>frameCamera();
 document.getElementById('plan').onclick=()=>{top=!top;elev=top?1.565:frame().p;ang=top?0:frame().a;document.getElementById('plan').setAttribute('aria-pressed',top);draw()};
 const pts=new Map(), cv=r.domElement;let oldPinch=0;
@@ -492,9 +528,11 @@ cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);oldPinch=0};
 window.AtlasCamera.bindWheel(cv,factor=>{dist=clip(dist/factor,frame().d*.33,frame().d*3);draw()});
 for(const id of ['cityLayer','houses','contrast','solomonCut','showValleys'])controls[id].onchange=()=>{updateLayers();draw()};
 controls.terrainPeriod.onchange=()=>{
+ const hadSceneView=Boolean(sceneView);
+ sceneView=null;
  const earlyBefore=Boolean(detailViews[document.body.dataset.period]);
  const earlyNow=Boolean(detailViews[controls.terrainPeriod.value]);
- const reframe=detail||earlyBefore!==earlyNow;
+ const reframe=hadSceneView||detail||earlyBefore!==earlyNow;
  detail=detail&&earlyNow;
  controls.solomonCut.checked=false;
  updateLayers();
@@ -509,7 +547,17 @@ controls.earlyFocus.onclick=()=>{
  frameCamera();
 };
 function openLinkedView(){
- const view=location.hash.slice(1);
+ const rawHash=location.hash.slice(1);
+ const view=rawHash.startsWith('view=')?rawHash.slice(5):rawHash;
+ if(view==='jebus'||view==='tribes'){
+  sceneView=view;
+  controls.terrainPeriod.value='land';
+  controls.showValleys.checked=true;
+  controls.solomonCut.checked=false;
+  go('terrain');
+  return;
+ }
+ sceneView=null;
  const earlyPeriod=view==='david'||view==='solomon';
  controls.terrainPeriod.value=earlyPeriod?view:'land';
  controls.solomonCut.checked=false;
