@@ -57,6 +57,7 @@ body[data-view="salvation"] #lead{font-size:clamp(12px,1vw,14px);letter-spacing:
 .legend p{margin-bottom:5px}
 .legend small{font-size:12px;display:block;color:#bdccc8}
 .chip{display:inline-block;width:15px;height:10px;margin-right:7px;border-radius:2px}
+.cut{background:#a8e4ed55;border:1px solid #b9e2e5}
 .wall{background:#675347;border:1px solid #c8b59f}
 .band{background:#ba7b3d;border:1px solid #ffda8e}
 figure{margin:auto 0 0;font-variant-numeric:tabular-nums}
@@ -128,6 +129,7 @@ footer a{color:#ecd095}
 <aside class="panel">
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
+  <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p>등고선 간격 25 m</p>
   <p><i class="chip wall"></i>경사 30° 이상(격자 기준)</p>
   <p id="bandKey"><i class="chip band"></i>두 바위 추정 구간</p>
@@ -185,13 +187,13 @@ function profile(){
 profile();
 const sceneViews={
  overview:{t:[-850,105,-445],a:-.10,p:1.15,d:3630,portrait:{t:[-895,110,-415],a:-.32,p:1.30,d:3930,fov:43},
-  ref:'삼상 14:4–5',title:'게바에서 믹마스까지',lead:'남쪽 게바와 북쪽 믹마스 사이로 깊은 골짜기가 이어집니다.',body:'하늘색 A–B 선은 협곡을 남북으로 가로지르는 단면입니다.'},
+  ref:'삼상 14:4–5',title:'게바에서 믹마스까지',lead:'남쪽 게바와 북쪽 믹마스 사이로 깊은 골짜기가 이어집니다.',body:'반투명 단면판은 협곡을 남북으로 잘랐을 때의 지형을 보여 줍니다.'},
  gorge:{t:[-955,105,-410],a:-.58,p:.85,d:3820,fov:35,portrait:{t:[-1020,110,-320],a:-.68,p:.98,d:3770,fov:44},
   ref:'34 · 삼상 14:4–5',title:'믹마스와 게바 사이의 협곡',lead:'넓은 평야와 달리 깊게 파인 협곡입니다. 이 단면에서 가장 높은 곳과 낮은 곳의 차이는 약 '+diff+' m입니다.',body:'게바 쪽에서 북동쪽을 내려다봅니다.'},
  rocks:{t:[320,65,120],a:1.20,p:.48,d:1040,portrait:{d:1090,p:.59},
   ref:'35 · 삼상 14:4–5',title:'바위의 이빨 · 셴 하셀라',lead:'한 바위는 북쪽 믹마스 앞에, 다른 바위는 남쪽 게바 앞에 있었습니다.',body:'두 띠는 협곡 양쪽에서 경사가 급한 구간을 골라 표시한 추정입니다. 어느 쪽이 보세스와 세네인지는 단정하지 않습니다.'},
- salvation:{t:[-86,38,-93],a:.65,p:-.78,d:199,fov:77,portrait:{fov:82},
-  ref:'36 · 삼상 14:6, 13, 23',title:'여호와의 구원',lead:'고백(6절) → 손발로 올라감(13절) → 여호와의 구원(23절)',body:'골짜기 바닥에서 북쪽 능선까지 고도차는 약 '+northHeight+' m입니다. 정확한 이동 경로는 표시하지 않음'}
+ salvation:{t:[-55,64,-130],a:.58,fov:77,portrait:{fov:81},
+  ref:'36 · 삼상 14:6, 13, 23',title:'여호와의 구원',lead:'고백(6절) → 손발로 올라감(13절) → 여호와의 구원(23절)',body:'골짜기 바닥에서 북쪽 능선까지 고도차는 약 '+northHeight+' m입니다. 정확한 이동 경로는 표시하지 않습니다.'}
 };
 let view,frame,ang,elev,dist,mult,W,H;
 const target=new T.Vector3(),scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.8,15500);
@@ -211,39 +213,39 @@ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
  slopes[k]=Math.atan(Math.hypot(ax,az))*180/Math.PI;
  shade[k]=(.64*ax+.45*az+.62)/Math.hypot(ax,az,1);
 }
-// Search each wall separately. Compare equal lengths using 5-row mean slopes
-// above the local valley floor, then trace the best 24 consecutive columns.
+// Compare the same eastern reach of both walls, within 300 m of A–B.
+// Keep only the largest edge-connected patch above each local floor.
+const mask=new Float32Array(h.length).fill(-1);
 function steepBand(side){
- const candidates=[];
- for(let i=180;i<=256;i++){
+ const cells=new Set();
+ for(let i=209;X(i)<=300;i++){
   let floor=132;
   for(let j=133;j<=200;j++)if(h[j*cols+i]<h[floor*cols+i])floor=j;
-  let best={score:-1};
-  for(let n=2;n<=15;n++){
-   const j=floor+side*n;
-   let score=0;
-   for(let r=-2;r<=2;r++)score+=slopes[(j+r)*cols+i]/5;
-   if(score>best.score)best={i,j,score};
+  for(let n=1;n<=20;n++){
+   const k=(floor+side*n)*cols+i;
+   if(slopes[k]>=30 && h[k]-h[floor*cols+i]>=40 && h[k]>=low+60)cells.add(k);
   }
-  candidates.push(best);
  }
- let peak=-1,band;
- for(let k=0;k<=candidates.length-24;k++){
-  const part=candidates.slice(k,k+24),avg=part.reduce((a,b)=>a+b.score,0)/24;
-  if(avg>peak){peak=avg;band=part}
+ let band=[];
+ while(cells.size){
+  const part=[cells.values().next().value];
+  cells.delete(part[0]);
+  for(const k of part)for(const next of [k-cols,k+cols,k-1,k+1]){
+   if(cells.delete(next))part.push(next);
+  }
+  if(part.length>band.length)band=part;
  }
- return band;
+ const center=new T.Vector3();
+ for(const k of band){mask[k]=1;center.add(point(k%cols,Math.floor(k/cols)))}
+ center.divideScalar(band.length);
+ return band.map(k=>point(k%cols,Math.floor(k/cols))).sort((a,b)=>a.distanceToSquared(center)-b.distanceToSquared(center))[0];
 }
 const bands=[steepBand(-1),steepBand(1)];
-// Interpolate the strip edges instead of drawing a stack of rectangular cells.
-const mask=new Float32Array(h.length).fill(-10);
-for(const band of bands)for(let k=-1;k<=band.length;k++){
- const i=band[0].i+k;
- const mid=[-2,-1,0,1,2].reduce((sum,r)=>sum+band[clip(k+r,0,band.length-1)].j,0)/5;
- for(let j=Math.floor(mid)-6;j<=mid+6;j++){
-  const edge=Math.min(k+.5,band.length-.5-k,2.5-Math.abs(j-mid));
-  mask[j*cols+i]=Math.max(mask[j*cols+i],edge);
- }
+// Soften stair steps without admitting cells outside the selected patches.
+const selected=mask.slice();
+for(let k=0;k<mask.length;k++)if(selected[k]>0){
+ const neighbors=selected[k-1]+selected[k+1]+selected[k-cols]+selected[k+cols];
+ mask[k]=.55+.18*neighbors;
 }
 for(const [key,data] of Object.entries({slope:slopes,shade,band:mask}))mesh.setAttribute(key,new T.BufferAttribute(data,1));
 const material=new T.ShaderMaterial({
@@ -267,7 +269,7 @@ const material=new T.ShaderMaterial({
   float w=max(fwidth(h),.01);
   float line=abs(mod(h+12.5,25.)-12.5);
   c*=1.-.17*(1.-smoothstep(0.,w*1.1,line))*(1.-smoothstep(4.,10.,w));
-  if(showBands && terrain.w>0.){
+  if(showBands && terrain.w>0. && terrain.y>=30.){
    c=mix(c,vec3(.96,.60,.18),.55);
    if(terrain.w<max(.10,fwidth(terrain.w)*1.6))c=vec3(1.,.88,.58);
   }
@@ -282,8 +284,8 @@ function label(name,sub,anchor,kind){
 }
 const towns=[label('게바(현대 자바)','현대 마을 위치',point(col(35.2603),row(31.8556)),'town'),
  label('믹마스(현대 무크마스)','현대 마을 위치',point(col(35.2786),row(31.8717)),'town')];
-const rocks=bands.map((b,k)=>label(k?'남쪽 바위 — 게바 앞':'북쪽 바위 — 믹마스 앞','(추정 구간)',point(b[12].i,b[12].j),'rock'));
-const ends=[label('A 남','',section[0],'end'),label('B 북','',section.at(-1),'end')];
+const rocks=bands.map((b,k)=>label(k?'남쪽 바위 — 게바 앞':'북쪽 바위 — 믹마스 앞','(추정 구간)',b,'rock'));
+const ends=[label('단면 A(남)','',section[0],'end'),label('단면 B(북)','',section.at(-1),'end')];
 function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
@@ -291,21 +293,32 @@ function project(v){
 function overlay(){
  let svg='';
  const busy=[[W-63,0,W,62],[0,H-59,136,H],[W-270,H-51,W,H]];
- if(view!=='salvation'){
-  const line=section.map(project);
-  if(line.every(q=>Math.abs(q[2])<1)){
-   const points=line.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
-   for(const [color,width] of [['#132f35',4],['#baf7ff',2]])svg+='<polyline points="'+points+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linejoin="round"/>';
+ // Project the vertical cut as a translucent overlay through the opaque terrain.
+ const visible=section.filter(p=>project(p)[2]>-1 && project(p)[2]<1);
+ if(visible.length>1){
+  const top=visible.map(project),bottom=visible.map(p=>project(new T.Vector3(p.x,-22,p.z)));
+  const coords=pts=>pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
+  svg+='<polygon points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".35" stroke="#e3fafb" stroke-width=".9"/>';
+ }
+ if(view==='salvation'){
+  const floor=section.reduce((a,b)=>a.y<b.y?a:b);
+  const [x,y,z]=project(floor),[,v,w]=project(point(211.2,row(31.859)));
+  if(Math.abs(z)<1&&Math.abs(w)<1&&v>0&&y<H&&y-v>52&&x>0&&x<W){
+   const left=clip(x+W*.30,12,W-82),mid=(v+y)/2;
+   const d='M'+left+' '+v+'V'+y+' M'+(left-6)+' '+v+'h12 M'+(left-6)+' '+y+'h12';
+   svg+='<path d="'+d+'" stroke="#132f35" stroke-width="5"/><path d="'+d+'" stroke="#ffe2a4" stroke-width="2"/>';
+   svg+='<rect x="'+(left+6)+'" y="'+(mid-13)+'" width="69" height="26" rx="4" fill="#172a2d"/><text x="'+(left+40)+'" y="'+(mid+5)+'" fill="#ffe2a4" text-anchor="middle" font-size="13" font-weight="700">약 '+northHeight+' m</text>';
+   busy.push([left-7,v,left+76,y]);
   }
  }
  for(const tag of [...towns,...rocks,...ends]){
   const {el,anchor,kind}=tag;
   const [x,y,z]=project(anchor);
   el.hidden=true;
-  if(view==='salvation'||(kind==='town'&&view==='rocks')||(kind==='rock'&&view!=='rocks')||Math.abs(z)>1||x<0||x>W||y<0||y>H)continue;
+  if((kind==='town'&&(view==='rocks'||view==='salvation'))||(kind==='rock'&&view!=='rocks')||Math.abs(z)>1||x<0||x>W||y<0||y>H)continue;
   el.hidden=false;
   const w=el.offsetWidth,h=el.offsetHeight;
-  const off=kind==='rock'?12:kind==='end'?6:15;
+  const off=kind==='rock'?(W<500?46:22):kind==='end'?6:15;
   const outside=tag===rocks[0]?x+W*.12:x-W*.12-w;
   let placed=false;
   for(const shift of (tag===ends[0]?[off,-off-h,off+48]:[-off-h,off,-off-h-48,off+48,-off-h-90])){
@@ -339,8 +352,7 @@ function reset(){
  frame=W/H<1.12?{...sceneViews[view],...sceneViews[view].portrait}:sceneViews[view];
  target.fromArray(frame.t);ang=frame.a;elev=frame.p;dist=frame.d;
  if(view==='salvation'){
-  const rise=frame.t[1]*mult-16;
-  elev=-Math.atan2(rise,142);dist=Math.hypot(rise,142);
+  elev=Math.atan2(32*mult,435);dist=Math.hypot(32*mult,435);
  }
  cam.aspect=W/H;cam.fov=frame.fov||(W/H<1.12?51:42);
  cam.updateProjectionMatrix();draw();
