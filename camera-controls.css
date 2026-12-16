@@ -3,13 +3,13 @@
   z-index: 12;
   inset-inline-end: max(12px, env(safe-area-inset-right));
   inset-block-end: max(12px, env(safe-area-inset-bottom));
-  color: #213e3b;
+  color: var(--atlas-camera-fg, #213e3b);
   font: 600 14px/1.35 system-ui, sans-serif;
 }
 .atlas-camera > summary,
 .atlas-camera-panel {
-  background: #fffdf6;
-  border: 1px solid #c7d2ca;
+  background: var(--atlas-camera-bg, #fffdf6);
+  border: 1px solid var(--atlas-camera-border, #c7d2ca);
   border-radius: 10px;
   box-shadow: 0 2px 10px #13282328;
 }
@@ -50,23 +50,23 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  border: 1px solid #c7d2ca;
+  border: 1px solid var(--atlas-camera-border, #c7d2ca);
   border-radius: 6px;
-  background: #fffdf6;
+  background: var(--atlas-camera-bg, #fffdf6);
   color: inherit;
   font: 700 19px/1 system-ui, sans-serif;
   cursor: pointer;
 }
 .atlas-camera button:hover:not(:disabled),
-.atlas-camera[open] > summary { background: #eaf0e9; }
+.atlas-camera[open] > summary { background: var(--atlas-camera-active, #eaf0e9); }
 .atlas-camera button:disabled { opacity: .45; cursor: default; }
-.atlas-camera :is(button, summary, input):focus-visible { outline: 2px solid #315e58; outline-offset: 2px; }
+.atlas-camera :is(button, summary, input):focus-visible { outline: 2px solid var(--atlas-camera-focus, #315e58); outline-offset: 2px; }
 .atlas-camera [hidden] { display: none !important; }
 .atlas-camera fieldset {
   margin: 7px 0 0;
   padding: 3px 0 0;
   border: 0;
-  border-block-start: 1px solid #d8ded8;
+  border-block-start: 1px solid var(--atlas-camera-border, #d8ded8);
 }
 .atlas-camera legend,
 .atlas-camera .atlas-camera-fixed { padding: 0 3px; font-size: 12px; }
@@ -80,4 +80,49 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.atlas-camera input { accent-color: #315e58; }
+.atlas-camera input { accent-color: var(--atlas-camera-focus, #315e58); }
+
+.atlas-library-back {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin-inline-start: clamp(12px, 3vw, 38px);
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+  text-underline-offset: .2em;
+}
+.atlas-library-back:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  main > .atlas-camera:not(.atlas-camera-inline) {
+    position: relative;
+    inset: auto;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 4px auto;
+  }
+  main > .atlas-camera:not([open]) > summary {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+  main > .atlas-camera:not([open]) .atlas-camera-label { display: none; }
+  main > .atlas-camera > .atlas-camera-panel {
+    position: static;
+    box-sizing: border-box;
+    margin-block-start: 4px;
+  }
+}
+
+
+:is(.map, #stage)[style*="--atlas-fit-correction"] > :is(canvas, #tags, #pins, #sliceMap, #cityLines, #leaders) {
+  scale: var(--atlas-fit-correction);
+  transform-origin: center;
+}

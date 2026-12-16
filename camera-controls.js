@@ -2,7 +2,39 @@
   'use strict';
 
   const storageKey = 'supbible-atlas-3d:drag-direction';
-  const previewRoot = new URL('./previews/', document.currentScript.src);
+  const libraryRoot = new URL('./', document.currentScript.src);
+  const previewRoot = new URL('./previews/', libraryRoot);
+  const sitePath = new URL('sites/', libraryRoot).pathname;
+  const isSite = location.pathname.startsWith(sitePath);
+  const siteName = location.pathname.slice(sitePath.length).replace(/\.html$/, '');
+
+  if (isSite) {
+    const insertBackLink = () => {
+      const link = document.createElement('a');
+      link.className = 'atlas-library-back';
+      link.textContent = '← 3D 자료실';
+      link.href = libraryRoot.href;
+      // The library also opens these pages inside its detail iframe.
+      link.target = '_top';
+      document.body.prepend(link);
+    };
+    if (document.body) insertBackLink();
+    else document.addEventListener('DOMContentLoaded', insertBackLink, { once: true });
+  }
+
+  // These orbit cameras decrease azimuth when their rotate callback receives +x.
+  // Capernaum's terrain and house renderers project their depth axes oppositely.
+  const nearSidePositive = new Set(['banias', 'hazor', 'lachish', 'jerusalem-second-temple']);
+  function nearSideSign(surface) {
+    return nearSidePositive.has(siteName) || surface.dataset.stage === 'terrain' ? 1 : -1;
+  }
+
+  // Convert a twist in radians to the horizontal units of each legacy viewer.
+  function radiansPerPixel() {
+    if (siteName === 'magdala') return .012;
+    if (siteName === 'hazor' || siteName === 'lachish') return .008;
+    return .009;
+  }
 
   function readDirection() {
     try {
@@ -13,14 +45,138 @@
     }
   }
 
-  function attach({ rotate, vertical = true, canRotate = () => true, mount = document.body }) {
+  const wheelZoom = new WeakMap();
+
+  function projectionScale(surface) {
+    // The DEM shader's first scale component is proportional to pixels/metre.
+    if (surface.id === 'terrain') {
+      const gl = surface.getContext('webgl2');
+      const program = gl?.getParameter(gl.CURRENT_PROGRAM);
+      const scale = program && gl.getUniformLocation(program, 'scale');
+      if (scale) return () => gl.getUniform(program, scale)?.[0];
+    }
+    // Hazor and Lachish use a different frame when leaving their overhead preset.
+    const stage = surface.parentElement;
+    const bar = stage.querySelector('#bar'), distance = stage.querySelector('#scaletext');
+    if (bar && distance) return () => parseFloat(bar.style.width) / parseFloat(distance.textContent);
+    return null;
+  }
+
+  // Several viewers refit their bounding box as it turns. A change in scale
+  // can move an off-centre landmark farther than the rotation itself.
+  function lockOrbitScale(surface) {
+    const zoomBy = wheelZoom.get(surface);
+    if (!isSite || !surface || !zoomBy) return null;
+    const read = projectionScale(surface);
+    if (!read) return null;
+    const stage = surface.parentElement;
+    let startScale = 0, frame = 0, previous = 0;
+    function release() {
+      cancelAnimationFrame(frame);
+      frame = startScale = previous = 0;
+      stage.style.removeProperty('--atlas-fit-correction');
+    }
+    function settle() {
+      const current = read();
+      const ratio = startScale / current;
+      if (!Number.isFinite(ratio) || Math.abs(1 - ratio) < .0001 || current === previous) {
+        release();
+        return;
+      }
+      previous = current;
+      // Present the corrected geometry in this paint while the viewer queues
+      // its next WebGL draw. Labels and survey lines use the same map origin.
+      stage.style.setProperty('--atlas-fit-correction', String(ratio));
+      zoomBy(ratio);
+      frame = requestAnimationFrame(settle);
+    }
+    for (const type of ['wheel', 'keydown', 'pointerdown', 'pointercancel']) {
+      surface.addEventListener(type, release, { capture: true, passive: true });
+    }
+    return {
+      before() { if (!startScale) startScale = read(); },
+      after() { if (!frame && startScale) frame = requestAnimationFrame(settle); },
+      release,
+    };
+  }
+
+  function attach({
+    rotate, vertical = true, canRotate = () => true, mount = document.body,
+    surface = document.querySelector('canvas, svg#scene'), grabSign,
+  }) {
+    const fit = lockOrbitScale(surface);
+    let horizontalSign = 1;
+    const touches = new Map();
+    if (surface && isSite) {
+      const signs = new Map();
+      const threshold = 2 * Math.PI / 180;
+      let baseline = null, twistFrame = 0;
+
+      function angle() {
+        const [a, b] = touches.values();
+        const dx = b.clientX - a.clientX, dy = b.clientY - a.clientY;
+        return Math.hypot(dx, dy) > 8 ? Math.atan2(dy, dx) : null;
+      }
+
+      function twist() {
+        twistFrame = 0;
+        const current = angle();
+        if (baseline !== null && current !== null && canRotate()) {
+          const change = current - baseline;
+          const delta = Math.atan2(Math.sin(change), Math.cos(change));
+          if (Math.abs(delta) < threshold) return;
+          // Clockwise moves the near edge to the left. Pinch owns the zoom.
+          const { sign } = touches.values().next().value;
+          rotate(-sign * delta / radiansPerPixel(), 0);
+        }
+        baseline = current;
+      }
+
+      // bindNavigation and the legacy page handlers both call drag during pointermove.
+      // Capture first so the moving finger keeps its own starting side after a pinch.
+      surface.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        const rect = surface.getBoundingClientRect();
+        const side = event.clientY < rect.top + rect.height / 2 ? -1 : 1;
+        const nearSign = typeof grabSign === 'function' ? grabSign(event, rect) : grabSign;
+        const sign = nearSign ?? nearSideSign(surface);
+        signs.set(event.pointerId, side * sign);
+        if (event.pointerType !== 'touch') return;
+        touches.set(event.pointerId, { clientX: event.clientX, clientY: event.clientY, sign });
+        cancelAnimationFrame(twistFrame);
+        twistFrame = 0;
+        baseline = touches.size === 2 ? angle() : null;
+      }, { capture: true });
+      surface.addEventListener('pointermove', event => {
+        horizontalSign = signs.get(event.pointerId) ?? 1;
+        const touch = touches.get(event.pointerId);
+        if (!touch) return;
+        touch.clientX = event.clientX;
+        touch.clientY = event.clientY;
+        // Sample both updates together so a parallel pan doesn't briefly twist.
+        if (touches.size === 2 && !twistFrame) twistFrame = requestAnimationFrame(twist);
+      }, { capture: true });
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        surface.addEventListener(type, event => {
+          if (type === 'lostpointercapture' && event.target !== surface) return;
+          signs.delete(event.pointerId);
+          if (!touches.has(event.pointerId)) return;
+          cancelAnimationFrame(twistFrame);
+          if (twistFrame && type === 'pointerup') twist();
+          twistFrame = 0;
+          touches.delete(event.pointerId);
+          baseline = touches.size === 2 ? angle() : null;
+        }, { capture: true });
+      }
+    }
+
     let direction = readDirection();
     const tools = document.createElement('details');
     tools.className = 'atlas-camera';
     tools.classList.toggle('atlas-camera-horizontal', !vertical);
     tools.classList.toggle('atlas-camera-inline', mount !== document.body);
     tools.innerHTML = `
-      <summary>↻ <span>회전</span></summary>
+      <summary aria-label="회전"><span aria-hidden="true">↻</span> <span class="atlas-camera-label">회전</span></summary>
       <div class="atlas-camera-panel">
         <div class="atlas-camera-arrows" role="group" aria-label="3D 회전">
           <button type="button" data-x="0" data-y="18" aria-label="위쪽으로 회전" title="위쪽으로 회전">↑</button>
@@ -89,17 +245,36 @@
       }
     });
 
-    mount.append(tools);
+    const mapSection = surface?.closest('main > *');
+    if (isSite && mount === document.body && mapSection) {
+      // Reserve space above the map on phones, even when its controls are open.
+      const phone = matchMedia('(max-width: 600px)');
+      const placeTools = () => {
+        if (phone.matches) mapSection.before(tools);
+        else mount.append(tools);
+      };
+      phone.addEventListener('change', placeTools);
+      placeTools();
+    } else {
+      mount.append(tools);
+    }
     refresh();
 
     return {
       drag(x, y) {
-        rotate(direction[0] ? -x : x, direction[1] ? -y : y);
+        // Some older canvases forward each touch as a one-finger drag.
+        if (touches.size > 1) return;
+        const horizontal = Math.abs(x) > Math.abs(y);
+        if (horizontal) fit?.before();
+        else fit?.release();
+        rotate(horizontalSign * (direction[0] ? -x : x), direction[1] ? -y : y);
+        if (horizontal) fit?.after();
       },
     };
   }
 
   function bindWheel(surface, zoomBy, enabled = () => true) {
+    wheelZoom.set(surface, zoomBy);
     let distance = 0;
     let frame = 0;
 
