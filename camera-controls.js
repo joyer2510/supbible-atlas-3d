@@ -99,14 +99,14 @@
     };
   }
 
-  function bindWheel(surface, zoomBy) {
+  function bindWheel(surface, zoomBy, enabled = () => true) {
     let distance = 0;
     let frame = 0;
 
     surface.addEventListener('wheel', event => {
       const mode = event.deltaMode;
       const { deltaX, deltaY } = event;
-      if (!deltaY || Math.abs(deltaX) > Math.abs(deltaY)) return;
+      if (!enabled() || !deltaY || Math.abs(deltaX) > Math.abs(deltaY)) return;
       event.preventDefault();
 
       const pixelsPerUnit = mode === 1 ? 16 : mode === 2 ? surface.clientHeight : 1;
@@ -120,6 +120,70 @@
         if (factor !== 1) zoomBy(factor);
       });
     }, { passive: false });
+  }
+
+  function bindNavigation(surface, {
+    drag, rotate, pan, zoomBy, enabled = () => true, canRotate = enabled,
+    moveMode = () => false,
+  }) {
+    const pointers = new Map();
+    const arrows = {
+      ArrowLeft: [-22, 0], ArrowRight: [22, 0],
+      ArrowUp: [0, 18], ArrowDown: [0, -18],
+    };
+
+    surface.addEventListener('pointerdown', event => {
+      if (!enabled() || event.button !== 0 || pointers.size >= 2) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (!event.target.closest('[data-pin]')) surface.setPointerCapture(event.pointerId);
+    });
+
+    surface.addEventListener('pointermove', event => {
+      const previous = pointers.get(event.pointerId);
+      if (!enabled() || !previous) return;
+      const { clientX: x, clientY: y } = event;
+      const dx = x - previous.x, dy = y - previous.y;
+      if (!surface.hasPointerCapture(event.pointerId)) {
+        // Leave stationary taps on SVG markers available for selecting the site.
+        if (Math.hypot(dx, dy) < 4) return;
+        surface.setPointerCapture(event.pointerId);
+      }
+      const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1];
+      pointers.set(event.pointerId, { x, y });
+      if (other) {
+        const before = Math.hypot(previous.x - other.x, previous.y - other.y);
+        const after = Math.hypot(x - other.x, y - other.y);
+        if (before > 8 && after > 8) zoomBy(after / before);
+        pan(dx / 2, dy / 2);
+      } else if (event.shiftKey || moveMode() || !canRotate()) {
+        pan(dx, dy);
+      } else {
+        drag(dx, dy);
+      }
+    });
+
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) {
+      surface.addEventListener(type, event => {
+        if (type === 'lostpointercapture' && event.target !== surface) return;
+        if (type === 'pointerleave' && surface.hasPointerCapture(event.pointerId)) return;
+        pointers.delete(event.pointerId);
+      });
+    }
+
+    surface.addEventListener('keydown', event => {
+      if (!enabled() || event.ctrlKey || event.metaKey || event.altKey) return;
+      const step = arrows[event.key];
+      if (step) {
+        event.preventDefault();
+        if (event.shiftKey || moveMode() || !canRotate()) pan(step[0], -step[1]);
+        else rotate(...step);
+      } else if (event.key === '+' || event.key === '=' || event.key === '-') {
+        event.preventDefault();
+        zoomBy(event.key === '-' ? 1 / 1.2 : 1.2);
+      }
+    });
+
+    bindWheel(surface, factor => { if (enabled()) zoomBy(factor); }, enabled);
   }
 
   function showPreview(stage, links) {
@@ -149,5 +213,5 @@
     image.src = full.href;
   }
 
-  window.AtlasCamera = Object.freeze({ attach, bindWheel, showPreview });
+  window.AtlasCamera = Object.freeze({ attach, bindNavigation, bindWheel, showPreview });
 })();
