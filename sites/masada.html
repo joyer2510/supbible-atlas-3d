@@ -236,7 +236,7 @@ for(const id of ['mapLine','mapLineShadow'])q1(id).setAttribute('points',mp.join
 const pp=proj(selected);q1('mapDot').setAttribute('cx',pp[0]);q1('mapDot').setAttribute('cy',pp[1]);
 document.body.dataset.ready='true';document.body.dataset.mapMode=mode;}
 const sceneViews={
-  fortress:{tab:'34 자연 요새',note:'가파른 절벽이 정상을 둘러싸 천연 요새를 이룹니다.',at:XY(35.3555,31.31555),angle:1.49,tilt:.46,zoom:1},
+  fortress:{tab:'34 자연 요새',note:'가파른 절벽이 정상을 둘러싸 천연 요새를 이룹니다.',at:XY(35.3555,31.3143),angle:.82,tilt:.57,zoom:1},
   refuge:{tab:'35 나의 요새',note:'하나님만이 나의 반석이요 요새이십니다(시 62:6–8).',at:XY(35.3537,31.31555),angle:.32,tilt:.86,zoom:1}
 };
 const lecture=q1('lecture'), note=q1('lectureNote');
@@ -247,15 +247,20 @@ for(const [id,scene] of Object.entries(sceneViews)){
   tab.onclick=()=>{if(location.hash==='#'+id)openScene();else location.hash=id;};
   lecture.insertBefore(tab,note);
 }
+let previousHeight;
+function restoreHeight(){
+  if(previousHeight!==undefined){ex.value=previousHeight;previousHeight=undefined;}
+}
 function leaveScene(){
   if(lecture.hidden)return;
+  restoreHeight();
   lecture.hidden=true;
   history.replaceState(history.state,'',location.pathname+location.search);
 }
 function openScene(){
   const hash=location.hash.slice(1), id=new URLSearchParams(hash).get('view')||hash.split('&')[0];
   if(!Object.hasOwn(sceneViews,id)){
-    if(!lecture.hidden){lecture.hidden=true;q1('reset').click();}
+    if(!lecture.hidden)q1('reset').click();
     return;
   }
   const scene=sceneViews[id];
@@ -270,6 +275,8 @@ function openScene(){
     tab.classList.remove('active');
     tab.setAttribute('aria-pressed','false');
   }
+  restoreHeight();
+  if(id==="fortress"){previousHeight=ex.value;ex.value="2";}
   mode=id;
   [cx,cy]=scene.at;
   ({angle,tilt,zoom}=scene);
@@ -281,7 +288,7 @@ function view(name){leaveScene();if(name==='centre'&&mode!=='centre'){angle=0;ti
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 const adj=k=>{zoom=Math.max(.66,Math.min(6,zoom*k));rerender();};
 document.querySelector('#plus').onclick=()=>adj(1.23);document.querySelector('#minus').onclick=()=>adj(1/1.23);
-document.querySelector('#reset').onclick=()=>{angle=-.21;tilt=.69;ex.value=1.5;q1('photo').checked=true;q1('showSlice').checked=true;view('all')};
+document.querySelector('#reset').onclick=()=>{leaveScene();angle=-.21;tilt=.69;ex.value=1.5;q1('photo').checked=true;q1('showSlice').checked=true;view('all')};
 document.querySelector('#top').onclick=()=>{tilt=tilt===1?.69:1;angle=tilt===1?0:-.21;rerender();};
 ex.onchange=rerender;document.querySelector('#labels').onchange=rerender;
 window.AtlasCamera.bindWheel(c,adj);
