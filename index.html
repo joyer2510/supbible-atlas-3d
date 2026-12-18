@@ -117,18 +117,18 @@ document.querySelector('#plus').onclick=()=>adj(1.23);document.querySelector('#m
 document.querySelector('#reset').onclick=()=>{angle=heroAngle;tilt=heroTilt;ex.value=10;view('all')};
 document.querySelector('#top').onclick=()=>{tilt=tilt===1?heroTilt:1;angle=tilt===1?0:heroAngle;rerender();};
 ex.onchange=rerender;document.querySelector('#labels').onchange=rerender;
-window.AtlasCamera.bindWheel(c,adj);
-const pts=new Map();
-const dist=()=>{const [a,b]=[...pts.values()];return Math.max(6,Math.hypot(a.x-b.x,a.y-b.y));};
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});};
+function rotate(dx,dy){angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));rerender();}
+function pan(dx,dy){
+  const sl=1.1/zoom;
+  cx+=(-dx*Math.cos(angle)-dy*Math.sin(angle))*sl;
+  cy+=(-dx*Math.sin(angle)+dy*Math.cos(angle))*sl;
+  rerender();
+}
 const atlasCamera=window.AtlasCamera.attach({
   mount:document.getElementById('atlasCameraToolbar'),
-  rotate(dx,dy){angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));rerender();}
+  surface:c, grabSign:-1, directManipulation:true, rotate
 });
-c.onpointermove=e=>{const old=pts.get(e.pointerId);if(!old)return;const d=pts.size===2?dist():0,dx=e.clientX-old.x,dy=e.clientY-old.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(d){adj(dist()/d);return;}
-if(e.shiftKey){const sl=1.1/zoom;cx+=(-dx*Math.cos(angle)-dy*Math.sin(angle))*sl;cy+=(-dx*Math.sin(angle)+dy*Math.cos(angle))*sl;rerender();}else{atlasCamera.drag(dx,dy);}};
-c.onpointerup=c.onpointercancel=e=>pts.delete(e.pointerId);
-c.onkeydown=e=>{switch(e.key){case 'ArrowLeft':angle-=.15;break;case 'ArrowRight':angle+=.15;break;case 'ArrowUp':tilt=Math.min(1,tilt+.08);break;case 'ArrowDown':tilt=Math.max(.2,tilt-.08);break;case '+':case '=':adj(1.2);break;case '-':adj(1/1.2);break;default:return;}e.preventDefault();rerender();};
+window.AtlasCamera.bindNavigation(c,{drag:atlasCamera.drag,rotate,pan,zoomBy:adj});
 refreshMap=rerender;zoomToSlice=(name)=>view(name);new ResizeObserver(rerender).observe(c);rerender();
 }
 </script><section id="jerPanel" hidden aria-label="선택한 유적의 3D 상세 보기"><button id="backNational">← 전국 지형으로</button><button id="compareJ" hidden>30m 표면과 비교</button><iframe id="jerView" referrerpolicy="no-referrer" title="예루살렘 상세 3D와 고도 단면"></iframe></section>

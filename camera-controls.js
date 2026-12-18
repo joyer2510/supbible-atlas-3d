@@ -102,12 +102,12 @@
 
   function attach({
     rotate, vertical = true, canRotate = () => true, mount = document.body,
-    surface = document.querySelector('canvas, svg#scene'), grabSign,
+    surface = document.querySelector('canvas, svg#scene'), grabSign, directManipulation = false,
   }) {
     const fit = lockOrbitScale(surface);
     let horizontalSign = 1;
     const touches = new Map();
-    if (surface && isSite) {
+    if (surface && (isSite || directManipulation === true)) {
       const signs = new Map();
       const threshold = 2 * Math.PI / 180;
       let baseline = null, twistFrame = 0;
