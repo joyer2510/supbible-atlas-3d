@@ -121,7 +121,7 @@ footer a{color:#ecd095;white-space:nowrap}
 <header><div class="eyebrow">섭바이블 · 사무엘상 17장 · 다윗과 골리앗</div><h1>엘라 골짜기 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">개관</a><a href="#valley">44 · 큰 골짜기</a><a href="#brook">44 · 작은 물길</a></div>
- <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">두 진영</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">다윗·골리앗</label><small>삼상 17:1–3, 40, 49 · 물길 시점에서 가까이 보기</small></div>
+ <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">두 진영</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">다윗·골리앗</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 17:1–3, 40, 49 · 물길 시점에서 가까이 보기</small></div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
@@ -136,7 +136,7 @@ footer a{color:#ecd095;white-space:nowrap}
 <aside class="panel">
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
-  <small class="figureKey" hidden>추정 위치 · 인물 크기 과장 · 실제 축척과 무관</small>
+  <small class="figureKey" hidden></small>
   <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p><i class="chip riverKey"></i>엘라 시내(현대 물길) · 선 굵기는 표시용</p>
   <p><i class="chip flat"></i>평평한 골짜기 바닥(현대 격자 기준)</p>
@@ -335,16 +335,16 @@ function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
-const figures=atlasFigures(host,project,overlay,[
- [0,'israel-army','이스라엘 진영',point([34.946,31.6984]),(v,m)=>m?42:78],
- [0,'philistine-army','블레셋 진영',point([34.959,31.683]),(v,m)=>m?42:73],
- [1,'david-ella','다윗',point([34.9492,31.69245]),(v,m)=>v==='brook'?(m?76:132):(m?31:57),[3,1]],
- [1,'goliath','골리앗',point([34.9516,31.69035]),(v,m)=>v==='brook'?(m?107:207):(m?48:90),[2,-1]]
+const figures=atlasFigures(host,project,overlay,cam,land,[
+ [0,'israel-army','이스라엘 진영',point([34.946,31.6984]),6.5,1.7],
+ [0,'philistine-army','블레셋 진영',point([34.959,31.683]),6.5,1.7],
+ [1,'david-ella','다윗',point([34.9492,31.69245]),6.5,1.7,[3,1]],
+ [1,'goliath','골리앗',point([34.9516,31.69035]),10.4,2.9,[2,-1]]
 ]);
 function overlay(){
  let svg='';
  const busy=[[W-62,0,W,62],[0,0,105,42],[0,H-54,122,H]];
- figures.layout(busy,W,H,view);
+ figures.layout(busy,W,H);
  if(W>600)busy.push([W-248,H-50,W,H]);
  // As in the gorge view, project a translucent cut below the section.
  const visible=section.filter(p=>{const [x,y,z]=project(p);return Math.abs(z)<1&&x>-80&&x<W+80&&y>-100&&y<H+100});

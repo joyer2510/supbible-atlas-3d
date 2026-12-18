@@ -20,3 +20,12 @@
  .layout figure svg{max-height:150px;margin:5px auto}
  .layout .stats b{font-size:16px}
 }
+#actualSize{font-size:13px;min-height:36px;padding:5px 9px}
+#actualSize[aria-pressed=true]{color:#172a2d;background:#ffdfa2;border-color:#ffdfa2}
+#actualSize:focus-visible{outline:2px solid #ffdfa2;outline-offset:2px}
+@media(max-width:600px){
+ .castTools{gap:2px 8px}
+ #actualSize{padding-inline:5px;font-size:12px}
+}
+/* Keep the terrain viewport steady when the scale explanation wraps. */
+.legend .figureKey{line-height:1.5;min-height:3em}

@@ -118,7 +118,7 @@ nav[hidden]{display:none}</style>
 <header><div class="eyebrow">섭바이블 · 사무엘상 24장</div><h1>엔게디 광야 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#wilderness">엔게디 광야</a><a href="#cave">나할 다윗 협곡</a></div>
- <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">다윗·사울(추정)</label><small>삼상 24:8–11 · 협곡 시점에서 가까이 보기</small></div>
+ <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">다윗·사울(추정)</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 24:8–11 · 협곡 시점에서 가까이 보기</small></div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
@@ -132,7 +132,7 @@ nav[hidden]{display:none}</style>
 <aside class="panel">
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
-  <small class="figureKey" hidden>추정 위치 · 인물 크기 과장 · 실제 축척과 무관</small>
+  <small class="figureKey" hidden></small>
   <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p>등고선 간격 25 m</p>
   <p><i class="chip wall"></i>경사 30° 이상(격자 기준)</p>
@@ -269,14 +269,14 @@ function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
-const figures=atlasFigures(host,project,overlay,[
- [0,'david-engedi','옷자락을 든 다윗',point(95,31),(v,m)=>v==='cave'?(m?75:136):(m?31:58)],
- [0,'saul-engedi','뒤돌아보는 사울',point(112,35),(v,m)=>v==='cave'?(m?89:157):(m?30:60)]
+const figures=atlasFigures(host,project,overlay,cam,land,[
+ [0,'david-engedi','옷자락을 든 다윗',point(95,31),11,1.7],
+ [0,'saul-engedi','뒤돌아보는 사울',point(112,35),11,1.7]
 ]);
 function overlay(){
  let svg='';
  const busy=[[W-63,0,W,62],[0,H-59,136,H],[W-270,H-51,W,H]];
- figures.layout(busy,W,H,view);
+ figures.layout(busy,W,H);
  // Project the vertical cut as a translucent overlay through the opaque terrain.
  const visible=section.filter(p=>project(p)[2]>-1 && project(p)[2]<1);
  if(view==='wilderness'&&visible.length>1){

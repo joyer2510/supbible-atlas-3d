@@ -142,7 +142,7 @@ footer a{color:#ecd095}
 <header><div class="eyebrow">섭바이블 · 사사기 4–5장 · 드보라와 바락</div><h1>이스르엘 평야<span class="title-middle-dot">·</span>기손강 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">개관</a><a href="#plain">38 평야</a><a href="#ground">39 저지대</a><a href="#kishon">40 기손강</a><a href="#compare">41 다볼산</a></div>
- <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">철병거(추정)</label><a href="#flood">범람 시점</a>
+ <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">철병거(추정)</label><a href="#flood">범람 시점</a><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button>
   <div class="weather" role="group" aria-label="건기에서 우기까지">
    <button id="play">건기 → 우기</button><button id="rewind">되감기</button>
    <input id="seek" type="range" min="0" max="9000" step="10" value="0" aria-label="건기에서 우기로 단계 이동">
@@ -164,7 +164,7 @@ footer a{color:#ecd095}
 <aside class="panel">
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
-  <small class="figureKey" hidden>추정 위치 · 인물 크기 과장 · 실제 축척과 무관</small>
+  <small class="figureKey" hidden></small>
   <p id="floodLegend" hidden><i class="chip" style="background:#583621"></i>젖은 흙　<i class="chip" style="background:#269ca2"></i>물<br>추정 범위 · 현대 지형 기준 · 고대 범람 기록 없음 · 삿 4:13, 5:4, 5:19–21</p>
   <p class="cutLegend"><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p><i class="chip riverKey"></i>기손강(현대 물길)</p>
@@ -388,13 +388,13 @@ function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
-const figures=atlasFigures(host,project,overlay,[
- [0,'chariot-dry','달리는 철병거',point([35.24375,32.55625]),(v,m)=>v==='compare'?(m?44:85):(m?64:111)]
+const figures=atlasFigures(host,project,overlay,cam,land,[
+ [0,'chariot-dry','달리는 철병거',point([35.24375,32.55625]),60,6]
 ]);
 function overlay(){
  let svg='';
  const busy=[[W-62,0,W,62],[0,0,105,42],[0,H-54,122,H]];
- figures.layout(busy,W,H,view);
+ figures.layout(busy,W,H);
  if(W>600)busy.push([W-248,H-50,W,H]);
  // As in the gorge view, project a translucent cut below the section.
  const visible=section.filter(p=>{const [x,y,z]=project(p);return Math.abs(z)<1&&x>-80&&x<W+80&&y>-100&&y<H+100});

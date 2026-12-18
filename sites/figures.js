@@ -1,12 +1,36 @@
 // Screen-aligned billboards. Project each ground contact with the terrain camera,
 // including its height factor, before laying out the geographic labels.
-window.atlasFigures = function(host, project, refresh, cast) {
+window.atlasFigures = function(host, project, refresh, camera, land, cast) {
   const inputs = Array.from(document.querySelectorAll('[data-cast]'));
   const note = document.createElement('span');
   note.className = 'castNote';
-  note.textContent = '추정 위치 · 인물 크기 과장';
+  const key = document.querySelector('.figureKey');
+  const toggle = document.querySelector('#actualSize');
+  const chariot = cast[0][1].startsWith('chariot-');
+  const factor = Math.round(cast[0][4]/cast[0][5]);
+  const detail = cast.some(row => row[1] === 'goliath') ? ' · 골리앗 약 2.9 m(전통 본문 기준)' : '';
+  let actual = false;
+  function describe() {
+    toggle.setAttribute('aria-pressed', String(actual));
+    note.textContent = '추정 위치 · ' + (actual ? '실제 크기' :
+      (chariot ? '철병거 길이' : '인물 크기') + ' 약 ' + factor + '배 과장');
+    key.textContent = note.textContent + (actual ? detail : ' · 멀리서 볼 때는 더 크게 보임');
+  }
+  describe();
+  toggle.addEventListener('click', () => {
+    actual = !actual;
+    if (!inputs.some(i => i.checked)) inputs.forEach(i => i.checked = true);
+    describe();
+    refresh();
+  });
   host.append(note);
-  const sprites = cast.map(([group, file, title, anchor, height, facing]) => {
+  const sprites = cast.map(([group, file, title, anchor, normal, real, facing]) => {
+    // Snap once to the rendered triangle, including fractional DEM coordinates.
+    const origin = anchor.clone();
+    origin.y += 100;
+    const ray = new THREE.Raycaster(origin, new THREE.Vector3(0,-1,0));
+    const hit = ray.intersectObject(land, false)[0];
+    if (hit) anchor.y = hit.point.y;
     const el = document.createElement('div');
     el.className = 'billboard';
     const img = new Image();
@@ -17,7 +41,7 @@ window.atlasFigures = function(host, project, refresh, cast) {
     host.append(el);
     const reverse = facing ? new Image() : null;
     if (reverse) reverse.src = './media/figures/'+file+'-reverse.webp';
-    return {group, el, img, anchor, height, facing, reverse, original:img.src};
+    return {group, el, img, anchor, normal, real, facing, reverse, original:img.src};
   });
   for (const input of inputs) input.addEventListener('change', refresh);
   let opened = false;
@@ -27,12 +51,16 @@ window.atlasFigures = function(host, project, refresh, cast) {
       if (!opened || fig !== null) inputs.forEach(i => i.checked = fig === '1');
       opened = true;
     },
-    layout(busy, W, H, view) {
+    layout(busy, W, H) {
       note.hidden = !inputs.some(i => i.checked);
-      document.querySelector(".figureKey").hidden = note.hidden;
+      key.hidden = note.hidden;
       if (!note.hidden) {
         const x = note.offsetLeft - note.offsetWidth/2;
         busy.push([x, 6, x+note.offsetWidth, note.offsetHeight+8]);
+      }
+      if (note.hidden) {
+        sprites.forEach(s => s.el.hidden = true);
+        return;
       }
       const contacts = sprites.map(s => project(s.anchor));
       for (const [i, s] of sprites.entries()) {
@@ -40,17 +68,20 @@ window.atlasFigures = function(host, project, refresh, cast) {
         s.el.hidden = !inputs[s.group].checked || !s.img.naturalWidth ||
           Math.abs(z) >= 1 || x<0 || x>W || y<0 || y>H;
         if (s.el.hidden) continue;
-        const h = Math.min(y-3, s.height(view, W<540));
-        const w = h*s.img.naturalWidth/s.img.naturalHeight;
-        if (h<6) {s.el.hidden=true; continue}
+        // A screen-aligned plane spans H*focal/(2*depth) pixels per metre.
+        const depth = -s.anchor.clone().applyMatrix4(land.matrixWorld)
+          .applyMatrix4(camera.matrixWorldInverse).z;
+        if (depth <= 0) { s.el.hidden = true; continue; }
+        const px = (actual ? s.real : s.normal)*H*camera.projectionMatrix.elements[5]/(2*depth);
+        const aspect = s.img.naturalWidth/s.img.naturalHeight;
+        const h = Math.max(actual ? 0 : 16, chariot ? px/aspect : px);
+        const w = h*aspect;
 
         // A facing pair may swap sides when the camera turns.
         if (s.facing) {
           const [partner, direction] = s.facing;
           const separation = x-contacts[partner][0];
           const next = separation*direction>0 ? s.reverse.src : s.original;
-          // At wide angles use the inside foot as the ground contact.
-          if (Math.abs(separation)<1.15*w) x+=Math.sign(separation)*w*.24;
           if (s.img.src !== next) s.img.src=next;
         }
         s.el.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';

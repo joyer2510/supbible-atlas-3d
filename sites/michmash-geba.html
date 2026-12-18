@@ -118,7 +118,7 @@ footer a{color:#ecd095}
 <header><div class="eyebrow">섭바이블 · 사무엘상 14장</div><h1>믹마스–게바 협곡 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">전체 개관</a><a href="#gorge">34 협곡</a><a href="#rocks">35 두 바위</a><a href="#salvation">36 구원</a></div>
- <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">블레셋 군사</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">요나단·무기 든 자</label><small>삼상 14:6–13 · 구원 시점에서 가까이 보기</small></div>
+ <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">블레셋 군사</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">요나단·무기 든 자</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 14:6–13 · 구원 시점에서 가까이 보기</small></div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
@@ -132,7 +132,7 @@ footer a{color:#ecd095}
 <aside class="panel">
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
-  <small class="figureKey" hidden>추정 위치 · 인물 크기 과장 · 실제 축척과 무관</small>
+  <small class="figureKey" hidden></small>
   <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p>등고선 간격 25 m</p>
   <p><i class="chip wall"></i>경사 30° 이상(격자 기준)</p>
@@ -294,15 +294,15 @@ function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
-const figures=atlasFigures(host,project,overlay,[
- [0,'philistine-soldiers','블레셋 군사',point(209,147),(v,m)=>v==='salvation'?(m?65:123):v==='rocks'?(m?40:88):(m?24:47)],
- [1,'jonathan-climbing','요나단',point(218,159),(v,m)=>v==='salvation'?(m?52:108):v==='rocks'?(m?38:81):(m?22:45)],
- [1,'armor-bearer-climbing','무기 든 자',point(209,163),(v,m)=>v==='salvation'?(m?55:103):v==='rocks'?(m?34:74):(m?16:38)]
+const figures=atlasFigures(host,project,overlay,cam,land,[
+ [0,'philistine-soldiers','블레셋 군사',point(209,147),13,1.7],
+ [1,'jonathan-climbing','요나단',point(218,155),13,1.7],
+ [1,'armor-bearer-climbing','무기 든 자',point(209,157),13,1.7]
 ]);
 function overlay(){
  let svg='';
  const busy=[[W-63,0,W,62],[0,H-59,136,H],[W-270,H-51,W,H]];
- figures.layout(busy,W,H,view);
+ figures.layout(busy,W,H);
  // Project the vertical cut as a translucent overlay through the opaque terrain.
  const visible=section.filter(p=>project(p)[2]>-1 && project(p)[2]<1);
  if(visible.length>1){
