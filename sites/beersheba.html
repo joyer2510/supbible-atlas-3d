@@ -112,6 +112,34 @@ footer a{color:#ecd095;white-space:nowrap}
  .legend{order:3}
  footer{margin-right:0}
 }
+.weather,.floodKey{display:none}
+body[data-view="stream"] .weather{display:flex;align-items:center;flex:1;gap:8px;margin-inline:12px}
+.weather button{white-space:nowrap}
+#play{min-width:108px;color:#c4f5fc}
+#seek{flex:1;min-width:65px;height:36px;cursor:pointer}
+#stageName{width:76px;font-size:13px;color:#c1eef1}
+#scene #runoff{pointer-events:none}
+body[data-view="stream"] .floodKey{display:block}
+.mud{background:#ad5c29;border:1px solid #ffe9bc}
+body[data-view="stream"] aside{gap:9px;padding:14px 18px}
+body[data-view="stream"] :is(figure,.legend){padding-top:7px}
+body[data-view="stream"] .legend p{margin-bottom:2px}
+body[data-view="stream"] #chart{max-height:142px;margin:4px auto}
+body[data-view="stream"] #lead{text-wrap:balance}
+body[data-view="stream"] #lead{min-height:3.1em}
+body[data-view="stream"] .legend small{margin-top:3px}
+@media(max-width:1120px){
+ body[data-view="stream"] .weather{order:3;flex-basis:100%;margin:0}
+}
+@media(max-width:600px){
+ body[data-view="stream"] .weather{order:0;gap:5px}
+ #play{min-width:83px}
+ .weather button{font-size:12px;padding-inline:5px}
+ #stageName{width:67px;font-size:12px}
+ body[data-view="stream"] aside{gap:8px;padding-block:10px}
+ body[data-view="stream"] figure{padding-top:6px}
+ body[data-view="stream"] #chart{max-height:130px}
+}
 </style>
 </head>
 <body>
@@ -119,10 +147,16 @@ footer a{color:#ecd095;white-space:nowrap}
 <header><div class="eyebrow">섭바이블 <span class="middle-dot">·</span> 이스라엘 세미나 3강 <span class="middle-dot">·</span> 네게브</div><h1>브엘세바 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">개관</a><a href="#loess">14 <span class="middle-dot">·</span> 로에스</a><a href="#stream">15 <span class="middle-dot">·</span> 남방의 시내</a></div>
+ <div class="weather" role="group" aria-label="마른 시내에서 급류까지">
+  <button id="play">마름 → 급류</button><button id="rewind">되감기</button>
+  <input id="seek" type="range" min="0" max="10000" step="10" value="0" aria-label="남방의 시내 단계 이동">
+  <output id="stageName" for="seek" aria-live="off">평소 마름</output>
+ </div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
 <section id="scene" class="panel" aria-label="브엘세바 3D 지형">
+ <canvas id="runoff" aria-hidden="true"></canvas>
  <svg id="overlay" aria-hidden="true"></svg>
  <span id="vertical"></span>
  <div class="north" role="img" aria-label="북쪽 방향">N<svg viewBox="-10 -10 20 20"><path fill="#efd092" d="M0 -10L7 9 0 5 -7 9Z"/><path fill="#fff8e9" d="M0 -10V5L-7 9Z"/></svg></div>
@@ -135,6 +169,11 @@ footer a{color:#ecd095;white-space:nowrap}
  <section class="legend" aria-label="범례">
   <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p><i class="chip riverKey"></i>현대 물길 <span class="middle-dot">·</span> 평소 마름 <span class="middle-dot">·</span> 선 굵기는 표시용</p>
+  <div class="floodKey">
+   <p><i class="chip mud"></i>흙탕물 <span class="middle-dot">·</span> 주황색 점은 합류부까지의 물머리</p>
+   <small>물 폭·속도는 표시용 · 현대 지형 기준 · 특정 홍수 재현 아님</small>
+   <small>브엘세바 시내는 지도 밖 상류 유입을 가정했습니다.</small>
+  </div>
   <small>등고선 간격 50 m <span class="middle-dot">·</span> 단면은 물길의 굽이를 따르지 않습니다.</small>
   <small>이 지역에 널리 분포하는 로에스는 지도에 따로 칠하지 않았습니다.</small>
  </section>
@@ -220,7 +259,7 @@ function profile(){
  '<text x="4" y="12">m</text><polygon points="40,137 '+line+' 308,137" fill="#497778" opacity=".65"/><polyline points="'+line+'" fill="none" stroke="#abe5ea" stroke-width="2.2" stroke-linejoin="round"/>'+
  '<path d="M40 20V137H308V20" stroke="#a2bdb9" fill="none" stroke-dasharray="3 3"/>'+
  '<g stroke="#d0f5ff" fill="#167dd6"><circle cx="40" cy="'+py(up)+'" r="4"/><circle cx="308" cy="'+py(down)+'" r="4"/></g>'+
- '<text x="40" y="157">북동쪽 상류</text><text x="308" y="157" text-anchor="end">합류부 ('+(length/1000).toFixed(2)+' km)</text></g>';
+ '<text x="40" y="157">북동쪽 상류</text><text x="308" y="157" text-anchor="end">합류부 ('+(length/1000).toFixed(2)+' km)</text><circle id="front" r="5.5" fill="#ed883c" stroke="#fff3ce" stroke-width="2" visibility="hidden"/></g>';
  $('.stats').innerHTML=[['상류',up],['합류부',down],['고도차',drop]].map(([k,v])=>'<span>'+k+'<b>'+v.toFixed(1)+' m</b></span>').join('');
 }
 profile();
@@ -341,8 +380,8 @@ function overlay(){
  if(visible.length>1){
   const top=visible.map(project),bottom=visible.map(p=>project(new T.Vector3(p.x,196,p.z)));
   const coords=pts=>pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
-  svg+='<polygon points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".42" stroke="#e3fafb" stroke-width="1.2"/>';
-  svg+='<polyline points="'+coords(top)+'" fill="none" stroke="#213e43" stroke-width="3"/><polyline points="'+coords(top)+'" fill="none" stroke="#c5f8ff" stroke-width="1.8"/>';
+  svg+='<g id="cutPlane"><polygon points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".42" stroke="#e3fafb" stroke-width="1.2"/>';
+  svg+='<polyline points="'+coords(top)+'" fill="none" stroke="#213e43" stroke-width="3"/><polyline points="'+coords(top)+'" fill="none" stroke="#c5f8ff" stroke-width="1.8"/></g>';
  }
  function anchor(pts,u,v){
   let best=null,min=Infinity;
@@ -388,6 +427,228 @@ function overlay(){
  const m=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(v=>v*ppm<=90).at(-1)||1;
  $('#distance').textContent=m>=1000?m/1000+' km':m+' m';$('#bar').style.width=m*ppm+'px';
 }
+// Precomputed on the embedded GLO-30 grid (row-major indices). Priority flood
+// with W/S outlets, then steepest drop / neighbour distance and D8 accumulation.
+// Start in the lowest cell within 130 m of each OSM inlet. Both routes reach
+// cell (257,241); each fork follows the largest upstream contributor backwards.
+const mainCells={
+ hebron:[2267,2266,2265,2264,2263,2262,2838,2837,3413,3412,3411,3410,3986,3985,4561,5138,5715,6293,6870,7447,8024,8600,9177,9753,9752,10328,10327,10326,10325,10324,9746,9745,9744,9743,9742,10318,10894,11470,11469,11468,11467,11466,11465,11464,12040,12616,13193,13769,14346,14924,15501,16079,16656,17232,17231,17230,17229,17228,17227,17226,17803,18380,18958,19536,20113,20690,21267,21844,22420,22997,23573,23572,24148,24147,24723,24722,25298,25297,25296,25295,25294,25293,25292,25291,25867,25866,26442,27018,27017,27593,28170,28747,29324,29900,30476,31052,31628,32204,32780,33356,33932,33931,33930,33929,34505,34504,35080,35079,35078,35077,35653,35652,35651,36227,36226,36802,37378,37955,38531,39108,39686,40263,40264,40842,41419,41996,42572,43148,43724,44301,44877,45453,46029,46605,46604,47180,47179,47178,47177,47176,47752,48328,48904,49481,50059,50636,51214,51792,52369,52947,53524,54101,54678,55254,55831,56407,56406,55828,55827,55249,54671,54670,54092,54091,54090,54089,54088,54664,55240,55817,56393,56969,57545,58122,58699,59276,59854,60432,61010,61587,62165,62742,63318,63317,63893,63892,63891,63890,63889,64465,64464,64463,65039,64461,64460,64459,65035,65034,65033,65032,65608,65607,66183,66182,66181,66180,66756,67332,67909,68486,69063,69640,70218,70795,71372,71949,72525,73101,73100,73099,73098,73097,73096,73095,72517,72516,73092,73091,73090,73666,73665,74241,74817,75394,75972,76548,77125,77701,78278,78855,79431,80009,80586,81163,81741,82317,82894,83471,84047,84624,85200,85776,86352,86928,87504,88080,88656,89232,89808,89807,90383,90959,90958,91534,92110,92109,92685,93261,93837,94413,94989,95565,96141,96717,97293,97869,98445,99021,99598,100174,100750,101327,101903,102479,103056,103632,104209,104785,105362,105939,106515,107091,107090,107089,107088,107087,107086,107662,107661,107660,108236,108812,109389,109966,110543,111120,111697,112274,112850,113426,114002,114001,114000,113999,113998,113997,114573,115149,115148,115725,116301,116877,117454,118031,118608,119185,119761,120337,120914,121490,122066,122642,123218,123217,123793,124369,124946,125522,126098,126674,127250,127826,127825,128401,128977,128976,128975,129551,129550,129549,129548,130124,130123,130122,130121,130120,130119,130118,129540,129539,129538,129537,129536,129535,130111,130687,131263,131262,131839,132416,132993,133570,134147,134723,135299,135298,135297,135296,135295,135294,135293,135292,135291,134713,134712,134711,134133,134132,134131,134130,134129,134128,134704,135280,135857,136433,137009,137585,138161,138737,139314],
+ beer:[207138,207137,207136,207135,207134,207133,207709,207708,207707,208283,207705,207704,207703,207125,207124,206546,206545,205967,205966,205388,204810,204232,204231,204230,203652,203074,202496,202495,202494,202493,203069,203068,202490,201912,201335,200758,200181,199604,199026,198449,197872,197295,196718,196140,195563,194986,194409,193832,193255,192678,192101,191523,190946,190369,189791,189214,188637,188059,188058,187480,187479,187478,187477,187476,187475,187474,187473,187472,187471,187470,187469,187468,187467,187466,186888,186311,185733,185156,184578,184001,183424,182847,182269,181693,181116,180539,179961,179384,178808,178231,177654,177076,176498,176497,176496,176495,176494,176493,176492,176491,176490,176489,177065,177064,177063,177062,177061,177060,177059,177058,177057,177056,177055,177054,177053,177052,177051,177050,177049,177048,176470,176469,176468,176467,176466,176465,176464,175886,175885,175884,175883,175305,175304,175303,174725,174724,174146,173568,172991,172415,171839,171263,171264,171265,170689,170113,170114,169538,168962,168385,167809,167232,166655,166079,165501,164924,164346,164345,163767,163766,163765,163764,163763,164339,164338,164337,164336,164335,164334,164333,163755,163754,163753,163175,163174,163173,163172,163171,162593,162592,162591,162590,162589,162011,162010,162009,161431,161430,160852,160851,160273,160272,159694,159693,159115,159114,159113,159112,158534,158533,157955,157954,158530,158529,158528,158527,158526,158525,158524,159100,159099,159098,159674,159673,159672,160248,160247,160823,160822,160821,160820,161396,161395,161394,161393,160815,160814,160813,160235,160234,160233,160232,160231,159653,159652,159651,159073,159072,158494,157916,157339,156762,156185,155608,155031,154454,153878,153301,152724,152147,151570,150993,150416,149838,149260,148682,148104,147526,147525,146947,146946,146945,146944,146943,146942,146941,146940,146939,147515,147514,148090,148666,149242,149818,150394,150970,151546,152122,152698,152697,153273,153272,153271,153847,153269,153268,153267,152689,152688,152110,151532,150954,150953,150375,149797,149219,149218,148640,148639,148638,148637,148636,148635,149211,149787,149786,150362,150938,150937,151513,151512,151511,151510,151509,150931,150930,150352,149774,149196,148618,148041,147463,146886,146308,145730,145152,145151,144573,144572,143994,143993,143992,143991,143413,143412,143411,143410,143409,143408,143407,143406,143405,143404,143403,142825,142824,142246,141668,141090,140512,139935,139934,139356,139355,139354,139353,138775,138774,138773,138772,138771,138770,138769,138768,138767,138766,138765,138764,138763,138762,138761,138760,138759,138758,138757,138756,138755,138754,138753,138752,138751,138750,138172,138171,138170,138169,138168,138167,138166,138742,138741,138740,139316,139315,139314],
+ out:[139314,139313,139312,139888,140464,140463,141040,141039,141615,141614,142190,142766,143342,143341,143340,143339,143338,143914,144490,144489,144488,144487,145063,145639,145638,145637,145636,146212,146211,146210,146209,146785,146784,147360,147359,147935,147934,147933,147932,147931,147930,147929,148505,148504,148503,148502,148501,148500,148499,148498,147920,147919,147918,147917,147916,147915,147914,147913,147912,147911,147910,147909,147908,147330,147329,147328,147327,147326,146748,146747,146746,146745,146744,146743,146742,146741,146740,146739,146738,146737,146736,146735,146734,146733,146732,146731,147307,147306,147305,147881,147880,147879,148455,149032,149608,150185,150762,151338,151915,152491,153067,153644,154220,154796,155372,155948,156524,157100,157676,157675,157674,158250,158826,159402,159978,159977,159976,159975,159974,159973,159972,159971,159393,159392,159391,159390,158812,158811,158233,157655,157654,157076,157075,156497,156496,155918,155340,155339,154761,154760,154182,154181,153603,153602,153601,153600,153599,153598,154174,154173,154172,154748,154747,155323,155322,155898,155897,156473,156472,156471,156470,157046,157045,157621,158197,158773,158772,159348,159347,159923,160499,160498,160497,160496,161072,161071,161070,161069,161068,161067,161066,161065,160487,160486,159908,159907,159329,158752,158174,158173,158172,158171,158170,157592,157591,157590,157589,157588,157587,157586,158162,158161,158737,159313,159312,159311,159887,160463,161039,161615,162191,162768,163346,163923,164500,165076,165652,166228,166805,167382,167958,168534,169110,169109,169108,169684,169683,170259,170835,170834,171410,171987,172563,172562,173139,173715,173714,173713,174289,174865,175441,175440,176016,176015,176591,177168,177744,178320,178897,179473,180049,180625,181202,181778,182355,182931,183508,184084,184660,185236,185812,186388,186964,186963,186962,186961,187537,188113,188112,188111,188110,188109,188685,188684,188683,189259,189258,189257,189256]
+};
+const forks=[
+ ['hebron',68,[21307,21306,20728,20727,20726,20725,20724,20146,19568,18990,18989,18411,18410,17832,17831,17254,16676,16675,17251,17250,17828,18404,18403,18979,18978,18977,19553,19552,20128,20127,20126,20702,21278,21854,21853,21852,22428,22427,22426,22425,22424,23000,22999,22421,22420]],
+ ['hebron',125,[36873,36872,36871,36870,36869,36291,36290,36289,36288,36287,36286,36285,36284,36860,36859,37436,37435,37434,38010,38009,38585,38007,38006,38582,38581,38580,39156,39155,39731,40307,40883,40882,41458,41457,40879,41455,40877,40876,40875,41451,41450,42026,42025,41447,41446,42022,42021,42020,41442,41441,40863,40862,40861,41437,41436,41435,41434,41433,41432,41431,42007,41429,42005,42004,42003,42579,42578,42577,42576,42575,41997,41996]],
+ ['hebron',205,[25752,25753,26331,26909,27487,27488,28066,28067,28644,29221,29799,29800,30377,30955,30956,30957,31535,32112,32689,33266,33842,34419,34996,35573,36151,36728,37304,37881,38458,38459,38460,39038,39039,39617,40195,40772,41350,41351,41929,42507,43084,43662,44240,44817,45395,45396,45974,46552,47129,47706,48283,48861,49439,50016,50017,50018,50019,50597,51175,51753,52331,52908,53485,54063,54640,55218,55795,56373,56950,57527,58105,58683,59260,59837,60414,60991,61568,62146,62722,63299,63875,64452,65028,65604,66180]],
+ ['hebron',287,[81151,81729,82306,82883,83459,83458,84034,84610,85186,85762,86339,86915,87491,88068,88644,89221,89797,90373,90949,90948,91524,92100,92099,92098,92097,92096,92095,92094,92093,92669,92668,93244,93821,94397,94974,95550,96127,96704,97282,97859,98436,99013,99591,100168,100744,101322,101899,102476,103053,103630,104208,104785]],
+ ['beer',175,[140710,140709,141285,141284,141283,141859,141858,142434,143011,143587,144163,144739,145315,145891,146467,147043,147619,148195,148771,149347,149923,150499,151075,151074,151073,151649,151648,151647,151646,151645,152221,152220,152219,152218,152794,153370,153947,154525,155103,155680,156257,156833,157409,157986,158562,159138,159715,160291,160868,161444,162021,162597,163173]],
+ ['beer',333,[130201,130200,130776,131353,131929,132505,133081,133080,133079,133078,133077,133076,133075,133651,134227,134226,134225,134801,134800,134799,134798,134220,134219,134218,134217,134216,134215,134214,134213,134212,134211,134210,134209,134208,134207,134206,134782,134781,135357,135356,135355,135931,135930,135929,135928,135927,135926,135925,135924,135923,135922,136498,136497,137073,137649,138225,138224,138800,139376,139953,140531,140532,141109,141686,142262,142839,143416,143415,143414,143413]]
+];
+
+const play=$('#play'),seek=$('#seek'),status=$('#stageName'),front=$('#front');
+const layer=$('#runoff'),ctx=layer.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const phases=[
+ [0,'평소 마름',sceneViews.stream.lead],
+ [800,'산지 비','브엘세바는 맑지만 멀리 헤브론 쪽 산지에는 큰비가 내립니다.'],
+ [2850,'물머리','메마른 땅에 다 스며들지 못한 빗물이 가파른 골짜기를 타고 텔로 쏟아집니다.'],
+ [6400,'급류','남방의 시내들 같이 — 마른 땅에 갑자기 물이 찹니다(시 126:4)'],
+ [8750,'물 빠짐','급류가 잦아들고 마른 시내에 물이 지나간 자국이 남습니다.']
+];
+let request=0,current=0;
+const fraction=(v,a,b)=>clip((v-a)/(b-a),0,1);
+const mix=(a,b,f)=>a+(b-a)*f;
+function groundAt(i,j){return new T.Vector3(X(i),altitude(i,j),Z(j))}
+function reach(ids,start,end,w1,w2){
+ // Smooth only the grid stair steps for display. Keep common endpoints exact.
+ let total=0;
+ const pts=ids.map((id,i)=>{
+  const around=ids.slice(Math.max(0,i-2),i+3);
+  const v=around.length===5?around:[id];
+  const x=v.reduce((a,k)=>a+k%cols,0)/v.length,z=v.reduce((a,k)=>a+Math.floor(k/cols),0)/v.length;
+  if(i)total+=Math.hypot(dx*(id%cols-ids[i-1]%cols),dz*(Math.floor(id/cols)-Math.floor(ids[i-1]/cols)));
+  return {p:groundAt(x,z),d:total};
+ });
+ for(const q of pts){
+  const u=q.d/total;
+  q.time=mix(start,end,u);
+  q.width=mix(w1,w2,w1>w2?Math.sqrt(u):u*u);
+ }
+ return pts;
+}
+const trunks={
+ hebron:reach(mainCells.hebron,2850,6400,7,19),
+ beer:reach(mainCells.beer,3530,6400,6,16),
+ out:reach(mainCells.out,6400,7910,21,12)
+};
+const feeders=forks.map(([name,k,ids])=>{
+ const end=trunks[name][k].time-60;
+ return reach(ids,end-ids.length*7,end,1.7,5);
+});
+const streams=[...feeders,trunks.beer,trunks.hebron,trunks.out];
+const cross=section.at(-1).clone().sub(section[0]);
+for(const q of trunks.hebron){
+ const f=clip(((q.p.x-section[0].x)*cross.x+(q.p.z-section[0].z)*cross.z)/(cross.x**2+cross.z**2),0,1);
+ const i=f*(section.length-1),j=Math.floor(i);
+ const y=mix(section[j].y,section[Math.min(j+1,section.length-1)].y,i-j);
+ q.chart=[40+268*f,137-(y-260)*40*268/length];
+}
+// Anchor the shower in the NE hills. Reproject on every camera/height change.
+let seed=1264;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+const storm=groundAt(481,55);
+const drops=Array.from({length:370},()=>{
+ const theta=random()*2*Math.PI,r=Math.sqrt(random());
+ const p=groundAt(481+Math.cos(theta)*r*78,55+Math.sin(theta)*r*52);
+ return {p,phase:random(),speed:1.4+random(),len:.09+.115*random()};
+});
+let shadow,cloud;
+function projectRunoff(){
+ const dpr=renderer.getPixelRatio();
+ if(layer.width!==cv.width||layer.height!==cv.height){layer.width=cv.width;layer.height=cv.height}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ for(const pts of streams){
+  for(const q of pts)[q.x,q.y,q.z]=project(q.p);
+  pts.forEach((q,i)=>{
+   const a=pts[Math.max(0,i-3)],b=pts[Math.min(pts.length-1,i+3)];
+   const m=Math.hypot(b.x-a.x,b.y-a.y)||1;
+   q.nx=(a.y-b.y)/m;q.ny=(b.x-a.x)/m;
+  });
+ }
+ function above(p){const v=p.clone();v.y+=1170/mult;return project(v)}
+ shadow=project(storm);cloud=above(storm);
+ for(const q of drops){q.bottom=project(q.p);q.top=above(q.p)}
+}
+function shower(ms){
+ const strength=fraction(ms,800,1550)*(1-fraction(ms,3200,5470));
+ if(!strength||Math.abs(shadow[2])>1||Math.abs(cloud[2])>1)return;
+ const r=clip(2250*H/(2*cam.position.distanceTo(storm)*Math.tan(cam.fov*Math.PI/360)),20,2*W);
+ function mist([x,y],rx,ry,inner,outer){
+  ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+  const g=ctx.createRadialGradient(0,0,.12,0,0,1);
+  g.addColorStop(0,inner);g.addColorStop(1,outer);
+  ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ }
+ ctx.globalAlpha=strength;
+ mist(shadow,r*1.18,r*.84,'#15273ced','#1b314300');
+ mist(cloud,r*1.12,r*.55,'#263848ed','#293d5100');
+ for(let i=0;i<8;i++){
+  const [x,y]=cloud;
+  mist([x+r*(i-3.5)*.18,y-r*(.08+.055*Math.sin(i*2))],r*.43,r*.25,'#516375de','#394e6200');
+ }
+ ctx.lineWidth=W<500?.85:1.25;
+ ctx.strokeStyle='#d1eeff';ctx.globalAlpha=strength*.73;
+ ctx.beginPath();
+ for(const q of drops){
+  const [x,y,z]=q.bottom,[a,b,c]=q.top;
+  if(Math.abs(z)>1||Math.abs(c)>1)continue;
+  const f=(q.phase+(reduce.matches?0:ms*.001*q.speed))%1;
+  const dx=x-a-r*.15,dy=y-b;
+  const u=f*(1-q.len);
+  ctx.moveTo(x-dx*(1-u),y-dy*(1-u));
+  ctx.lineTo(x-dx*(1-u-q.len),y-dy*(1-u-q.len));
+ }
+ ctx.stroke();ctx.globalAlpha=1;
+}
+// Screen widths are illustrative. The wave advances by distance along each
+// reach, then narrows to a damp trace. Paint only this layer between camera moves.
+function paintReach(pts,ms){
+ if(ms<pts[0].time)return;
+ const ebb=fraction(ms,8750,10000),clock=reduce.matches?0:ms;
+ const scale=clip(H/595,.61,1.28);
+ let last=0;
+ for(const q of pts){
+  if(q.time>ms)break;
+  const age=ms-q.time;
+  const swell=.58+.42*fraction(age,0,630);
+  const foam=1+.08*Math.sin(q.d*.023-clock*.008)+.05*Math.cos(q.d*.051-clock*.006);
+  q.r=scale*q.width*.5*swell*foam*(1-.63*ebb);
+  last++;
+ }
+ function band(size,color){
+  ctx.fillStyle=color;
+  let start=0;
+  while(start<last){
+   while(start<last&&Math.abs(pts[start].z)>1)start++;
+   if(start===last)break;
+   let end=start;
+   ctx.beginPath();
+   for(;end<last&&Math.abs(pts[end].z)<=1;end++){
+    const q=pts[end],r=q.r*size;
+    ctx.lineTo(q.x+q.nx*r,q.y+q.ny*r);
+   }
+   for(let i=end-1;i>=start;i--){
+    const q=pts[i],r=q.r*size;
+    ctx.lineTo(q.x-q.nx*r,q.y-q.ny*r);
+   }
+   ctx.closePath();ctx.fill();start=end;
+  }
+ }
+ band(1.12,'#583a27');
+ ctx.globalAlpha=1-ebb;
+ band(1,'#ffedc5');band(.8,'#b26632');band(.48,'#955028');
+ ctx.strokeStyle='#ffdda2';ctx.lineCap='round';ctx.lineWidth=1.3*scale;
+ ctx.beginPath();
+ for(let i=2;i<last;i++){
+  const q=pts[i],p=pts[i-2];
+  if(Math.abs(q.z)>1||Math.abs(p.z)>1)continue;
+  const a=Math.sin(q.d*.016-clock*.009);
+  if(a<.7)continue;
+  const off=.61*Math.sin(q.d*.003-clock*.002);
+  ctx.moveTo(p.x+p.nx*p.r*off,p.y+p.ny*p.r*off);
+  ctx.lineTo(q.x+q.nx*q.r*off,q.y+q.ny*q.r*off);
+ }
+ ctx.stroke();
+ const tip=pts[last-1];
+ if(last<pts.length&&Math.abs(tip.z)<=1){
+  ctx.fillStyle='#ffefc9';ctx.beginPath();ctx.arc(tip.x,tip.y,tip.r+1,0,2*Math.PI);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+}
+function paintRunoff(){
+ const ms=current;
+ ctx.clearRect(0,0,W,H);
+ const cut=$('#cutPlane');
+ if(cut)cut.setAttribute('opacity',1-.78*fraction(ms,1800,3000));
+ for(const pts of streams)paintReach(pts,ms);
+ shower(ms);
+ if(ms>=2850&&ms<8750){
+  const a=trunks.hebron;
+  const q=a.find(p=>p.time>=ms)||a.at(-1);
+  front.setAttribute('cx',q.chart[0]);front.setAttribute('cy',q.chart[1]);
+  front.setAttribute('visibility','visible');
+ }else front.setAttribute('visibility','hidden');
+}
+function weather(ms,render=true){
+ current=ms;seek.value=ms;
+ const [,name,lead]=phases.findLast(p=>p[0]<=ms);
+ if(!seek.hasAttribute('aria-valuetext')||status.value!==name){status.value=name;seek.setAttribute('aria-valuetext',name)}
+ if(view==='stream'&&$('#lead').textContent!==lead)$('#lead').textContent=lead;
+ if(!render)return;
+ // Once the front leaves the map, suppress the dry OSM stroke beneath the wet trace.
+ const showDry=ms<7910;
+ if(water.visible!==showDry){water.visible=showDry;renderer.render(scene,cam)}
+ paintRunoff();
+}
+function pause(){
+ cancelAnimationFrame(request);request=0;
+ play.textContent=current===10000?'다시 재생':current?'이어서 재생':'마름 → 급류';
+}
+function rewind(){weather(0);pause()}
+play.onclick=()=>{
+ if(request){pause();return}
+ if(current>=10000)rewind();
+ const start=performance.now()-current;
+ play.textContent='일시정지';
+ function tick(now){
+  weather(clip(now-start,0,10000));
+  if(current<10000)request=requestAnimationFrame(tick);else pause();
+ }
+ request=requestAnimationFrame(tick);
+};
+$('#rewind').onclick=rewind;
+seek.oninput=()=>{weather(+seek.value);pause()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
 function draw(){
  land.scale.y=water.scale.y=mult;
  water.material.uniforms.viewport.value.set(W,H);
@@ -397,6 +658,7 @@ function draw(){
  const ground=altitude(cam.position.x/dx+(cols-1)/2,cam.position.z/dz+(rows-1)/2);
  cam.position.y=Math.max(cam.position.y,(ground-base)*mult+5);
  cam.lookAt(center);renderer.render(scene,cam);overlay();
+ if(view==='stream'){projectRunoff();paintRunoff()}
 }
 function reset(){
  frame=W/H<1.12?{...sceneViews[view],...sceneViews[view].portrait}:sceneViews[view];
@@ -408,6 +670,10 @@ function openView(){
  const hash=location.hash.slice(1),params=new URLSearchParams(hash),id=params.get('view')||hash.split('&')[0];
  view=Object.hasOwn(sceneViews,id)?id:'overview';
  document.body.dataset.view=view;
+ current=0;pause();water.visible=true;
+ front.setAttribute('visibility','hidden');
+ layer.hidden=view!=='stream';
+ layer.style.display=layer.hidden?'none':'block';
  for(const key of ['title','lead','body'])$('#'+key).textContent=sceneViews[view][key];
  $('#ref').innerHTML=sceneViews[view].ref.replace('·','<span class="middle-dot">·</span>');
  for(const a of document.querySelectorAll('nav a')){
@@ -415,7 +681,8 @@ function openView(){
  }
  $('#exaggerate').checked=view!=='overview'&&(params.get('h')??new URLSearchParams(location.search).get('h'))!=='1';
  mult=$('#exaggerate').checked?2:1;
- reset();
+ weather(0,false);
+ size();
 }
 function size(){
  W=host.clientWidth;H=host.clientHeight;renderer.setSize(W,H,false);
