@@ -40,5 +40,5 @@
   library.href = new URL('../', file);
   library.textContent = '3D 지형 자료실';
   bar.append(home, separator, library);
-  document.body.prepend(bar);
+  document.addEventListener('DOMContentLoaded', () => document.body.prepend(bar), { once: true });
 })();
