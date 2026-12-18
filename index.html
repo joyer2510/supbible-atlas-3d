@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="./camera-controls.css">
 <link rel="stylesheet" href="./atlas-view.css">
 <script src="./camera-controls.js"></script>
+<script src="./terrain-projection.js"></script>
 <main class="atlas-home"><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>이스라엘과 주변 지형</h1><p>헤르몬에서 에일랏까지 · 현대 고도 데이터로 보는 남북 능선과 동서 고도차</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">갈릴리 · 헤르몬</button><button data-view="centre">예루살렘 · 요단계곡</button><button data-view="south">네게브 · 아라바</button></nav><details class="atlas-sites"><summary>유적 24곳</summary><div class="atlas-sites-group"><nav class="fieldLaunch" aria-label="유적 상세 3D"><span>유적 자료실</span><button id="openJerusalem">예루살렘 현대 지형 →</button><button class="pilgrimageLaunch" id="openSecondTemple">제2성전기 예루살렘 →</button><button class="pilgrimageLaunch" id="openViaDolorosa">비아 돌로로사 · 성묘교회 →</button><button id="openCapernaum">가버나움 발굴 3D →</button><button id="openMasada">마사다 3D →</button><button class="pilgrimageLaunch" id="openMagdala">마그달라 발굴 3D →</button><button class="pilgrimageLaunch" id="openHerodium">헤로디움 3D →</button><button class="pilgrimageLaunch" id="openMegiddo">므깃도 3D →</button><button class="pilgrimageLaunch" id="openNazareth">나사렛 발굴 3D →</button><button class="pilgrimageLaunch" id="openTelDan">텔단 3D →</button></nav><nav class="fieldLaunch" aria-label="새 유적과 순례지"><span>유적과 순례지</span><button class="pilgrimageLaunch" id="openCaesarea">가이사랴 · 헤롯 궁전 →</button><button class="pilgrimageLaunch" id="openBeitShean">벳산 3D →</button><button class="pilgrimageLaunch" id="openJericho">여리고 · 헤롯 겨울궁전 →</button><button class="pilgrimageLaunch" id="openNativity">베들레헴 탄생교회 →</button><button class="pilgrimageLaunch" id="openTellEsSultan">여리고 · 텔 에스술탄 →</button><button class="pilgrimageLaunch" id="openBanias">바니아스 · 가이사랴 빌립보 →</button><button class="pilgrimageLaunch" id="openHazor">하솔 3D →</button><button class="pilgrimageLaunch" id="openLachish">라기스 3D →</button><button class="pilgrimageLaunch" id="openMichmashGeba">믹마스–게바 협곡 →</button><button class="pilgrimageLaunch" id="openJezreelKishon">이스르엘 평야·기손강 →</button><button class="pilgrimageLaunch" id="openElahValley">엘라 골짜기 →</button><button class="pilgrimageLaunch" id="openEnGedi">엔게디 · 다윗과 사울 →</button><button class="pilgrimageLaunch" id="openBeitGuvrin">벧구브린·마레사 →</button><button class="pilgrimageLaunch" id="openBeersheba">브엘세바 <span style="font-family:Arial,sans-serif">·</span> 남방의 시내 →</button></nav></div></details>
 <div id="atlasCameraToolbar" class="atlas-map-camera" role="group" aria-label="전체 지도 조작">
@@ -68,7 +69,7 @@ if(!g){st.hidden=false;st.textContent='이 브라우저에서 WebGL 2를 사용�
 else {
 const pg=g.createProgram();
 function shader(type,s){const sh=g.createShader(type);g.shaderSource(sh,s);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));g.attachShader(pg,sh);}
-shader(g.VERTEX_SHADER,'#version 300 es\nin vec3 p; in vec3 shade; uniform vec2 ar,br,center,scale; uniform float exaggerate,heightScale; out vec3 color; void main(){vec2 q=p.xy-center;float x=dot(q,ar),y=dot(q,br);float h=p.z*exaggerate;gl_Position=vec4(x*scale.x,y*scale.y+h*heightScale,(-y+h*0.4)*-0.0015,1.);color=shade;}');
+shader(g.VERTEX_SHADER,TerrainProjection.vertexShader(dx*W,dy*H));
 shader(g.FRAGMENT_SHADER,'#version 300 es\nprecision mediump float; in vec3 color; out vec4 outColor; void main(){outColor=vec4(color,1.);}');
 g.linkProgram(pg);if(!g.getProgramParameter(pg,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pg));g.useProgram(pg);
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -130,17 +131,17 @@ if(j<H-1&&i<W-1){const k=(j*(W-1)+i)*6;inds[k]=n;inds[k+1]=n+W;inds[k+2]=n+1;ind
 const vb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,verts,g.STATIC_DRAW);
 for(const [name,offset] of [['p',0],['shade',12]]){const a=g.getAttribLocation(pg,name);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,offset);}
 const ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,inds,g.STATIC_DRAW);g.enable(g.DEPTH_TEST);
-const U=Object.fromEntries(['ar','br','center','scale','exaggerate','heightScale'].map(s=>[s,g.getUniformLocation(pg,s)]));
+const setProjection=TerrainProjection.bind(g,pg);
 const heroAngle=-.47,heroTilt=.78;
 const views={all:[0,0,1],north:[...XY(35.45,32.80),2.7],centre:[...XY(35.17,31.72),3],south:[...XY(34.97,30.35),2.1]};
 let mode='all',angle=heroAngle,tilt=heroTilt,zoom=1,cx=0,cy=0,pending=false;const ex=document.querySelector('#ex');
+let framing=TerrainProjection.frame(dx*W,dy*H,angle,tilt);
 function rerender(){if(!pending){pending=true;requestAnimationFrame(draw);}}
 function draw(){pending=false;const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2.5,devicePixelRatio||1),dw=Math.round(w*dpr),dh=Math.round(h*dpr);if(c.width!==dw||c.height!==dh){c.width=dw;c.height=dh;}
-const a=Math.cos(angle),b=Math.sin(angle),ew=Math.abs(a)*182+Math.abs(b)*459,ns=Math.abs(b)*182+Math.abs(a)*459;
-const px=Math.min(w*.89/ew,h*.93/(ns*tilt+12))*zoom,s=2*px/w, t=2*px/h*tilt, e=Number(ex.value);
+const a=Math.cos(angle),b=Math.sin(angle);
+const px=Math.min(w*.89/framing.width,h*.93/(framing.height+12))*zoom, e=Number(ex.value);
 g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-g.uniform2f(U.ar,a,b);g.uniform2f(U.br,-b,a);g.uniform2f(U.center,cx,cy);g.uniform2f(U.scale,s,t);g.uniform1f(U.exaggerate,e);g.uniform1f(U.heightScale,2*px/h*Math.sqrt(1-tilt*tilt));
-// Terrain uses a uniform height adjustment in screen pixels.
+setProjection(a,b,cx,cy,tilt,px,w,h,e);
 g.drawElements(g.TRIANGLES,inds.length,g.UNSIGNED_INT,0);
 for(let i=0;i<nodes.length;i++){const [,lon,lat,group,major]=landmarks[i], n=nodes[i];
 const [x,y]=XY(lon,lat),ht=sample(lon,lat)/1000*e;
@@ -154,12 +155,12 @@ const mp=[];for(let i=0;i<=180;i++)mp.push(proj(i/180).map(v=>v.toFixed(2)).join
 for(const id of ['mapLine','mapLineShadow'])q1(id).setAttribute('points',mp.join(' '));
 const pp=proj(selected);q1('mapDot').setAttribute('cx',pp[0]);q1('mapDot').setAttribute('cy',pp[1]);
 document.body.dataset.ready='true';}
-function view(name){mode=name;[cx,cy,zoom]=views[name];document.querySelectorAll('[data-view]').forEach(e=>e.classList.toggle('active',e.dataset.view===name));rerender();}
+function view(name){mode=name;[cx,cy,zoom]=views[name];framing=TerrainProjection.frame(dx*W,dy*H,angle,tilt);document.querySelectorAll('[data-view]').forEach(e=>e.classList.toggle('active',e.dataset.view===name));rerender();}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 const adj=k=>{zoom=Math.max(.66,Math.min(14,zoom*k));rerender();};
 document.querySelector('#plus').onclick=()=>adj(1.23);document.querySelector('#minus').onclick=()=>adj(1/1.23);
 document.querySelector('#reset').onclick=()=>{angle=heroAngle;tilt=heroTilt;ex.value=10;view('all')};
-document.querySelector('#top').onclick=()=>{tilt=tilt===1?heroTilt:1;angle=tilt===1?0:heroAngle;rerender();};
+document.querySelector('#top').onclick=()=>{tilt=tilt===1?heroTilt:1;angle=tilt===1?0:heroAngle;framing=TerrainProjection.frame(dx*W,dy*H,angle,tilt);rerender();};
 ex.onchange=rerender;document.querySelector('#labels').onchange=rerender;
 function rotate(dx,dy){angle+=dx*.009;tilt=Math.min(1,Math.max(.20,tilt+dy*.004));rerender();}
 function pan(dx,dy){

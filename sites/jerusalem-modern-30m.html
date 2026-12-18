@@ -17,6 +17,7 @@ label input{accent-color:#e4c47d}
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
+<script src="../terrain-projection.js"></script>
 <main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>예루살렘 · 성전산에서 감람산까지</h1><p>한 화면에 보는 성전산, 기드론 골짜기, 감람산 능선 · 현대 표면고도와 실제 건물 윤곽</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">성전산</button><button data-view="centre">기드론 · 감람산</button><button data-view="south">다윗성 · 실로암</button><button id="top">정면 ↔ 위에서</button></nav>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="cityLines" aria-hidden="true"><path id="footPaths"/><path id="deckBorder"/></svg><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><div class="legend">표면 고도(m)<div class="bar"></div>500　　　　　 840</div><div id="status" class="fail" hidden></div></section>
@@ -77,7 +78,7 @@ if(!g){st.hidden=false;st.textContent='이 브라우저에서 WebGL 2를 사용�
 else {
 const pg=g.createProgram();
 function shader(type,s){const sh=g.createShader(type);g.shaderSource(sh,s);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));g.attachShader(pg,sh);}
-shader(g.VERTEX_SHADER,'#version 300 es\nin vec3 p; in vec3 shade; uniform vec2 ar,br,center,scale; uniform float exaggerate,heightScale; out vec3 color; void main(){vec2 q=p.xy-center;float x=dot(q,ar),y=dot(q,br);float h=p.z*exaggerate;gl_Position=vec4(x*scale.x,y*scale.y+h*heightScale,(-y+h*0.4)*-0.0015,1.);color=shade;}');
+shader(g.VERTEX_SHADER,TerrainProjection.vertexShader(dx*W,dy*H));
 shader(g.FRAGMENT_SHADER,'#version 300 es\nprecision mediump float; in vec3 color; out vec4 outColor; void main(){outColor=vec4(color,1.);}');
 g.linkProgram(pg);if(!g.getProgramParameter(pg,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pg));g.useProgram(pg);
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -95,16 +96,16 @@ if(j<H-1&&i<W-1){const k=(j*(W-1)+i)*6;inds.set([n,n+W,n+1,n+1,n+W,n+W+1],k);}
 const vb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,verts,g.STATIC_DRAW);
 for(const [name,offset] of [['p',0],['shade',12]]){const a=g.getAttribLocation(pg,name);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,offset);}
 const ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,inds,g.STATIC_DRAW);g.enable(g.DEPTH_TEST);
-const U=Object.fromEntries(['ar','br','center','scale','exaggerate','heightScale'].map(s=>[s,g.getUniformLocation(pg,s)]));
+const setProjection=TerrainProjection.bind(g,pg);
 const views={all:[0,0,1],north:[...XY(35.2359,31.7787),1.8],centre:[...XY(35.2408,31.7787),1.5],south:[...XY(35.2355,31.7724),1.85]};
 let mode='all',angle=-.15,tilt=.80,zoom=1,cx=0,cy=0,pending=false;const ex=document.querySelector('#ex');
+let framing=TerrainProjection.frame(dx*W,dy*H,angle,tilt);
 function rerender(){if(!pending){pending=true;requestAnimationFrame(draw);}}
 function draw(){pending=false;const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
-const a=Math.cos(angle),b=Math.sin(angle),ew=Math.abs(a)*5.39+Math.abs(b)*4.44,ns=Math.abs(b)*5.39+Math.abs(a)*4.44;
-const px=Math.min(w*.79/ew,h*.89/(ns*tilt+.22))*zoom,s=2*px/w, t=2*px/h*tilt, e=Number(ex.value);
+const a=Math.cos(angle),b=Math.sin(angle);
+const px=Math.min(w*.79/framing.width,h*.89/(framing.height+.22))*zoom, e=Number(ex.value);
 g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-g.uniform2f(U.ar,a,b);g.uniform2f(U.br,-b,a);g.uniform2f(U.center,cx,cy);g.uniform2f(U.scale,s,t);g.uniform1f(U.exaggerate,e);g.uniform1f(U.heightScale,2*px/h*Math.sqrt(1-tilt*tilt));
-// Terrain uses a uniform height adjustment in screen pixels.
+setProjection(a,b,cx,cy,tilt,px,w,h,e);
 g.drawElements(g.TRIANGLES,inds.length,g.UNSIGNED_INT,0);
 for(let i=0;i<nodes.length;i++){const [,lon,lat,group,major]=landmarks[i], n=nodes[i];
 const [x,y]=XY(lon,lat),ht=(sample(lon,lat)-700)/1000*e;
@@ -122,12 +123,12 @@ const mp=[];for(let i=0;i<=180;i++)mp.push(proj(i/180).map(v=>v.toFixed(2)).join
 for(const id of ['mapLine','mapLineShadow'])q1(id).setAttribute('points',mp.join(' '));
 const pp=proj(selected);q1('mapDot').setAttribute('cx',pp[0]);q1('mapDot').setAttribute('cy',pp[1]);
 document.body.dataset.ready='true';}
-function view(name){mode=name;[cx,cy,zoom]=views[name];document.querySelectorAll('[data-view]').forEach(e=>e.classList.toggle('active',e.dataset.view===name));rerender();}
+function view(name){mode=name;[cx,cy,zoom]=views[name];framing=TerrainProjection.frame(dx*W,dy*H,angle,tilt);document.querySelectorAll('[data-view]').forEach(e=>e.classList.toggle('active',e.dataset.view===name));rerender();}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 const adj=k=>{zoom=Math.max(.66,Math.min(6,zoom*k));rerender();};
 document.querySelector('#plus').onclick=()=>adj(1.23);document.querySelector('#minus').onclick=()=>adj(1/1.23);
 document.querySelector('#reset').onclick=()=>{angle=-.15;tilt=.80;ex.value=2;view('all')};
-document.querySelector('#top').onclick=()=>{tilt=tilt===1?.80:1;angle=tilt===1?0:-.15;rerender();};
+document.querySelector('#top').onclick=()=>{tilt=tilt===1?.80:1;angle=tilt===1?0:-.15;framing=TerrainProjection.frame(dx*W,dy*H,angle,tilt);rerender();};
 ex.onchange=rerender;document.querySelector('#labels').onchange=rerender;
 window.AtlasCamera.bindWheel(c,adj);
 const pts=new Map();
