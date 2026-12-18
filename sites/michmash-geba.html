@@ -110,12 +110,15 @@ footer a{color:#ecd095}
  footer{margin-right:0}
 }
 </style>
+<link rel="stylesheet" href="./figures.css">
+<script src="./figures.js"></script>
 </head>
 <body>
 <main>
 <header><div class="eyebrow">섭바이블 · 사무엘상 14장</div><h1>믹마스–게바 협곡 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">전체 개관</a><a href="#gorge">34 협곡</a><a href="#rocks">35 두 바위</a><a href="#salvation">36 구원</a></div>
+ <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">블레셋 군사</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">요나단·무기 든 자</label><small>삼상 14:6–13 · 구원 시점에서 가까이 보기</small></div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
@@ -129,6 +132,7 @@ footer a{color:#ecd095}
 <aside class="panel">
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
+  <small class="figureKey" hidden>추정 위치 · 인물 크기 과장 · 실제 축척과 무관</small>
   <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p>등고선 간격 25 m</p>
   <p><i class="chip wall"></i>경사 30° 이상(격자 기준)</p>
@@ -191,7 +195,7 @@ const sceneViews={
  gorge:{t:[-955,105,-410],a:-.58,p:.85,d:3820,fov:35,portrait:{t:[-1020,110,-320],a:-.68,p:.98,d:3770,fov:44},
   ref:'34 · 삼상 14:4–5',title:'믹마스와 게바 사이의 협곡',lead:'넓은 평야와 달리 깊게 파인 협곡입니다. 이 단면에서 가장 높은 곳과 낮은 곳의 차이는 약 '+diff+' m입니다.',body:'게바 쪽에서 북동쪽을 내려다봅니다.'},
  rocks:{t:[320,65,120],a:1.20,p:.48,d:1040,portrait:{d:1090,p:.59},
-  ref:'35 · 삼상 14:4–5',title:'바위의 이빨 · 셴 하셀라',lead:'한 바위는 북쪽 믹마스 앞에, 다른 바위는 남쪽 게바 앞에 있었습니다.',body:'두 띠는 협곡 양쪽에서 경사가 급한 구간을 골라 표시한 추정입니다. 어느 쪽이 보세스와 세네인지는 단정하지 않습니다.'},
+  ref:'35 · 삼상 14:4–5',title:'바위의 이빨 · 셴 하셀라',lead:'한 바위는 북쪽 믹마스 앞에, 다른 바위는 남쪽 게바 앞에 있었습니다.',body:'두 띠는 협곡 양쪽에서 경사가 급한 구간을 골라 표시한 추정입니다. 어느 쪽이 보세스와 세네인지는 단정하지 않습니다. 강의 사진의 두 화살표는 강사가 보세스·세네로 임의 표시한 것입니다(추정).'},
  salvation:{t:[-55,64,-130],a:.58,fov:77,portrait:{fov:81},
   ref:'36 · 삼상 14:6, 13, 23',title:'여호와의 구원',lead:'고백(6절) → 손발로 올라감(13절) → 여호와의 구원(23절)',body:'골짜기 바닥에서 북쪽 능선까지 고도차는 약 '+northHeight+' m입니다. 정확한 이동 경로는 표시하지 않습니다.'}
 };
@@ -290,9 +294,15 @@ function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
+const figures=atlasFigures(host,project,overlay,[
+ [0,'philistine-soldiers','블레셋 군사',point(209,147),(v,m)=>v==='salvation'?(m?65:123):v==='rocks'?(m?40:88):(m?24:47)],
+ [1,'jonathan-climbing','요나단',point(218,159),(v,m)=>v==='salvation'?(m?52:108):v==='rocks'?(m?38:81):(m?22:45)],
+ [1,'armor-bearer-climbing','무기 든 자',point(209,163),(v,m)=>v==='salvation'?(m?55:103):v==='rocks'?(m?34:74):(m?16:38)]
+]);
 function overlay(){
  let svg='';
  const busy=[[W-63,0,W,62],[0,H-59,136,H],[W-270,H-51,W,H]];
+ figures.layout(busy,W,H,view);
  // Project the vertical cut as a translucent overlay through the opaque terrain.
  const visible=section.filter(p=>project(p)[2]>-1 && project(p)[2]<1);
  if(visible.length>1){
@@ -321,8 +331,8 @@ function overlay(){
   const off=kind==='rock'?(W<500?46:22):kind==='end'?6:15;
   const outside=tag===rocks[0]?x+W*.12:x-W*.12-w;
   let placed=false;
-  for(const shift of (tag===ends[0]?[off,-off-h,off+48]:[-off-h,off,-off-h-48,off+48,-off-h-90])){
-   const l=clip(kind==='rock'?outside:x-w/2,6,W-w-6),t=y+shift;
+  search: for(const nudge of (document.querySelector(".castNote").hidden?[0]:[0,-63,63,-105,105])) for(const shift of (tag===ends[0]?[off,-off-h,off+48]:[-off-h,off,-off-h-48,off+48,-off-h-90])){
+   const l=clip((kind==='rock'?outside:x-w/2)+nudge,6,W-w-6),t=y+shift;
    if(t<5||t+h>H-5||busy.some(([a,b,c,d])=>l<c+5&&l+w>a-5&&t<d+5&&t+h>b-5))continue;
    el.style.left=l+'px';el.style.top=t+'px';
    busy.push([l,t,l+w,t+h]);placed=true;
@@ -330,7 +340,7 @@ function overlay(){
    const x1=clip(x,l+5,l+w-5),y1=shift<0?t+h:t;
    svg+='<path d="M'+x+' '+y+'L'+x1+' '+y1+'" stroke="#142d31" stroke-width="3"/><path d="M'+x+' '+y+'L'+x1+' '+y1+'" stroke="'+color+'" stroke-width="1.5"/>';
    if(kind==='town')svg+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+color+'" stroke="#172a2d" stroke-width="2"/>';
-   break;
+   break search;
   }
   el.hidden=!placed;
  }
@@ -361,6 +371,7 @@ function openView(){
  const hash=location.hash.slice(1),params=new URLSearchParams(hash),id=params.get('view')||hash.split('&')[0];
  view=Object.hasOwn(sceneViews,id)?id:'overview';
  document.body.dataset.view=view;
+ figures.open(params);
  for(const key of ['ref','title','lead','body'])$('#'+key).textContent=sceneViews[view][key];
  for(const a of document.querySelectorAll('nav a')){
   if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
@@ -372,12 +383,14 @@ function openView(){
  reset();
 }
 function size(){
+ // A detail iframe can be hidden before its document is unloaded.
+ if(!host.clientWidth||!host.clientHeight)return;
  W=host.clientWidth;H=host.clientHeight;renderer.setSize(W,H,false);
  if(view)reset();
 }
 $('#exaggerate').onchange=e=>{mult=e.target.checked?2:1;if(view==='salvation')reset();else draw()};
 $('#reset').onclick=reset;
-$('#plan').onclick=()=>{ang=0;elev=1.565;dist=Math.max(1100,frame.d);draw()};
+$('#plan').onclick=()=>{ang=0;elev=1.565;dist=Math.max(1100,frame.d??dist);draw()};
 for(const a of document.querySelectorAll('nav a'))a.onclick=()=>{if(location.hash===a.hash)openView()};
 function rotate(x,y){
  ang-=x*.009;elev=clip(elev+y*.007,-1.15,1.565);draw();
@@ -393,8 +406,8 @@ AtlasCamera.bindNavigation(cv,{drag:controls.drag,rotate,
   draw();
  }
 });
-size();openView();
-new ResizeObserver(()=>{if(W!==host.clientWidth||H!==host.clientHeight)size()}).observe(host);
+if(host.clientWidth&&host.clientHeight){size();openView()}
+new ResizeObserver(()=>{if(!host.clientWidth||!host.clientHeight)return;if(W!==host.clientWidth||H!==host.clientHeight)size();if(!view)openView()}).observe(host);
 window.addEventListener('hashchange',openView);
 })();
 </script>

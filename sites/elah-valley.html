@@ -113,12 +113,15 @@ footer a{color:#ecd095;white-space:nowrap}
  footer{margin-right:0}
 }
 </style>
+<link rel="stylesheet" href="./figures.css">
+<script src="./figures.js"></script>
 </head>
 <body>
 <main>
 <header><div class="eyebrow">섭바이블 · 사무엘상 17장 · 다윗과 골리앗</div><h1>엘라 골짜기 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">개관</a><a href="#valley">44 · 큰 골짜기</a><a href="#brook">44 · 작은 물길</a></div>
+ <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">두 진영</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">다윗·골리앗</label><small>삼상 17:1–3, 40, 49 · 물길 시점에서 가까이 보기</small></div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
@@ -133,6 +136,7 @@ footer a{color:#ecd095;white-space:nowrap}
 <aside class="panel">
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
+  <small class="figureKey" hidden>추정 위치 · 인물 크기 과장 · 실제 축척과 무관</small>
   <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p><i class="chip riverKey"></i>엘라 시내(현대 물길) · 선 굵기는 표시용</p>
   <p><i class="chip flat"></i>평평한 골짜기 바닥(현대 격자 기준)</p>
@@ -331,9 +335,16 @@ function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
+const figures=atlasFigures(host,project,overlay,[
+ [0,'israel-army','이스라엘 진영',point([34.946,31.6984]),(v,m)=>m?42:78],
+ [0,'philistine-army','블레셋 진영',point([34.959,31.683]),(v,m)=>m?42:73],
+ [1,'david-ella','다윗',point([34.9492,31.69245]),(v,m)=>v==='brook'?(m?76:132):(m?31:57),[3,1]],
+ [1,'goliath','골리앗',point([34.9516,31.69035]),(v,m)=>v==='brook'?(m?107:207):(m?48:90),[2,-1]]
+]);
 function overlay(){
  let svg='';
  const busy=[[W-62,0,W,62],[0,0,105,42],[0,H-54,122,H]];
+ figures.layout(busy,W,H,view);
  if(W>600)busy.push([W-248,H-50,W,H]);
  // As in the gorge view, project a translucent cut below the section.
  const visible=section.filter(p=>{const [x,y,z]=project(p);return Math.abs(z)<1&&x>-80&&x<W+80&&y>-100&&y<H+100});
@@ -349,7 +360,8 @@ function overlay(){
   const [x,y,z]=project(p),r=Math.hypot(x-W*aim,y-H*(view==='overview'?.47:.71));
   if(Math.abs(z)<1&&x>12&&x<W-12&&y>15&&y<H-15&&r<nearest){nearest=r;stream.anchor=p}
  }
- const tags=[towns[0],towns[1],towns[2],stream];
+ const tags=W<500&&view==='overview'&&!document.querySelector('.castNote').hidden
+  ?[towns[0],towns[1],stream,towns[2]]:[towns[0],towns[1],towns[2],stream];
  const anchors=tags.map(tag=>project(tag.anchor));
  for(const [index,tag] of tags.entries()){
   const {el,kind}=tag;
@@ -360,11 +372,12 @@ function overlay(){
   el.hidden=false;
   const w=el.offsetWidth,h=el.offsetHeight;
   let placed=false;
-  for(const shift of (kind==="socoh"||kind==="river"?[14,-h-14,45,-h-45,75,-h-75]:[-h-14,14,-h-45,45,-h-75,75])){
+  search: for(const nudge of (document.querySelector(".castNote").hidden?[0]:[0,-65,65,-115,115])) for(const shift of (kind==="socoh"||kind==="river"?[14,-h-14,45,-h-45,75,-h-75]:[-h-14,14,-h-45,45,-h-75,75])){
    const offset=kind==='river'?(view==='overview'?-1:1)*(w/2+17):
+     W<500&&kind==='qeiyafa'&&view==='overview'&&!document.querySelector('.castNote').hidden?40:
      W<500&&kind==='qeiyafa'&&view==='valley'?-85:
      W<500&&kind==='socoh'&&view==='brook'?-35:0;
-   const l=clip(x-w/2+offset,6,W-w-6),t=y+shift;
+   const l=clip(x-w/2+offset+nudge,6,W-w-6),t=y+shift;
    if(t<5||t+h>H-5||busy.some(([a,b,c,d])=>l<c+5&&l+w>a-5&&t<d+5&&t+h>b-5))continue;
    if(anchors.some(([a,b,c])=>Math.abs(c)<1&&a>l-5&&a<l+w+5&&b>t-5&&b<t+h+5))continue;
    el.style.left=l+'px';el.style.top=t+'px';
@@ -373,7 +386,7 @@ function overlay(){
    const x1=clip(x,l+5,l+w-5),y1=shift<0?t+h:t;
    svg+='<path d="M'+x+' '+y+'L'+x1+' '+y1+'" stroke="#142d31" stroke-width="3"/><path d="M'+x+' '+y+'L'+x1+' '+y1+'" stroke="'+color+'" stroke-width="1.5"/>';
    svg+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+color+'" stroke="#172a2d" stroke-width="2"/>';
-   break;
+   break search;
   }
   el.hidden=!placed;
  }
@@ -403,6 +416,7 @@ function openView(){
  const hash=location.hash.slice(1),params=new URLSearchParams(hash),id=params.get('view')||hash.split('&')[0];
  view=Object.hasOwn(sceneViews,id)?id:'overview';
  document.body.dataset.view=view;
+ figures.open(params);
  for(const key of ['ref','title','lead','body'])$('#'+key).textContent=sceneViews[view][key];
  for(const a of document.querySelectorAll('nav a')){
   if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
@@ -412,6 +426,8 @@ function openView(){
  reset();
 }
 function size(){
+ // A detail iframe can be hidden before its document is unloaded.
+ if(!host.clientWidth||!host.clientHeight)return;
  W=host.clientWidth;H=host.clientHeight;renderer.setSize(W,H,false);
  if(view)reset();
 }
@@ -433,8 +449,8 @@ AtlasCamera.bindNavigation(cv,{drag:controls.drag,rotate,
   draw();
  }
 });
-size();openView();
-new ResizeObserver(()=>{if(W!==host.clientWidth||H!==host.clientHeight)size()}).observe(host);
+if(host.clientWidth&&host.clientHeight){size();openView()}
+new ResizeObserver(()=>{if(!host.clientWidth||!host.clientHeight)return;if(W!==host.clientWidth||H!==host.clientHeight)size();if(!view)openView()}).observe(host);
 window.addEventListener('hashchange',openView);
 })();
 </script>
