@@ -112,6 +112,8 @@ footer a{color:#ecd095;white-space:nowrap}
  .legend{order:3}
  footer{margin-right:0}
 }
+.figureKey[hidden] + .campKey{display:none}
+.campKey{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px}
 </style>
 <link rel="stylesheet" href="./figures.css">
 <script src="./figures.js"></script>
@@ -137,12 +139,13 @@ footer a{color:#ecd095;white-space:nowrap}
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
   <small class="figureKey" hidden></small>
+  <p class="campKey"><span><i class="figureDot" data-side="israel"></i>사울 진영(넓은 쪽)·다윗</span> <span><i class="figureDot" data-side="opponent"></i>블레셋 진영(좁은 쪽)·골리앗</span></p>
   <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p><i class="chip riverKey"></i>엘라 시내(현대 물길) · 선 굵기는 표시용</p>
   <p><i class="chip flat"></i>평평한 골짜기 바닥(현대 격자 기준)</p>
   <small>경사 2° 미만 · 고도 275 m 미만 · 등고선 간격 50 m</small>
   <small>오늘날에는 계절에 따라 물이 흐릅니다.</small>
-  <small>두 진영과 싸운 정확한 자리는 알 수 없습니다.</small>
+  <small>진영 위치: 강사 표시 기준(추정)</small>
  </section>
  <figure>
   <figcaption><strong>골짜기 남북 단면</strong><span>직선 · 세로 4배</span></figcaption>
@@ -235,9 +238,9 @@ profile();
 const sceneViews={
  overview:{t:[-420,260,340],a:-.22,p:1.1,d:5700,portrait:{t:[-490,260,330],a:-.38,p:1.2,d:5040,fov:53},
   ref:'삼상 17:3, 40',title:'큰 골짜기 안의 작은 물길',lead:'아세가와 소고 사이로 넓은 골짜기가 펼쳐집니다. 그 바닥을 따라 좁은 물길이 구불구불 이어집니다.',body:'반투명 판은 북쪽 능선에서 물길을 지나 소고 쪽 능선까지 지형을 자른 단면입니다.'},
- valley:{t:[-1000,260,160],a:-1.78,p:.72,d:5700,fov:42,portrait:{t:[-960,260,280],a:-1.68,p:.81,d:5100,fov:50},
-  ref:'44 · 삼상 17:3',title:'큰 골짜기',lead:'두 군대는 골짜기 양쪽 산에 섰고, 그 사이에 넓은 골짜기가 있었습니다.',body:'아세가 쪽에서 동쪽을 바라봅니다. 물길보다 북쪽 능선은 약 '+Math.round(section[0].y-point(geo.crossing).y)+' m, 남쪽 능선은 약 '+Math.round(section.at(-1).y-point(geo.crossing).y)+' m 높습니다.'},
- brook:{t:[-890,246,420],a:-1.59,p:.248,d:930,fov:32,portrait:{a:-1.77,p:.258,d:1000,fov:34},
+ valley:{t:[-1030,260,230],a:-2.47,p:.68,d:4900,fov:42,portrait:{t:[-1200,260,260],a:-2.47,p:.81,d:4800,fov:50},
+  ref:'44 · 삼상 17:3',title:'큰 골짜기',lead:'두 군대는 골짜기 양쪽 산에 섰고, 그 사이에 넓은 골짜기가 있었습니다.',body:'아세가 쪽에서 남동쪽을 바라봅니다. 물길보다 북쪽 능선은 약 '+Math.round(section[0].y-point(geo.crossing).y)+' m, 남쪽 능선은 약 '+Math.round(section.at(-1).y-point(geo.crossing).y)+' m 높습니다.'},
+ brook:{t:[-1597,236,344],a:-2.47,p:.31,d:260,fov:32,portrait:{a:-2.47,p:.34,d:135,fov:34},
   ref:'44 · 삼상 17:40',title:'작은 물길',lead:'넓은 골짜기 안을 흐르는 좁은 시내에서 다윗은 돌 다섯을 골랐습니다.',body:widths+' 물길 폭은 이 단면에서 잰 값이 아닙니다.'}
 };
 let view,frame,ang,elev,dist,mult,W,H;
@@ -336,10 +339,10 @@ function project(v){
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
 const figures=atlasFigures(host,project,overlay,cam,land,[
- [0,'israel-army','이스라엘 진영',point([34.946,31.6984]),6.5,1.7],
- [0,'philistine-army','블레셋 진영',point([34.959,31.683]),6.5,1.7],
- [1,'david-ella','다윗',point([34.9492,31.69245]),6.5,1.7,[3,1]],
- [1,'goliath','골리앗',point([34.9516,31.69035]),10.4,2.9,[2,-1]]
+ [0,'israel-army','이스라엘(사울) 진영',point([34.94653,31.69647]),6.5,1.7],
+ [0,'philistine-army','블레셋 진영',point([34.94320,31.68789]),6.5,1.7],
+ [1,'david-ella','다윗',point([34.94323,31.69194]),6.5,1.7,[3,1]],
+ [1,'goliath','골리앗',point([34.94300,31.69180]),10.4,2.9,[2,-1]]
 ]);
 function overlay(){
  let svg='';

@@ -14,7 +14,7 @@ window.atlasFigures = function(host, project, refresh, camera, land, cast) {
     toggle.setAttribute('aria-pressed', String(actual));
     note.textContent = '추정 위치 · ' + (actual ? '실제 크기' :
       (chariot ? '철병거 길이' : '인물 크기') + ' 약 ' + factor + '배 과장');
-    key.textContent = note.textContent + (actual ? detail : ' · 멀리서 볼 때는 더 크게 보임');
+    key.textContent = note.textContent + (actual ? detail : '') + ' · 점은 위치 표시';
   }
   describe();
   toggle.addEventListener('click', () => {
@@ -33,6 +33,7 @@ window.atlasFigures = function(host, project, refresh, camera, land, cast) {
     if (hit) anchor.y = hit.point.y;
     const el = document.createElement('div');
     el.className = 'billboard';
+    el.dataset.side = /^(philistine-|goliath|saul-|chariot-)/.test(file) ? 'opponent' : 'israel';
     const img = new Image();
     img.alt = title + ' (추정 위치)';
     img.onload = () => { if(inputs[group].checked) refresh() };
@@ -74,7 +75,7 @@ window.atlasFigures = function(host, project, refresh, camera, land, cast) {
         if (depth <= 0) { s.el.hidden = true; continue; }
         const px = (actual ? s.real : s.normal)*H*camera.projectionMatrix.elements[5]/(2*depth);
         const aspect = s.img.naturalWidth/s.img.naturalHeight;
-        const h = Math.max(actual ? 0 : 16, chariot ? px/aspect : px);
+        const h = chariot ? px/aspect : px;
         const w = h*aspect;
 
         // A facing pair may swap sides when the camera turns.
@@ -85,7 +86,20 @@ window.atlasFigures = function(host, project, refresh, camera, land, cast) {
           if (s.img.src !== next) s.img.src=next;
         }
         s.el.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
-        busy.push([x-w/2,y-h,x+w/2,y+2]);
+        // Only the locator stays constant in CSS pixels, in both scale modes.
+        const dot = h < 24;
+        s.el.classList.toggle('located', dot);
+        // At overview scale, preserve both colours where the pair overlaps.
+        if (s.facing) {
+          const j = s.facing[0];
+          const [u,v] = contacts[j];
+          if (dot && i > j && !sprites[j].el.hidden &&
+              sprites[j].el.classList.contains('located') && Math.hypot(x-u,y-v)<8) {
+            s.el.style.setProperty('--split', Math.atan2(y-v,x-u)+'rad');
+          }
+        }
+        const half = Math.max(w/2, dot ? 5 : 0);
+        busy.push([x-half, y-Math.max(h, dot ? 5 : 0), x+half, y+(dot ? 5 : 2)]);
       }
     },
     replace(index,file,title) {

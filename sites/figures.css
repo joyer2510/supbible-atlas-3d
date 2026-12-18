@@ -4,6 +4,15 @@
 .castNote,.billboard{position:absolute;pointer-events:none;user-select:none}
 .castNote{left:50%;top:8px;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:1.5;font-weight:650;color:#ffdfa2;background:#172a2df5;padding:4px 8px;border-radius:5px;z-index:3}
 .billboard{transform:translate(-50%,-100%);z-index:2}
+[data-side="israel"]{--dot:#51e1d2}
+[data-side="opponent"]{--dot:#ff8963}
+.billboard.located::after,.figureDot{
+ content:"";box-sizing:border-box;width:8px;height:8px;border-radius:50%;
+ background:var(--dot);outline:1.5px solid #172a2d
+}
+.billboard.located::after{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%)}
+.billboard.located[style*="--split"]::after{transform:translate(-50%,50%) rotate(var(--split));clip-path:inset(-2px -2px -2px 50%)}
+.figureDot{display:inline-block;margin:0 6px 1px 1px}
 .billboard img{display:block;width:100%;height:100%}
 .billboard::before{position:absolute;content:"";width:74%;height:6%;bottom:-2%;left:13%;border-radius:50%;background:#25180738;filter:blur(2px);z-index:-1}
 @media(min-width:901px){.castTools{order:3;flex-basis:100%}#scene.panel{min-height:clamp(525px,calc(100dvh - 272px),840px)}}
