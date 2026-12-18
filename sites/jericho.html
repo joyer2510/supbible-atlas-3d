@@ -21,13 +21,14 @@ label input{accent-color:#e4c47d}
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
+<script src="./section-toggle.js"></script>
 <script src="../camera-controls.js"></script>
 <script src="../terrain-projection.js"></script>
 <main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>예루살렘에서 여리고로 내려가다</h1><p>누가복음 10:30의 ‘내려가다가’를 읽는 지형 단면. 예루살렘 산지, 유다광야, 여리고 저지대와 와디 켈트의 겨울궁전 터를 분리해 봅니다.</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">예루살렘 산지</button><button data-view="centre">유다광야</button><button data-view="south">여리고 · 겨울궁전</button><button id="palaceJump">겨울궁전 평면 ↓</button><button id="top">정면 ↔ 위에서</button></nav>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="cityLines" aria-hidden="true"><path id="footPaths"/><path id="deckBorder"/></svg><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><div class="legend">지면 고도(m)<div class="bar"></div>−410　　　　　 +910</div><div id="status" class="fail" hidden></div></section>
-<div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="2">강조 ×2</option><option value="1.5" selected>강조 ×1.5</option><option value="3">강조 ×3</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
-<section class="card"><h2>산지에서 저지대로 · 현대 지형 단면</h2><p>예루살렘 성전산 부근을 기준으로 여리고 저지대·텔 에스술탄·겨울궁전 터에 각각 직선을 그었습니다. 오르내리는 중간 지형이 보이지만, 이 선은 고대 도로나 비유 속 이동 경로가 아닙니다.</p><div class="sliceTools"><button data-slice="north">텔 에스술탄</button><button data-slice="centre" class="active">여리고 저지대</button><button data-slice="south">겨울궁전 터</button><label><input type="checkbox" id="showSlice" checked> 지도에 단면선</label></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="서쪽에서 동쪽으로 보는 동서 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
+<div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="2">강조 ×2</option><option value="1.5" selected>강조 ×1.5</option><option value="3">강조 ×3</option></select></label><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><label><input id="labels" type="checkbox" checked> 지명</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
+<section class="card"><h2>산지에서 저지대로 · 현대 지형 단면 <small data-section-status hidden>지도 표시 꺼짐</small></h2><p>예루살렘 성전산 부근을 기준으로 여리고 저지대·텔 에스술탄·겨울궁전 터에 각각 직선을 그었습니다. 오르내리는 중간 지형이 보이지만, 이 선은 고대 도로나 비유 속 이동 경로가 아닙니다.</p><div class="sliceTools"><button data-slice="north">텔 에스술탄</button><button data-slice="centre" class="active">여리고 저지대</button><button data-slice="south">겨울궁전 터</button></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="서쪽에서 동쪽으로 보는 동서 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
 <section class="card" id="palacePlan"><h2 id="palaceH" tabindex="-1">여리고 · 헤롯 제3겨울궁전</h2>
 <p>텔 에스술탄과 다른 곳입니다. 네처의 도판을 바탕으로 와디 켈트 양안의 주요 시설만 다시 그렸습니다. 남북의 상대 배치와 큰 연못의 규모를 보되, 현대 좌표에 맞춘 유구 측량도가 아닙니다.</p>
 <svg viewBox="40 62 715 550" role="img" aria-label="네처의 제3겨울궁전 배치안. 와디 켈트 북쪽에 본관, 남쪽에 낮춘 정원과 큰 연못, 인공 언덕에 원형 접견실.">
@@ -83,7 +84,7 @@ q1('sliceAt').oninput=e=>select(+e.target.value/1000);
 const fromPointer=e=>{const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse());select((pt.x-49)/742)};
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')fromPointer(e)});
 chart.addEventListener('pointerdown',fromPointer);
-q1('showSlice').onchange=()=>refreshMap();
+const sectionToggle=AtlasSection.init(()=>refreshMap());
 q1("palaceJump").onclick=()=>{q1("palaceH").focus({preventScroll:true});q1("palacePlan").scrollIntoView({block:"start"});};
 document.querySelectorAll('[data-slice]').forEach(el=>el.onclick=()=>{slice=slices[el.dataset.slice];document.querySelectorAll('[data-slice]').forEach(b=>b.classList.toggle('active',b===el));select(.65);zoomToSlice(el.dataset.slice);});
 drawProfile();
@@ -127,7 +128,7 @@ const xx=w/2+(a*(x-cx)+b*(y-cy))*px;
 const yy=h/2-(-b*(x-cx)+a*(y-cy))*px*tilt-ht*px*Math.sqrt(1-tilt*tilt);
 n.style.left=xx+'px';n.style.top=yy+'px';n.hidden=!document.querySelector('#labels').checked||xx<10||xx>w-70||yy<22||yy>h-12||!(mode==='all'?major:group===mode||major);
 }
-const ms=q1('sliceMap');ms.style.visibility=q1('showSlice').checked?'visible':'hidden';
+const ms=q1('sliceMap');ms.style.visibility=sectionToggle.visible?'visible':'hidden';
 const proj=f=>{const lon=slice.lo+(slice.hi-slice.lo)*f,[x,y]=XY(lon,slice.lat+(slice.end-slice.lat)*f),ht=(profileAt(f)+50)*e/1000+.001;return [w/2+(a*(x-cx)+b*(y-cy))*px,h/2-(-b*(x-cx)+a*(y-cy))*px*tilt-ht*px*Math.sqrt(1-tilt*tilt)];};
 const mp=[];for(let i=0;i<=180;i++)mp.push(proj(i/180).map(v=>v.toFixed(2)).join(','));
 for(const id of ['mapLine','mapLineShadow'])q1(id).setAttribute('points',mp.join(' '));

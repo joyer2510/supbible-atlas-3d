@@ -12,6 +12,7 @@
 </style>
 <link rel="stylesheet" href="./camera-controls.css">
 <link rel="stylesheet" href="./atlas-view.css">
+<script src="sites/section-toggle.js"></script>
 <script src="./camera-controls.js"></script>
 <script src="./terrain-projection.js"></script>
 <main class="atlas-home"><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>이스라엘과 주변 지형</h1><p>헤르몬에서 에일랏까지 · 현대 고도 데이터로 보는 남북 능선과 동서 고도차</p></header>
@@ -22,8 +23,8 @@
 </div>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><div class="legend">표면 고도(m)<div class="bar"></div>−430　　　　　 +2800</div><div id="status" class="fail" hidden></div></section>
 <div style="margin-top:6px;font-size:12px;color:#e8d7a5">색: 분수령 동쪽·남쪽 건조 지대는 광야색(강수량 경계를 단순화)</div>
-<div class="controls"><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="5">강조 ×5</option><option value="10" selected>강조 ×10</option><option value="18">강조 ×18</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
-<section class="card"><h2>지도와 함께 읽는 고도 단면</h2><div class="sliceTools"><button data-slice="north">북부 · 갈멜–요단</button><button data-slice="centre" class="active">중부 · 해안–예루살렘</button><button data-slice="south">남부 · 네게브–아라바</button><label><input type="checkbox" id="showSlice" checked> 지도에 단면선</label></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="서쪽에서 동쪽으로 보는 동서 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
+<div class="controls"><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="5">강조 ×5</option><option value="10" selected>강조 ×10</option><option value="18">강조 ×18</option></select></label><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><label><input id="labels" type="checkbox" checked> 지명</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
+<section class="card"><h2>지도와 함께 읽는 고도 단면 <small data-section-status hidden>지도 표시 꺼짐</small></h2><div class="sliceTools"><button data-slice="north">북부 · 갈멜–요단</button><button data-slice="centre" class="active">중부 · 해안–예루살렘</button><button data-slice="south">남부 · 네게브–아라바</button></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="서쪽에서 동쪽으로 보는 동서 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
 <footer>현대 표면고도(DSM) · 원본 약 30m · 전국 표시 간격 약 330m · 파란 수면은 깊이를 표시하지 않음 · 현대 경계선 및 고대 건물 없음 · <a href="https://registry.opendata.aws/copernicus-dem/">고도 원본 출처</a><br>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</footer></main>
 <script>
 'use strict';
@@ -61,7 +62,7 @@ q1('sliceAt').oninput=e=>select(+e.target.value/1000);
 const fromPointer=e=>{const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse());select((pt.x-49)/742)};
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')fromPointer(e)});
 chart.addEventListener('pointerdown',fromPointer);
-q1('showSlice').onchange=()=>refreshMap();
+const sectionToggle=AtlasSection.init(()=>refreshMap());
 document.querySelectorAll('[data-slice]').forEach(el=>el.onclick=()=>{slice=slices[el.dataset.slice];document.querySelectorAll('[data-slice]').forEach(b=>b.classList.toggle('active',b===el));select(.65);zoomToSlice(el.dataset.slice);});
 drawProfile();
 const g=c.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
@@ -149,7 +150,7 @@ const xx=w/2+(a*(x-cx)+b*(y-cy))*px;
 const yy=h/2-(-b*(x-cx)+a*(y-cy))*px*tilt-ht*px*Math.sqrt(1-tilt*tilt);
 n.style.left=xx+'px';n.style.top=yy+'px';n.hidden=!document.querySelector('#labels').checked||xx<10||xx>w-70||yy<22||yy>h-12||!(mode==='all'?major:group===mode||zoom>3.7);
 }
-const ms=q1('sliceMap');ms.style.visibility=q1('showSlice').checked?'visible':'hidden';
+const ms=q1('sliceMap');ms.style.visibility=sectionToggle.visible?'visible':'hidden';
 const proj=f=>{const lon=slice.lo+(slice.hi-slice.lo)*f,[x,y]=XY(lon,slice.lat),ht=profileAt(f)*e/1000+.08;return [w/2+(a*(x-cx)+b*(y-cy))*px,h/2-(-b*(x-cx)+a*(y-cy))*px*tilt-ht*px*Math.sqrt(1-tilt*tilt)];};
 const mp=[];for(let i=0;i<=180;i++)mp.push(proj(i/180).map(v=>v.toFixed(2)).join(','));
 for(const id of ['mapLine','mapLineShadow'])q1(id).setAttribute('points',mp.join(' '));

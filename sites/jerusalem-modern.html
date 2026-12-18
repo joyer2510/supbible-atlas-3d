@@ -17,13 +17,14 @@ label input{accent-color:#e4c47d}
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
+<script src="./section-toggle.js"></script>
 <script src="../camera-controls.js"></script>
 <script src="../terrain-projection.js"></script>
 <main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>예루살렘 · 성전산에서 감람산까지</h1><p>한 화면에 보는 성전산, 기드론 골짜기, 감람산 능선 · 현대 15m 지형 · 한 가지 모래색의 명암으로 능선과 골짜기 보기</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">성전산</button><button data-view="centre">기드론 · 감람산</button><button data-view="south">다윗성 · 실로암</button><button id="top">정면 ↔ 위에서</button></nav>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="cityLines" aria-hidden="true"><path id="footPaths"/><path id="deckBorder"/></svg><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><div class="legend"><span id="surfaceKey">15m 지형 · 모래색 명암</span></div><div id="status" class="fail" hidden></div></section>
-<div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="2" selected>강조 ×2</option><option value="3">강조 ×3</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="photo" type="checkbox"> 위성사진 보기</label><label><input id="buildings" type="checkbox"> 현대 건물 윤곽 (확보 구역)</label><label><input id="deckOutline" type="checkbox" checked> 성전산 외곽</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
-<section class="card"><h2>지도와 함께 읽는 고도 단면</h2><p>금색 선은 성전산 외곽의 위치를 보여 주는 단순화한 윤곽입니다. 성전산 판대지 위에서 기드론으로 내려갔다가 감람산 능선으로 올라가는 관계를 봅니다. 약 15m 격자의 현대 지면 추정 모델입니다. 좁은 계단이나 고대 지표를 측량한 자료는 아닙니다. 다윗성 능선 표지는 성전산 남쪽 언덕의 대표점이며, 특정 유구의 실측 좌표가 아닙니다. <a href="https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=27736">이스라엘 문화재청 · 다윗성 발굴 위치도</a></p><div class="sliceTools"><button data-slice="north">북쪽 보조 단면</button><button data-slice="centre" class="active">성전산 → 감람산</button><button data-slice="south">다윗성 쪽 단면</button><label><input type="checkbox" id="showSlice"> 지도에 단면선</label></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="서쪽에서 동쪽으로 보는 동서 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
+<div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="2" selected>강조 ×2</option><option value="3">강조 ×3</option></select></label><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="photo" type="checkbox"> 위성사진 보기</label><label><input id="buildings" type="checkbox"> 현대 건물 윤곽 (확보 구역)</label><label><input id="deckOutline" type="checkbox" checked> 성전산 외곽</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
+<section class="card"><h2>지도와 함께 읽는 고도 단면 <small data-section-status hidden>지도 표시 꺼짐</small></h2><p>금색 선은 성전산 외곽의 위치를 보여 주는 단순화한 윤곽입니다. 성전산 판대지 위에서 기드론으로 내려갔다가 감람산 능선으로 올라가는 관계를 봅니다. 약 15m 격자의 현대 지면 추정 모델입니다. 좁은 계단이나 고대 지표를 측량한 자료는 아닙니다. 다윗성 능선 표지는 성전산 남쪽 언덕의 대표점이며, 특정 유구의 실측 좌표가 아닙니다. <a href="https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=27736">이스라엘 문화재청 · 다윗성 발굴 위치도</a></p><div class="sliceTools"><button data-slice="north">북쪽 보조 단면</button><button data-slice="centre" class="active">성전산 → 감람산</button><button data-slice="south">다윗성 쪽 단면</button></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="서쪽에서 동쪽으로 보는 동서 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
 <footer>위성사진: 2025-08-19, Sentinel‑2A 자연색 10m · <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Contains modified Copernicus Sentinel data 2025</a><br>현대 지면 추정 모델(DTM) · 15m 원자료를 현재 지도 격자에 맞춤 · 빈 영역 4개 표본은 Copernicus 자료로 보완 · 건물 선은 현대 지도상의 바닥 윤곽이며 높이를 뜻하지 않음 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> · 고대 지표나 건물의 복원이 아님 · <a href="https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1">Google Research GEM-15 v1.1 (CC BY 4.0)</a> · This dataset is produced by Google.<br>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</footer></main>
 <script>
 'use strict';
@@ -71,7 +72,7 @@ q1('sliceAt').oninput=e=>select(+e.target.value/1000);
 const fromPointer=e=>{const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse());select((pt.x-49)/742)};
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')fromPointer(e)});
 chart.addEventListener('pointerdown',fromPointer);
-q1('showSlice').onchange=()=>refreshMap();
+const sectionToggle=AtlasSection.init(()=>refreshMap());
 document.querySelectorAll('[data-slice]').forEach(el=>el.onclick=()=>{slice=slices[el.dataset.slice];document.querySelectorAll('[data-slice]').forEach(b=>b.classList.toggle('active',b===el));select(.65);zoomToSlice(el.dataset.slice);});
 drawProfile();
 const g=c.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
@@ -121,7 +122,7 @@ const projectPoint=([x,y,z0])=>[w/2+(a*(x-cx)+b*(y-cy))*px,h/2-(-b*(x-cx)+a*(y-c
 const pathFrom=points=>points.map((p,i)=>{const [x,y]=projectPoint(p);return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}).join('')+'Z';
 q1('footPaths').setAttribute('d',q1('buildings').checked?building3.map(pathFrom).join(''):'');
 q1('deckBorder').setAttribute('d',q1('deckOutline').checked?pathFrom(deck3):'');
-const ms=q1('sliceMap');ms.style.visibility=q1('showSlice').checked?'visible':'hidden';
+const ms=q1('sliceMap');ms.style.visibility=sectionToggle.visible?'visible':'hidden';
 const proj=f=>{const lon=slice.lo+(slice.hi-slice.lo)*f,[x,y]=XY(lon,slice.lat),ht=(profileAt(f)-700)*e/1000+.001;return [w/2+(a*(x-cx)+b*(y-cy))*px,h/2-(-b*(x-cx)+a*(y-cy))*px*tilt-ht*px*Math.sqrt(1-tilt*tilt)];};
 const mp=[];for(let i=0;i<=180;i++)mp.push(proj(i/180).map(v=>v.toFixed(2)).join(','));
 for(const id of ['mapLine','mapLineShadow'])q1(id).setAttribute('points',mp.join(' '));
@@ -131,7 +132,7 @@ function view(name){mode=name;[cx,cy,zoom]=views[name];framing=TerrainProjection
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 const adj=k=>{zoom=Math.max(.66,Math.min(6,zoom*k));rerender();};
 document.querySelector('#plus').onclick=()=>adj(1.23);document.querySelector('#minus').onclick=()=>adj(1/1.23);
-document.querySelector('#reset').onclick=()=>{angle=-.15;tilt=.80;ex.value=2;q1('photo').checked=false;q1('showSlice').checked=false;view('all')};
+document.querySelector('#reset').onclick=()=>{angle=-.15;tilt=.80;ex.value=2;q1('photo').checked=false;view('all')};
 document.querySelector('#top').onclick=()=>{tilt=tilt===1?.80:1;angle=tilt===1?0:-.15;framing=TerrainProjection.frame(dx*W,dy*H,angle,tilt);rerender();};
 ex.onchange=rerender;document.querySelector('#labels').onchange=rerender;
 window.AtlasCamera.bindWheel(c,adj);

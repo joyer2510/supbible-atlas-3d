@@ -6,11 +6,12 @@ nav{column-gap:9px;row-gap:6px;margin-bottom:12px}nav>.views,nav>.controls{displ
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
+<script src="./section-toggle.js"></script>
 </head><body><main>
 <header><div class="overline">SUP BIBLE · 예루살렘 · 현존 성묘교회</div><h1>성묘교회 실측 평면과 종단면</h1><p>현존 교회를 위와 옆에서 살펴보고, 무덤을 감싸는 예배당과 십자가 발견 전승이 있는 지하 동굴을 확대해 보세요.</p></header>
-<nav aria-label="보기 전환"><div class="views"><button type="button" data-mode="ground" aria-pressed="true">지상층 입체</button><button type="button" data-mode="plan" aria-pressed="false">전체 배치</button><button type="button" data-mode="edicule" aria-pressed="false">묘소 예배당</button><button type="button" data-mode="lower" aria-pressed="false">지하 높이</button><button type="button" data-mode="cave" aria-pressed="false">지하 상세</button><button type="button" data-mode="section" aria-pressed="false">돔 종단면</button></div><div class="controls"><button id="zoomIn" type="button" aria-label="확대">＋</button><button id="zoomOut" type="button" aria-label="축소">−</button><button id="reset" type="button">초기화</button></div></nav>
+<nav aria-label="보기 전환"><div class="views"><button type="button" data-mode="ground" aria-pressed="true">지상층 입체</button><button type="button" data-mode="plan" aria-pressed="false">전체 배치</button><button type="button" data-mode="edicule" aria-pressed="false">묘소 예배당</button><button type="button" data-mode="lower" aria-pressed="false">지하 높이</button><button type="button" data-mode="cave" aria-pressed="false">지하 상세</button><button type="button" data-mode="section" aria-pressed="false">돔 종단면</button></div><div class="controls"><button id="zoomIn" type="button" aria-label="확대">＋</button><button id="zoomOut" type="button" aria-label="축소">−</button><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><button id="reset" type="button">초기화</button></div></nav>
 <div class="frame" id="frame"><canvas id="plan3" tabindex="0" aria-label="회전 가능한 성묘교회 평면. 방향키로 회전, 더하기와 빼기로 확대·축소"></canvas><div class="labels" id="tags"></div><div class="scale" id="scale"><i></i><span id="scaleText">10 m · 도판 기준</span></div><div class="north" id="north" hidden></div><div class="fallback" id="fallback" hidden>이 브라우저에서는 3D를 열 수 없어요. <a href="https://altralineaedizioni.it/wordpress/wp-content/uploads/2019/11/anteprima-JERUSALEM.pdf#page=18">실측 평면 · 그림 42</a><a href="https://altralineaedizioni.it/wordpress/wp-content/uploads/2019/11/anteprima-JERUSALEM.pdf#page=20">실측 종단면 · 그림 44</a><a href="https://sbf.custodia.org/sites/default/files/2024-10/Alliata%20-%20Topografia%20Cristiana%20Gerusalemme.pdf#page=19">묘소 예배당 사진측량 · Alliata Fig. 22f</a><a href="https://sbf.custodia.org/sites/default/files/2024-10/Alliata%20-%20Topografia%20Cristiana%20Gerusalemme.pdf#page=17">지하 평면과 단면 · Alliata Fig. 20</a></div></div>
-<p class="caption" id="msg" aria-live="polite"></p><div class="detail-toolbar" id="detailToolbar" hidden><span>십자가 발견 동굴</span><button id="caveFlip" type="button">A–B 단면 보기</button></div>
+<p class="caption" id="msg" aria-live="polite"></p><div class="detail-toolbar" id="detailToolbar" hidden><span>십자가 발견 동굴</span><button id="caveFlip" type="button">A–B 단면 보기</button> <small id="caveSectionStatus" hidden>지도 표시 꺼짐</small></div>
 <section class="grid"><div class="card"><h2>평면에서 확인할 수 있는 것</h2><p>로툰다와 묘소 예배당, 카톨리콘과 뒤편 통로의 가로 관계를 실측도 축척에 맞췄습니다. 옅은 띠는 평면 윤곽을 읽기 쉽게 살짝 띄운 표시이며 실제 벽 높이가 아닙니다. 남겨 둔 윤곽은 교회 전체 외벽도 아닙니다. 회색은 도판의 미측량 구역입니다.</p></div><div class="card"><h2>층과 단면은 따로 봅니다</h2><p>정문 앞 도면 기준점 0.00m에 비해 묘소 북쪽 로툰다 바닥의 한 점은 +0.10m, 성 헬레나 예배당 중앙은 −5.23m, 전승상 십자가 발견 동굴의 바닥 측점은 −8.75m입니다. 두 측점의 높이 차는 3.52m예요. 천장 높이나 계단 수를 뜻하지 않습니다. 돔 종단면은 이 지하 공간을 지나지 않습니다.</p></div><div class="card"><h2>묘소 예배당의 두 공간</h2><p class="route">동쪽 입구 → 천사의 예배당(전실) → 서쪽 매장실</p><p>Alliata가 실은 현존 예배당의 사진측량 평면에서 외곽과 출입 방향을 다시 그렸습니다. 두 방의 색과 점선은 안내용이며 천장이나 벽 높이는 표시하지 않았습니다. 예수님 당시 무덤의 원형을 복원한 모형은 아닙니다.</p></div><div class="card"><h2>지하에서 구분할 것</h2><p>성 헬레나 예배당에서 남동쪽 계단을 더 내려가면 전승상 십자가 발견 동굴입니다. 동쪽의 성 바르탄 예배당은 별개이며 여기서는 일반 순례 동선으로 연결하지 않았습니다. 상세 도판의 짙은 선은 암반 윤곽, 회색 선은 동굴 뒤편 유구입니다.</p></div></section>
 <footer><span class="edition">자료판 2.1 · 현존 교회</span> · Tucci·Bonora, 2007–2009 현장 실측 도판을 바탕으로 주요 선을 다시 그렸습니다. <a href="https://altralineaedizioni.it/wordpress/wp-content/uploads/2019/11/anteprima-JERUSALEM.pdf#page=18">출판사 원도판 · 그림 42</a> · <a href="https://altralineaedizioni.it/wordpress/wp-content/uploads/2019/11/anteprima-JERUSALEM.pdf#page=20">출판사 종단면 · 그림 44</a> · <a href="https://altralineaedizioni.it/wordpress/wp-content/uploads/2019/11/anteprima-JERUSALEM.pdf#page=21">로툰다·헬레나·골고다 확대 · 그림 45–47</a> · <a href="https://flore.unifi.it/handle/2158/1179501">피렌체대 원문 자료</a>. <a href="https://www.pef.org.uk/wp-content/uploads/2021/06/Gibson-Taylor-Beneath-the-Church-of-the-Holy-Sepulchre.pdf#page=15">지하 공간 확인 · Gibson·Taylor 그림 3</a>. <a href="https://sbf.custodia.org/sites/default/files/2024-10/Alliata%20-%20Topografia%20Cristiana%20Gerusalemme.pdf#page=19">Alliata Fig. 22f · 묘소 예배당</a> · <a href="https://sbf.custodia.org/sites/default/files/2024-10/Alliata%20-%20Topografia%20Cristiana%20Gerusalemme.pdf#page=17">Alliata Fig. 20 · 동굴과 A–B 단면</a> · <a href="https://en.jerusalem-patriarchate.info/the-holy-sepulchre/the-holy-edicule/">예루살렘 총대주교청 · 두 방의 명칭</a>. 원도판의 윤곽을 다시 그린 모형이며 원도판 이미지나 원시 점군을 내장하지 않았습니다. <a href="./via-dolorosa.html">비아 돌로로사 지도</a></footer>
 </main><script type="application/json" id="model-proof">{"version":"2.1","asset":"Holy Sepulchre measured-plan atlas","views":["ground","plan","edicule","lower","cave","caveSection","section"],"focus":"present building and recorded rock outlines, not 1st-century reconstruction","evidence":{"Tucci-Bonora Fig 42":{"groundDatumM":0,"rotundaNorthSpotM":0.1,"helenaCentralSpotM":-5.23,"inventionCaveSpotM":-8.75,"spotDifferenceM":3.52},"Alliata Fig 22f":{"referenceBarM":5,"pixelsPerMeterAtPageWidth900":38.2,"route":["east entry","Angel Chapel","tomb chamber"],"colorFields":"room locators, not surveyed wall solids"},"Alliata Fig 20":{"planReferenceBarM":5,"pixelsPerMeterAtPageWidth1200":25.6,"northOnSource":"left","sectionAxis":"A–B","axisUnits":"no dimensional ruler in section mode; visual tracing only"},"Gibson & Taylor Fig 3":{"stVartan":"distinct from the Invention Cave; no public route shown"}}}</script><script>/*
@@ -152,8 +153,9 @@ polygon(caveMain,0x76a79e,caveView,cp,.15,-.15);
 stroke([...caveMain,caveMain[0]],0xd9e1d3,caveView,cp,.03);
 for(const w of walls3)stroke(w,0xaeb9aa,caveView,cp,.05);
 stroke([[613,1525],[609,1446],[609,1411],[605,1388],[590,1369],[583,1341],[610,1311],[643,1286]],0xffd689,caveView,cp,.15,false,true);
-stroke([[546,1328],[770,1263]],0xedd2a1,caveView,cp,.17,false,true);
-dot(546,1328,0xffdda0,caveView,cp);dot(770,1263,0xffdda0,caveView,cp);
+const caveAxis=new THREE.Group();caveView.add(caveAxis);
+stroke([[546,1328],[770,1263]],0xedd2a1,caveAxis,cp,.17,false,true);
+dot(546,1328,0xffdda0,caveAxis,cp);dot(770,1263,0xffdda0,caveAxis,cp);
 const abRock=[[854,1096],[863,1081],[863,943],[874,929],[891,913],[903,900],[903,865],[910,871],[912,902],[931,912],[958,916],[981,916],[1009,919],[1022,926],[1023,966],[1019,990],[1022,1020],[1054,1026],[1071,1033],[1097,1039],[1104,1051],[1100,1083],[1091,1099],[1071,1107],[1042,1111],[989,1115],[959,1113],[936,1104],[915,1098],[895,1099],[874,1100]];
 const abVoid=[[873,1090],[873,997],[877,983],[885,965],[901,951],[918,943],[933,947],[948,958],[958,975],[967,998],[967,1046],[987,1046],[987,1006],[1013,1007],[1017,1037],[1063,1044],[1088,1049],[1091,1066],[1088,1088],[1066,1093],[975,1094],[920,1095]];
 polygon(abRock,0x687e71,caveSecView,cs,.10,0,true);
@@ -185,7 +187,9 @@ function schedule(){if(!queued){queued=true;requestAnimationFrame(draw)}}
 
 const topModes=new Set(['plan','edicule','cave']);
 const allSec=new Set(['section','caveSection']);
+const sectionToggle=AtlasSection.init(schedule);
 function set(k){
+ sectionToggle.enter(true,k==='cave'||k==='caveSection');
  mode=k;yaw=k==='lower'?-.16:k==='ground'?-.37:.0001;tilt=k==='ground'?.72:k==='lower'?1.00:1.569;zoom=1;
  for(const b of document.querySelectorAll('button[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===(k==='caveSection'?'cave':k)));
  q('detailToolbar').hidden=k!=='cave'&&k!=='caveSection';q('caveFlip').textContent=k==='caveSection'?'동굴 평면 보기':'A–B 단면 보기';
@@ -195,7 +199,8 @@ function draw(){
  queued=false;const w=frame.clientWidth,h=frame.clientHeight,ratio=w/h;renderer.setSize(w,h,false);
  plan.visible=['ground','plan','lower'].includes(mode);section.visible=mode==='section';lower.visible=mode==='lower';
  locator2d.visible=mode!=='lower';surfaceLocator.visible=mode==='lower';
- edView.visible=mode==='edicule';caveView.visible=mode==='cave';caveSecView.visible=mode==='caveSection';
+ edView.visible=mode==='edicule';caveView.visible=mode==='cave';caveSecView.visible=mode==='caveSection';caveAxis.visible=sectionToggle.visible;
+ q('caveSectionStatus').hidden=mode!=='caveSection'||sectionToggle.visible;
  const specs={
    ground:[5,0,2,124,21],plan:[5,0,2,123,21],lower:[26,-2,3,74,22],section:[0,19.5,0,78,22],
    edicule:[.33,0,.03,17,4.25],cave:[-.70,0,5.9,35,16],caveSection:[.14,4.65,0,13.5,5.80]
@@ -209,6 +214,7 @@ function draw(){
  const lay=q('tags');lay.replaceChildren();
  const map={ground:pp,plan:pp,lower:pp,section:ss,edicule:ep,cave:cp,caveSection:cs};const placed=[];
  for(const [label,x,y,z=0] of marks[mode]){
+   if(mode==='cave'&&!sectionToggle.visible&&['A','B'].includes(label))continue;
    const p=map[mode](x,y);const height=mode==='lower'?z+.44:(mode==='edicule'||mode==='cave'?z:1.40);
    const v=(allSec.has(mode)?new THREE.Vector3(p[0],p[1],.53):new THREE.Vector3(p[0],height,p[1])).project(cam);
    if(Math.abs(v.x)>.96||Math.abs(v.y)>.91)continue;

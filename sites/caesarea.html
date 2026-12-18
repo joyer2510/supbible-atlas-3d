@@ -27,14 +27,15 @@ body[data-photo=true] .legend{display:none}.photoSource{display:none;position:ab
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
+<script src="./section-toggle.js"></script>
 <script src="../camera-controls.js"></script>
 <script src="../terrain-projection.js"></script>
 <main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>가이사랴 마리티마 · 헤롯의 해안 궁전</h1><p>지중해 연안을 따라 궁전·극장·경기장과 세바스토스 항구 구역이 어떻게 놓였는지 봅니다. 상·하부 궁전의 주요 발굴 평면을 따로 확대해 볼 수 있습니다.</p></header>
 <div id="lecture" role="group" aria-label="3강 시점" hidden><span id="lectureNote" aria-live="polite"></span></div>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">항구·십자군 성벽</button><button data-view="centre">궁전·극장</button><button data-view="south">해안 경기장</button><button id="ruinJump">헤롯 궁전 확대 ↓</button><button id="top">정면 ↔ 위에서</button></nav>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="cityLines" aria-hidden="true"></svg><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><span id="terrainLens" class="terrainLens">현대 지형 · 수직 강조 ×5</span><div class="legend">지면 고도(m)<div class="bar"></div>0　　　　　 30</div><span class="photoSource">현대 위성사진</span><div id="status" class="fail" hidden></div></section>
-<div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="2">강조 ×2</option><option value="1.5">강조 ×1.5</option><option value="3">강조 ×3</option><option value="5" selected>강조 ×5</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="photo" type="checkbox" checked> 위성사진</label><label><input id="archLayer" type="checkbox" checked> 유적 위치 윤곽</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
-<section class="card"><h2>지도와 함께 읽는 고도 단면</h2><p>지도 위 점선을 켜면 단면 위치를 함께 볼 수 있어요. 해안부터 육지의 현대 지표를 잇는 직선 단면입니다. 이 단면은 지도에서 선택한 수직 강조와 무관합니다. 고대 궁전 바닥의 표고·수심·당시 해안선은 알 수 없습니다.</p><div class="sliceTools"><button data-slice="north">항구 동쪽 단면</button><button data-slice="centre" class="active">궁전 → 극장 단면</button><button data-slice="south">경기장 동쪽 단면</button><label><input type="checkbox" id="showSlice"> 지도에 단면선</label></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="현대 가이사랴 해안 지면 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
+<div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="2">강조 ×2</option><option value="1.5">강조 ×1.5</option><option value="3">강조 ×3</option><option value="5" selected>강조 ×5</option></select></label><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="photo" type="checkbox" checked> 위성사진</label><label><input id="archLayer" type="checkbox" checked> 유적 위치 윤곽</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
+<section class="card"><h2>지도와 함께 읽는 고도 단면 <small data-section-status hidden>지도 표시 꺼짐</small></h2><p>지도 위 점선을 켜면 단면 위치를 함께 볼 수 있어요. 해안부터 육지의 현대 지표를 잇는 직선 단면입니다. 이 단면은 지도에서 선택한 수직 강조와 무관합니다. 고대 궁전 바닥의 표고·수심·당시 해안선은 알 수 없습니다.</p><div class="sliceTools"><button data-slice="north">항구 동쪽 단면</button><button data-slice="centre" class="active">궁전 → 극장 단면</button><button data-slice="south">경기장 동쪽 단면</button></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="현대 가이사랴 해안 지면 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
 <section class="card ruins" id="ruinPanel"><div class="eyebrow">헤롯 궁전 · 발굴 도판</div><h2 id="ruinHeading" tabindex="-1">바위 곶 위에 두 높이로 나뉜 궁전</h2>
 <p>J. H. Williams가 그린 궁전 발굴 평면에서 주요 공간만 옮겼습니다. <strong>평면의 수평 축척만 도판 기준</strong>입니다. 입체 도식의 두 판 사이 간격은 관계를 보여주기 위한 값이며, 실제 바닥 표고나 건축 높이가 아닙니다.</p>
 <div class="ruinControls"><button id="roomTop" type="button" class="active" aria-pressed="true">축척 평면</button><button id="roomAngle" type="button" aria-pressed="false">입체 도식</button><label><input id="roomLater" type="checkbox" checked> 방·계단 윤곽</label><label class="ruinRange">회전 <input id="roomAz" type="range" min="-140" max="140" value="-12"></label></div>
@@ -82,7 +83,7 @@ q1('sliceAt').oninput=e=>select(+e.target.value/1000);
 const fromPointer=e=>{const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse());select((pt.x-49)/742)};
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')fromPointer(e)});
 chart.addEventListener('pointerdown',fromPointer);
-q1('showSlice').onchange=()=>refreshMap();
+const sectionToggle=AtlasSection.init(()=>refreshMap());
 document.querySelectorAll('[data-slice]').forEach(el=>el.onclick=()=>{slice=slices[el.dataset.slice];document.querySelectorAll('[data-slice]').forEach(b=>b.classList.toggle('active',b===el));select(.02);zoomToSlice(el.dataset.slice);});
 drawProfile();
 const g=c.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
@@ -142,7 +143,7 @@ return [(w/2+(a*(x-cx)+b*(y-cy))*px).toFixed(2),(h/2-(-b*(x-cx)+a*(y-cy))*px*til
 }
 ar.innerHTML=planGeo.map(([key,cl,points])=>'<polyline class="'+cl+'" points="'+points.map(projectShape).join(' ')+'"/>').join('');
 }
-const ms=q1('sliceMap');ms.style.visibility=q1('showSlice').checked?'visible':'hidden';
+const ms=q1('sliceMap');ms.style.visibility=sectionToggle.visible?'visible':'hidden';
 const proj=f=>{const [lon,lat]=slicePoint(f),[x,y]=XY(lon,lat),ht=(profileAt(f)-3)*e/1000+.001;return [w/2+(a*(x-cx)+b*(y-cy))*px,h/2-(-b*(x-cx)+a*(y-cy))*px*tilt-ht*px*Math.sqrt(1-tilt*tilt)];};
 const mp=[];for(let i=0;i<=180;i++)mp.push(proj(i/180).map(v=>v.toFixed(2)).join(','));
 for(const id of ['mapLine','mapLineShadow'])q1(id).setAttribute('points',mp.join(' '));

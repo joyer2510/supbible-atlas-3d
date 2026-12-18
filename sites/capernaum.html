@@ -3,11 +3,13 @@
 :root{--ink:#1f3832;--weak:#4d665e;--line:#d3ded3;--bg:#eff3eb;--accent:#9c542d}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:1rem/1.57 system-ui,sans-serif;color:var(--ink)}main{max-width:1400px;margin:auto;padding:1.15rem}.mast{padding:clamp(1rem,3vw,1.8rem);border-radius:14px;background:#133f36;color:#f8fbef}.mast span{color:#a9d4c4;font-size:.86rem;font-weight:760;letter-spacing:.04em}.mast h1{font-size:clamp(1.8rem,4.5vw,3rem);margin:.12rem 0 .35rem;letter-spacing:-.05em;line-height:1.14}.mast p{color:#d8e9dd;margin:.25rem 0}.tabs,.tools,.features{display:flex;gap:.4rem;flex-wrap:wrap}.tabs{margin:.8rem 0}.tabs button{padding:.48rem .78rem}button{font:inherit;font-size:.9rem;font-weight:700;color:#20493d;background:#fbfdf8;border:1px solid #a2b9aa;border-radius:8px;padding:.4rem .6rem;cursor:pointer}button[aria-pressed=true]{background:#205447;color:white;border-color:#205447}button:focus-visible,a:focus-visible{outline:3px solid #a4632b;outline-offset:2px}button:disabled{opacity:.45;cursor:default}.grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(280px,1fr);gap:.9rem;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.78rem}.card+.card{margin-top:.62rem}.card h2{font-size:1.16rem;margin:.1rem 0 .4rem}.card p{margin:.38rem 0}.fine{font-size:.9rem;color:var(--weak)}.stage{background:#e2ebe1;border-radius:8px;overflow:hidden;margin:.6rem 0}.stage svg{width:100%;height:auto;display:block;user-select:none}.stage svg[data-drag="yes"]{touch-action:none;cursor:grab}.stage svg[data-drag="yes"][data-move="true"]{cursor:move}.stage svg text{pointer-events:none}.stage svg [data-pin]{cursor:pointer}.picked{background:#f5f6e9;border-left:4px solid var(--accent);padding:.48rem .68rem;margin-top:.68rem;min-height:4rem}.picked strong{display:block}.features{margin:.5rem 0}.jump{display:inline-flex;align-items:center;margin-top:.55rem}.srcs{margin:.25rem 0;padding-left:1.1rem}.srcs li+li{margin-top:.32rem}a{color:#15594c}.note{border-left:3px solid #b8885e;padding-left:.65rem}.utility{margin:.55rem 0 0}[hidden]{display:none!important}@media(max-width:790px){.grid{grid-template-columns:1fr}main{padding:.68rem}.card{padding:.6rem}}
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
+<link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js?v=2"></script>
+<script src="./section-toggle.js"></script>
 </head><body><main><div class="mast"><span>섭바이블 · 갈릴리 호수 북쪽</span><h1>가버나움: 호숫가 마을에서 집 안으로</h1><p>마을의 지형, 회당과 주거 구역, 방과 마당을 한 페이지에서 차례로 확대합니다.</p></div>
 <div class="tabs" aria-label="살펴볼 범위"><button id="terrain">1. 마을 지형</button><button id="town">2. 발굴 마을 평면</button><button id="interior">3. 집터 상세</button></div>
 <div class="grid"><div class="card">
-<div id="terrain-tools" class="tools"><button id="topo3">3D 지형</button><button id="topo2">북쪽이 위인 지도</button><button id="topoprofile">내륙에서 호수 단면</button><button id="turn">시점 돌리기</button><button id="exag" aria-pressed="true">높이 강조 ×2</button></div>
+<div id="terrain-tools" class="tools"><button id="topo3">3D 지형</button><button id="topo2">북쪽이 위인 지도</button><button id="topoprofile">내륙에서 호수 단면</button><button id="turn">시점 돌리기</button><button id="exag" aria-pressed="true">높이 강조 ×2</button><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label></div>
 <div id="town-tools" class="tools" hidden><button id="core">서쪽 핵심 구역</button><button id="extent">발굴 기록을 더 넓게</button></div>
 <div id="interior-tools" class="tools" hidden><button id="iplan">평면</button><button id="ithree">입체</button><button id="iorbit" aria-label="입체 시점 회전">시점 돌리기</button><button id="early">초기 주거층</button><button id="fourth">후대 예배 공간</button><button id="church">팔각 교회</button><button id="superimpose">겹쳐 비교</button></div>
 <div id="orbit-tools" class="tools" hidden><button id="camera-move" type="button" aria-pressed="false">시점 이동</button><button id="camera-reset" type="button">시점 초기화</button></div>
@@ -90,7 +92,7 @@ function terrain(){
  const p0=terrainP(D.profileX,D.Y[0],-212.5),p1=terrainP(D.profileX,D.Y.at(-1),TZ.at(-1)[32]+3);
  // Sample points for the marked section, natively from the same crop coordinates.
  const path=D.profile.map(([y,z])=>terrainP(D.profileX,y,z+1.8));
- line(path,'#814e30',1.8,'5 4');
+ if(sectionToggle.visible)line(path,'#814e30',1.8,'5 4',{'data-section-line':''});
  const offsets=[[-132,49],[25,-47],[90,-11]];
  anchor.forEach(([x,y],j)=>{const [ox,oy]=offsets[j];line([[x,y],[x+ox*.75,y+oy]],'#295a50',1.3);e('circle',{cx:x,cy:y,r:4.2,fill:'#295a50',stroke:'#fff','stroke-width':1.1});pin(x+ox*.75,y+oy,j+1);label(x+ox*.75+17,y+oy+5,['집터','흰 회당','동쪽 정교회'][j],{'font-size':15});});
  const labels=[['갈릴리 호수',370,-600],['북쪽 내륙 사면',-390,470]];
@@ -102,7 +104,7 @@ function terrain(){
 }
 function profile(){
  const points=D.profile, x=y=>77+(D.Y.at(-1)-y)/height*656, y=z=>473-((z+225)/115)*353;
- tx(37,49,'내륙에서 호수 쪽으로 보는 남북 단면',{'font-size':22});tx(38,76,'지도에서 표시한 점선을 따라 읽은 현대 표고',{'font-size':14});
+ tx(37,49,'내륙에서 호수 쪽으로 보는 남북 단면',{'font-size':22});if(!sectionToggle.visible)tx(430,49,'지도 표시 꺼짐',{'font-size':14});tx(38,76,'지도 점선 위치의 현대 표고',{'font-size':14});
  for(const z of [-220,-200,-180,-160,-140,-120]){line([[77,y(z)],[733,y(z)]],'#bbcfc0',1);tx(64,y(z)+5,z+' m',{'text-anchor':'end','font-size':12})}
  let a=[...points].reverse().map(([n,m])=>[x(n),y(m)]);
  polygon([[77,473],...a,[733,473]],'#c6dbc5','#a7bea9',1);
@@ -181,6 +183,7 @@ function show(t){
 }
 for(const t of ['terrain','town','interior'])$(t).onclick=()=>show(t);
 $('jump').onclick=()=>show(stage==='terrain'?'town':'interior');
+const sectionToggle=AtlasSection.init(draw);
 for(const [id,k] of [['topo3','3d'],['topo2','plan'],['topoprofile','profile']])$(id).onclick=()=>{tm=k;draw()};
 $('turn').onclick=()=>{terrainCamera.yaw-=.27;draw()};$('exag').onclick=()=>{stretch=stretch===2?1:2;draw()};
 $('core').onclick=()=>{wider=false;draw()};$('extent').onclick=()=>{wider=true;draw()};

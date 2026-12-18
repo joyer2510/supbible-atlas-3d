@@ -33,13 +33,14 @@ label input{accent-color:#e4c47d}
 </style>
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
+<script src="./section-toggle.js"></script>
 <script src="../camera-controls.js"></script>
 <script src="../terrain-projection.js"></script>
 <main><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>텔 단 · 샘과 두 시대의 성문</h1><p>단 샘에서 유적 언덕과 헤르몬 기슭까지. 청동기 성문과 철기 성문은 별개입니다.</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">단 샘과 수계</button><button data-view="centre">텔 전체</button><button data-view="south">헤르몬 기슭</button><button id="planLink">유적 배치·성문 ↓</button><button id="top">기울여 보기 ↔ 수직</button></nav>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="cityLines" aria-hidden="true"><path id="footPaths"/><path id="deckBorder"/></svg><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><div class="legend">지면 고도(m)<div class="bar"></div>80　　　　　1,340</div><div id="status" class="fail" hidden></div></section>
-<div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1" selected>실제 비율 ×1</option><option value="2">강조 ×2</option><option value="1.5">강조 ×1.5</option><option value="3">강조 ×3</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="photo" type="checkbox" checked> 위성사진</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
-<section class="card"><h2>지도와 함께 읽는 고도 단면</h2><p>각 선은 현대 고도 모형에서 뽑은 <strong>직선 지형 단면</strong>입니다. 고대 도로나 전투 위치가 아닙니다. 근거리 텔을 크게 보거나, 단 샘과 헤르몬 기슭의 고도를 비교할 수 있습니다.</p><div class="sliceTools"><button data-slice="north">단 샘 → 서쪽</button><button data-slice="centre" class="active">텔 동서 단면</button><button data-slice="south">텔 → 헤르몬 기슭</button><label><input type="checkbox" id="showSlice" checked> 지도에 단면선</label></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="선택한 방위의 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
+<div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1" selected>실제 비율 ×1</option><option value="2">강조 ×2</option><option value="1.5">강조 ×1.5</option><option value="3">강조 ×3</option></select></label><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="photo" type="checkbox" checked> 위성사진</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
+<section class="card"><h2>지도와 함께 읽는 고도 단면 <small data-section-status hidden>지도 표시 꺼짐</small></h2><p>각 선은 현대 고도 모형에서 뽑은 <strong>직선 지형 단면</strong>입니다. 고대 도로나 전투 위치가 아닙니다. 근거리 텔을 크게 보거나, 단 샘과 헤르몬 기슭의 고도를 비교할 수 있습니다.</p><div class="sliceTools"><button data-slice="north">단 샘 → 서쪽</button><button data-slice="centre" class="active">텔 동서 단면</button><button data-slice="south">텔 → 헤르몬 기슭</button></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="선택한 방위의 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
 <section class="card archaeology" id="telPlan"><h2 id="telPlanHeading" tabindex="-1">텔 단 전체 · 샘과 유구 배치</h2><p>오늘날 보호구역 안의 주요 위치입니다. 강줄기 일부는 현재 지도상의 물길이며, 선이 없는 부분은 물이 없었다는 뜻이 아닙니다. 고대 텔의 경계나 성벽선을 추정해 넣지 않았습니다.</p><div class="archGrid"><svg viewBox="0 0 650 445" id="readingPlan" role="img" aria-label="북쪽이 위인 텔 단 유적과 샘의 배치도">
 <defs><pattern id="mapGrid" width="77.6" height="77.6" patternUnits="userSpaceOnUse"><path d="M 77.6 0 L 0 0 0 77.6" fill="none" stroke="#4c7075" stroke-opacity=".38"/></pattern></defs><rect width="650" height="445" fill="url(#mapGrid)"/>
 <path d="M608 95V38L598 52M608 38L618 52" fill="none" stroke="#e6cf9b" stroke-width="3"/><text x="608" y="25" class="north">N</text>
@@ -85,7 +86,7 @@ q1('sliceAt').oninput=e=>select(+e.target.value/1000);
 const fromPointer=e=>{const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse());select((pt.x-49)/742)};
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')fromPointer(e)});
 chart.addEventListener('pointerdown',fromPointer);
-q1('showSlice').onchange=()=>refreshMap();
+const sectionToggle=AtlasSection.init(()=>refreshMap());
 document.querySelectorAll('[data-slice]').forEach(el=>el.onclick=()=>{slice=slices[el.dataset.slice];document.querySelectorAll('[data-slice]').forEach(b=>b.classList.toggle('active',b===el));select(.65);zoomToSlice(el.dataset.slice);});
 drawProfile();
 
@@ -182,7 +183,7 @@ const xx=w/2+(a*(x-cx)+b*(y-cy))*px;
 const yy=h/2-(-b*(x-cx)+a*(y-cy))*px*tilt-ht*px*Math.sqrt(1-tilt*tilt);
 n.style.left=xx+'px';n.style.top=yy+'px';n.hidden=(!major&&mode==="all")||(!major&&mode!=="centre"&&mode!==group)||!document.querySelector('#labels').checked||xx<10||xx>w-70||yy<22||yy>h-12||!(mode==='all'?major:group===mode||major);
 }
-const ms=q1('sliceMap');ms.style.visibility=q1('showSlice').checked?'visible':'hidden';
+const ms=q1('sliceMap');ms.style.visibility=sectionToggle.visible?'visible':'hidden';
 const proj=f=>{const [x,y]=XY(...tran(f)),ht=(profileAt(f)-175)*e/1000+.001;return [w/2+(a*(x-cx)+b*(y-cy))*px,h/2-(-b*(x-cx)+a*(y-cy))*px*tilt-ht*px*Math.sqrt(1-tilt*tilt)];};
 const mp=[];for(let i=0;i<=180;i++)mp.push(proj(i/180).map(v=>v.toFixed(2)).join(','));
 for(const id of ['mapLine','mapLineShadow'])q1(id).setAttribute('points',mp.join(' '));

@@ -112,13 +112,14 @@ footer a{color:#ecd095}
 nav[hidden]{display:none}</style>
 <link rel="stylesheet" href="./figures.css">
 <script src="./figures.js"></script>
+<script src="./section-toggle.js"></script>
 </head>
 <body>
 <main>
 <header><div class="eyebrow">섭바이블 · 사무엘상 24장</div><h1>엔게디 광야 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#wilderness">엔게디 광야</a><a href="#cave">나할 다윗 협곡</a></div>
- <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">다윗·사울(추정)</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 24:8–11 · 협곡 시점에서 가까이 보기</small></div>
+ <div class="castTools"><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off"> 단면</label><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">다윗·사울(추정)</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 24:8–11 · 협곡 시점에서 가까이 보기</small></div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
@@ -133,7 +134,7 @@ nav[hidden]{display:none}</style>
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
   <small class="figureKey" hidden></small>
-  <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
+  <p class="section-legend"><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p>등고선 간격 25 m</p>
   <p><i class="chip wall"></i>경사 30° 이상(격자 기준)</p>
   <p><i class="chip sea"></i>사해 수면 · 지형 자료 기준</p>
@@ -141,7 +142,7 @@ nav[hidden]{display:none}</style>
   <small>‘들염소 바위’는 별도 지점으로 표시하지 않았습니다.</small>
  </section>
  <figure>
-  <figcaption><strong>사해 연안에서 고원까지</strong><span>동–서 · 세로 2배</span></figcaption>
+  <figcaption><strong>사해 연안에서 고원까지 <small data-section-status hidden>지도 표시 꺼짐</small></strong><span>동–서 · 세로 2배</span></figcaption>
   <svg id="chart" viewBox="0 0 320 165" role="img" aria-label="동쪽 사해 연안에서 엔게디 샘을 지나 서쪽 고원까지의 고도 단면"></svg>
   <div class="stats"></div>
  </figure>
@@ -273,22 +274,24 @@ const figures=atlasFigures(host,project,overlay,cam,land,[
  [0,'david-engedi','옷자락을 든 다윗',point(95,31),11,1.7],
  [0,'saul-engedi','뒤돌아보는 사울',point(112,35),11,1.7]
 ]);
+const sectionToggle=AtlasSection.init(()=>draw());
 function overlay(){
  let svg='';
+ $('.section-legend').hidden=!sectionToggle.visible;
  const busy=[[W-63,0,W,62],[0,H-59,136,H],[W-270,H-51,W,H]];
  figures.layout(busy,W,H);
  // Project the vertical cut as a translucent overlay through the opaque terrain.
- const visible=section.filter(p=>project(p)[2]>-1 && project(p)[2]<1);
- if(view==='wilderness'&&visible.length>1){
+ const visible=sectionToggle.visible?section.filter(p=>project(p)[2]>-1 && project(p)[2]<1):[];
+ if(visible.length>1){
   const top=visible.map(project),bottom=visible.map(p=>project(new T.Vector3(p.x,-12,p.z)));
   const coords=pts=>pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
-  svg+='<polygon points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".35" stroke="#e3fafb" stroke-width=".9"/>';
+  svg+='<polygon data-section-plane points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".35" stroke="#e3fafb" stroke-width=".9"/>';
  }
  for(const tag of [...towns,...ends]){
   const {el,anchor,kind}=tag;
   const [x,y,z]=project(anchor);
   el.hidden=true;
-  if((view==='cave'&&kind==='end')||Math.abs(z)>1||x<0||x>W||y<0||y>H)continue;
+  if((!sectionToggle.visible&&kind==='end')||Math.abs(z)>1||x<0||x>W||y<0||y>H)continue;
   el.hidden=false;
   const w=el.offsetWidth,h=el.offsetHeight;
   const off=kind==='end'?8:18;
@@ -330,6 +333,7 @@ function openView(){
  const hash=location.hash.slice(1),params=new URLSearchParams(hash),id=params.get('view')||hash.split('&')[0];
  view=Object.hasOwn(sceneViews,id)?id:'wilderness';
  document.body.dataset.view=view;
+ sectionToggle.enter(id==='wilderness');
  figures.open(params);
  for(const key of ['ref','title','lead','body'])$('#'+key).textContent=sceneViews[view][key];
  for(const a of document.querySelectorAll('nav a')){

@@ -93,3 +93,20 @@
   }
   .atlas-home > .map { height: clamp(380px, 64svh, 560px); }
 }
+.section-option {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  white-space: nowrap;
+}
+[data-section-status],
+#caveSectionStatus {
+  margin-inline-start: .35em;
+  font-size: .8em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+figcaption:has([data-section-status]) {
+  flex-wrap: wrap;
+  column-gap: .55em;
+}

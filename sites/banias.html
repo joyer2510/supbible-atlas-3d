@@ -9,12 +9,13 @@ aside{display:flex;flex-direction:column;padding:clamp(18px,2.1vw,34px);justify-
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
+<script src="./section-toggle.js"></script>
 </head>
 <body><main>
 <header><div><div class="brand">SUP BIBLE &nbsp; / &nbsp; FIELD ATLAS &nbsp;·&nbsp; 3D</div><h1>바니아스<span>가이사랴 빌립보</span></h1></div><div id="badge">헤르몬 산기슭에서 동굴 앞뜰의 물길까지</div></header>
 <nav aria-label="장면 선택"><button data-mode="land"><b>01</b>산기슭</button><button data-mode="spring"><b>02</b>샘과 동굴</button><button data-mode="court"><b>03</b>로마기 뜰</button><button data-mode="pool"><b>04</b>수조</button><button data-mode="tunnel"><b>05</b>수로 단면</button><button data-mode="church"><b>06</b>예배당</button></nav>
 <section class="frame"><div class="viewer" id="view"><div id="scene"></div><svg id="guide"></svg><div id="tags"></div><div class="cap"><i></i><span id="cap"></span></div><div class="north" id="north">N<svg id="arrow" viewBox="-16 -16 32 32"><path d="M0 -14 8 10 0 6 -8 10Z" fill="currentColor"/><path d="M0 -14 8 10 0 6Z" fill="#c89d61"/></svg></div><div id="scale"><span id="unit"></span><div id="bar"></div></div>
-<div class="tools"><button id="out" aria-label="축소">−</button><button id="in" aria-label="확대">+</button><button id="top">위에서</button><button id="labels">표지</button><button id="reset">초기화</button></div><p hidden id="fallback">3D를 사용하려면 WebGL을 지원하는 브라우저에서 이 파일을 열어 주세요.</p></div>
+<div class="tools"><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><button id="out" aria-label="축소">−</button><button id="in" aria-label="확대">+</button><button id="top">위에서</button><button id="labels">표지</button><button id="reset">초기화</button></div><p hidden id="fallback">3D를 사용하려면 WebGL을 지원하는 브라우저에서 이 파일을 열어 주세요.</p></div>
 <aside aria-live="polite"><div class="eyebrow" id="era"></div><h2 id="title"></h2><p id="text"></p><div id="extra"></div><dl id="stats"></dl><p id="note"></p></aside></section>
 <div id="foot"><span>끌어 회전 · 두 손가락으로 이동과 확대 · 마우스 오른쪽으로 이동</span><a id="ref" target="_blank" rel="noopener">자료 보기 ↗</a></div>
 <section class="lower"><div><h3>본문이 알려 주는 범위</h3><p>마태복음 16:13은 가이사랴 빌립보 지방을, 마가복음 8:27은 그 마을들과 길을 말합니다. 베드로가 고백한 바로 그 자리가 이 동굴 앞이었다고 단정할 수 없습니다.</p><p>발굴팀은 동굴 앞 건축 활동의 시작을 1세기 후반으로 봅니다. 이 뜰을 예수님 당시의 광경이나 헤롯의 아우구스투스 신전으로 재현하지 않았습니다.</p></div><div id="graphic"></div></section>
@@ -123,7 +124,7 @@ box(tunnel,0,-.14,0,3.71,.28,3.56,'#8d6343');box(tunnel,0,-.023,0,.8,.046,3.54,'
 
 const list={
  land:['현대 지형 · 헤르몬 남서쪽','샘에서 폭포로','헤르몬 기슭에서 솟은 물이 골짜기를 따라 남서쪽으로 내려갑니다. 굵은 청록색 선이 바니아스 물길입니다.',['지형 범위|약 4.08 × 4.08 km','격자 고도 범위|212–1,004 m','지면 표본|74,529개 · 결측 없음'],'고도는 현대 지면 추정치입니다. 절벽·동굴의 생김새와 고대 수위는 이 격자로 알 수 없습니다.','현대 지형 · 높이 ×1',[0,435,0,-.28,.72,5280,4390],['고도색','위성색']],
- spring:['현대 지형 · 동굴 주변','동굴 앞과 샘은 구분됩니다','노란 표지는 동굴 앞 발굴구의 대표점입니다. 남쪽의 청록색 표지는 현대 샘이며, 이어지는 다섯 면은 현재 지도에 표시된 연못입니다.',['지형 격자|약 15 m','연못 윤곽|현대 지도 · 5곳','가는 금색 선|남북 단면 300 m'],'두 표지는 서로 다른 자료의 대표점입니다. 실제 동굴 입구와 샘의 정확한 이격 거리로 읽지 마세요.','등고선 10 m · 높이 ×1',[-40,373,27,-.47,.88,414,357],['단면선 표시','단면선 숨김']],
+ spring:['현대 지형 · 동굴 주변','동굴 앞과 샘은 구분됩니다','노란 표지는 동굴 앞 발굴구의 대표점입니다. 남쪽의 청록색 표지는 현대 샘이며, 이어지는 다섯 면은 현재 지도에 표시된 연못입니다.',['지형 격자|약 15 m','연못 윤곽|현대 지도 · 5곳','가는 금색 선|남북 단면 300 m'],'두 표지는 서로 다른 자료의 대표점입니다. 실제 동굴 입구와 샘의 정확한 이격 거리로 읽지 마세요.','등고선 10 m · 높이 ×1',[-40,373,27,-.47,.88,414,357],[]],
  court:['제4층 · 로마 시대 · 도 3','돌바닥 아래 숨은 물길','동굴 남쪽의 열린 뜰입니다. 청록색 띠는 바닥을 걷어 내지 않고 보여 주는 지하 수로 L99의 투영선입니다. 황토색은 북동쪽에 남은 포장 구역을 가리킵니다.',['뜰의 규모|11 × 22 m','L99 노출 길이|약 22 m','L101 포장석 한 장|0.78 × 0.78 m'],'밝은 바닥은 뜰의 범위를 보여 주는 설명용 면입니다. 동굴 쪽 수로 끝은 끊겼고 남쪽은 발굴구 밖으로 이어집니다.','로마기 뜰 · 독립 좌표',[0,-.28,0,.78,.93,26,25],['지하 수로 표시','투영선 숨김']],
  pool:['제4층 · 로마 시대 · 도 3, 6','수조와 두 갈래의 물길','회반죽을 바른 수조 L76입니다. L57은 북서쪽에서 남서 모서리 가까이 접근하고, L58은 수조 남쪽에서 이어집니다. 지하 수로 L99와는 별개입니다.',['수조 내부|1.5 × 3.1 m','깊이|0.6 m','기둥 받침 지름|0.4 m'],'짧은 물길은 조각으로만 남았습니다. 색은 유구를 구별하는 표시이며 물의 높이나 실제 물 색이 아닙니다.','로마기 수조 · 독립 좌표',[.41,-.05,-4.93,-.23,1.06,10.8,10.6],['수조와 물길','수조 확대']],
  tunnel:['제4층 · L99 · 도 3, 4','지붕까지 재면 1.6 m','돌로 양옆을 쌓고 박공지붕 모양으로 덮은 지하 수로입니다. 수직 부분 1 m와 그 위 지붕 부분 0.6 m를 구분해 보세요.',['내부 폭|0.8 m','수직 부분 깊이|1.0 m','지붕 포함 안높이|1.6 m'],'동굴에서 물을 빼 수위를 유지했을 가능성이 있습니다. 단면의 외벽 두께·돌 개수·덮인 흙의 높이는 예시입니다.','L99 단면 · 길이 일부만 표시',[0,.9,0,.35,.24,6.0,5.4],['정면 단면','비스듬히']],
@@ -148,14 +149,19 @@ function chart(){
  church:['한 자리에 두 시기','서쪽 W06과 동쪽 벽감 F는 재사용됐습니다. 비교를 켜면 로마기 수조와 수로의 개략 위치만 점선으로 나타납니다. 두 도면을 지적 측량처럼 일치시킨 결과는 아닙니다.']
  }[mode];$('graphic').innerHTML='<h3>'+exp[0]+'</h3><p>'+exp[1]+'</p>';return}
  const a=Array.from({length:21},(_,i)=>d[(146-i)*273+136]),min=Math.floor(Math.min(...a)/10)*10-10,max=Math.ceil(Math.max(...a)/10)*10,xx=i=>26+22*i,yy=v=>94-77*(v-min)/(max-min),path=a.map((v,i)=>xx(i)+','+yy(v)).join(' ');
- $('graphic').innerHTML='<h3>동굴 앞 일대의 남북 지형 단면</h3><svg class="profile" viewBox="0 0 493 121" aria-label="남쪽에서 북쪽으로 약 300미터 구간의 현대 지면 추정 단면"><path d="M26 94 L'+path+' L466 94Z" fill="#d4deca"/><polyline points="'+path+'" stroke="#255e52" stroke-width="2.2" fill="none"/><path d="M246 15V94" stroke="#a67230" stroke-dasharray="4 3"/><circle cx="246" cy="'+yy(a[10])+'" r="4.1" fill="#af7830"/><g fill="#2e5149" font-size="13"><text x="26" y="15">최고 약 '+Math.max(...a)+' m</text><text x="26" y="114">남 150 m</text><text x="246" y="114" text-anchor="middle">대표점 부근</text><text x="466" y="114" text-anchor="end">북 150 m</text><text x="246" y="15" text-anchor="middle">약 '+a[10]+' m</text></g></svg><p>현대 지면 추정값 21개를 연결했습니다. 높이를 강조한 단면이며, 발굴 도면의 표고가 아닙니다.</p>'
+ $('graphic').innerHTML='<h3>동굴 앞 일대의 남북 지형 단면 <small data-section-status hidden>지도 표시 꺼짐</small></h3><svg class="profile" viewBox="0 0 493 121" aria-label="남쪽에서 북쪽으로 약 300미터 구간의 현대 지면 추정 단면"><path d="M26 94 L'+path+' L466 94Z" fill="#d4deca"/><polyline points="'+path+'" stroke="#255e52" stroke-width="2.2" fill="none"/><path d="M246 15V94" stroke="#a67230" stroke-dasharray="4 3"/><circle cx="246" cy="'+yy(a[10])+'" r="4.1" fill="#af7830"/><g fill="#2e5149" font-size="13"><text x="26" y="15">최고 약 '+Math.max(...a)+' m</text><text x="26" y="114">남 150 m</text><text x="246" y="114" text-anchor="middle">대표점 부근</text><text x="466" y="114" text-anchor="end">북 150 m</text><text x="246" y="15" text-anchor="middle">약 '+a[10]+' m</text></g></svg><p>현대 지면 추정값 21개를 연결했습니다. 높이를 강조한 단면이며, 발굴 도면의 표고가 아닙니다.</p>'
+}
+const sectionToggle=AtlasSection.init(()=>{updateSection();draw()});
+function updateSection(){
+ trace.visible=sectionToggle.visible;
+ if(mode==='spring')$('stats').lastElementChild.hidden=!trace.visible;
 }
 function select(i){choice=i;for(const [n,b] of [...$('extra').children].entries())b.setAttribute('aria-pressed',n===i);
- if(mode==='land'){tmesh.material=i?sat:shade;$('cap').textContent=i?'위성색 · 높이 ×1':'등고선 50 m · 높이 ×1'}if(mode==='spring')trace.visible=!i;if(mode==='court')xray.visible=!i;if(mode==='church')matches.visible=!!i;
- if(mode==='spring')$('text').textContent=i?'연못은 현대 지도의 윤곽을 따라 표시했습니다. 등고선이 좁아지는 동굴 북쪽 경사와 샘 주변의 완만한 땅을 비교하세요.':list.spring[2];if(mode==='pool'){if(i){focus.set(0,-.05,pz);zoom=1.72}else{focus.set(...list.pool[6].slice(0,3));zoom=1}}
+ if(mode==='land'){tmesh.material=i?sat:shade;$('cap').textContent=i?'위성색 · 높이 ×1':'등고선 50 m · 높이 ×1'}if(mode==='court')xray.visible=!i;if(mode==='church')matches.visible=!!i;
+ if(mode==='pool'){if(i){focus.set(0,-.05,pz);zoom=1.72}else{focus.set(...list.pool[6].slice(0,3));zoom=1}}
  if(mode==='tunnel'){az=i?.47:0;el=i?.32:0;zoom=i?1:1.12}
  if(mode==='court')$('text').textContent=i?'수로는 메운 흙과 석회암 포장 아래에 있어 바닥에서는 보이지 않았습니다. 북동쪽에는 실제 포장석 일부가 남았습니다.':list.court[2]
- if(mode==='spring')$('stats').lastElementChild.innerHTML=i?'<dt>단면선</dt><dd>숨김</dd>':'<dt>가는 금색 선</dt><dd>남북 단면 300 m</dd>';if(mode==='church')$('text').textContent=i?'점선은 제4층 수조와 지하 수로의 대략적인 위치입니다. 5세기의 회중이 바닥에서 이 선들을 볼 수 있었다는 뜻이 아닙니다.':list.church[2]
+ if(mode==='church')$('text').textContent=i?'점선은 제4층 수조와 지하 수로의 대략적인 위치입니다. 5세기의 회중이 바닥에서 이 선들을 볼 수 있었다는 뜻이 아닙니다.':list.church[2]
  draw()
 }
 function go(m){mode=m;isGeo=['land','spring'].includes(m);let [era,title,text,stats,note,cap,view,options]=list[m];state={era,title,text,stats,note,cap,view,options};
@@ -167,7 +173,9 @@ function go(m){mode=m;isGeo=['land','spring'].includes(m);let [era,title,text,st
  $('extra').innerHTML='';options.forEach((label,i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>select(i);$('extra').append(b)});
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',m===b.dataset.mode));
  $('ref').href=isGeo?park:iaa;$('ref').textContent=isGeo?'공원 안내도 ↗':'발굴 보고서 ↗';
- chart();focus.set(...view.slice(0,3));az=view[3];el=view[4];zoom=1;select(m==='tunnel'?1:0)
+ chart();sectionToggle.enter(true,m==='spring');
+ updateSection();
+ focus.set(...view.slice(0,3));az=view[3];el=view[4];zoom=1;select(m==='tunnel'?1:0)
 }
 function project(x,y,z){let p=new V(x,y,z).project(cam);return [(p.x+1)*W/2,(1-p.y)*H/2]}
 function annotate(){

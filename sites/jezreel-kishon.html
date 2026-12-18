@@ -34,7 +34,6 @@ nav{margin:10px 0;justify-content:space-between;flex-wrap:wrap}
 #floodLegend{color:#f0dbc0}
 body.muddy .riverKey{background:#9b732e;border-color:#c1a46b}
 #floodLegend .chip{border:1px solid #bdccc8}
-body[data-view="flood"] .cutLegend{display:none}
 body[data-view="flood"] aside{padding-block:12px;gap:8px} body[data-view="flood"] :is(.legend,figure){padding-top:7px}body[data-view="flood"] .legend p{margin-bottom:2px} @media(min-width:901px){body[data-view="flood"] .stats b{font-size:16px}body[data-view="flood"] .legend{font-size:12px}}
 body[data-view="flood"] figure svg{max-height:112px;margin:4px auto}
 @media(max-width:900px){
@@ -137,13 +136,14 @@ footer a{color:#ecd095}
 </style>
 <link rel="stylesheet" href="./figures.css">
 <script src="./figures.js"></script>
+<script src="./section-toggle.js"></script>
 </head>
 <body>
 <main>
 <header><div class="eyebrow">섭바이블 · 사사기 4–5장 · 드보라와 바락</div><h1>이스르엘 평야<span class="title-middle-dot">·</span>기손강 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">개관</a><a href="#plain">38 평야</a><a href="#ground">39 저지대</a><a href="#kishon">40 기손강</a><a href="#compare">41 다볼산</a></div>
- <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">철병거(추정)</label><a href="#flood">범람 시점</a><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button>
+ <div class="castTools"><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off"> 단면</label><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">철병거(추정)</label><a href="#flood">범람 시점</a><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button>
   <div class="weather" role="group" aria-label="폭우 뒤 기손강 범람 재생">
    <button id="play">평소 → 폭우 뒤 범람</button><button id="rewind">되감기</button>
    <input id="seek" type="range" min="0" max="9000" step="10" value="0" aria-label="기손강 범람 단계 이동" aria-valuetext="① 평소">
@@ -167,7 +167,7 @@ footer a{color:#ecd095}
  <section class="legend" aria-label="범례">
   <small class="figureKey" hidden></small>
   <p id="floodLegend" hidden><i class="chip" style="background:#b58649"></i>진흙　<i class="chip" style="background:#9b732e"></i>흙탕물<br>추정 범위 · 현대 지형 기준 · 고대 범람 기록 없음 · 삿 4:13, 5:4, 5:19–21</p>
-  <p class="cutLegend"><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
+  <p class="section-legend"><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p><i class="chip riverKey"></i>기손강(현대 물길)</p>
   <p><i class="chip flat"></i>낮고 평탄한 땅(현대 격자 기준) — 비가 오면 물이 빠지기 더딘 곳으로 해석</p>
   <small>경사 2° 미만 · 고도 80 m 미만 · 등고선 간격 50 m</small>
@@ -175,7 +175,7 @@ footer a{color:#ecd095}
   <small>시스라가 모인 곳과 싸운 정확한 자리는 알 수 없습니다.</small>
  </section>
  <figure>
-  <figcaption><strong>므깃도–다볼 단면</strong><span>직선 · 세로 16배</span></figcaption>
+  <figcaption><strong>므깃도–다볼 단면 <small data-section-status hidden>지도 표시 꺼짐</small></strong><span>직선 · 세로 16배</span></figcaption>
   <svg id="chart" viewBox="0 0 320 165" role="img" aria-label="므깃도에서 다볼산까지의 직선 고도 단면"></svg>
   <div class="stats"></div>
  </figure>
@@ -396,17 +396,19 @@ function project(v){
 const figures=atlasFigures(host,project,overlay,cam,land,[
  [0,'chariot-dry','달리는 철병거',point([35.24375,32.55625]),60,6]
 ]);
+const sectionToggle=AtlasSection.init(()=>draw());
 function overlay(){
  let svg='';
+ $('.section-legend').hidden=!sectionToggle.visible;
  const busy=[[W-62,0,W,62],[0,0,105,42],[0,H-54,122,H]];
  figures.layout(busy,W,H);
  if(W>600)busy.push([W-248,H-50,W,H]);
  // As in the gorge view, project a translucent cut below the section.
- const visible=section.filter(p=>{const [x,y,z]=project(p);return Math.abs(z)<1&&x>-80&&x<W+80&&y>-100&&y<H+100});
- if(view!=='flood'&&visible.length>1){
+ const visible=sectionToggle.visible?section.filter(p=>{const [x,y,z]=project(p);return Math.abs(z)<1&&x>-80&&x<W+80&&y>-100&&y<H+100}):[];
+ if(visible.length>1){
   const top=visible.map(project),bottom=visible.map(p=>project(new T.Vector3(p.x,-320,p.z)));
   const coords=pts=>pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
-  svg+='<polygon points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".42" stroke="#e3fafb" stroke-width="1.2"/>';
+  svg+='<polygon data-section-plane points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".42" stroke="#e3fafb" stroke-width="1.2"/>';
   svg+='<polyline points="'+coords(top)+'" fill="none" stroke="#213e43" stroke-width="3"/><polyline points="'+coords(top)+'" fill="none" stroke="#c5f8ff" stroke-width="1.8"/>';
  }
  const aim=view==='kishon'?.46:.35;
@@ -576,6 +578,7 @@ function openView(){
  const hash=location.hash.slice(1),params=new URLSearchParams(hash),id=params.get('view')||hash.split('&')[0];
  view=Object.hasOwn(sceneViews,id)?id:'overview';
  document.body.dataset.view=view;
+ sectionToggle.enter(view==='plain'||view==='compare');
  figures.open(params);
  weather(0,false);pause();
  for(const key of ['ref','title','lead','body'])$('#'+key).textContent=sceneViews[view][key];

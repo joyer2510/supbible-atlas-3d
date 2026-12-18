@@ -120,13 +120,14 @@ footer a{color:#ecd095;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="./figures.css">
 <script src="./figures.js"></script>
+<script src="./section-toggle.js"></script>
 </head>
 <body>
 <main>
 <header><div class="eyebrow">섭바이블 · 사무엘상 17장 · 다윗과 골리앗</div><h1>엘라 골짜기 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">개관</a><a href="#valley">44 · 큰 골짜기</a><a href="#brook">44 · 작은 물길</a></div>
- <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">두 진영</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">다윗·골리앗</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 17:1–3, 40, 49 · 물길 시점에서 가까이 보기</small></div>
+ <div class="castTools"><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off"> 단면</label><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">두 진영</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">다윗·골리앗</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 17:1–3, 40, 49 · 물길 시점에서 가까이 보기</small></div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
@@ -143,7 +144,7 @@ footer a{color:#ecd095;white-space:nowrap}
  <section class="legend" aria-label="범례">
   <small class="figureKey" hidden></small>
   <p class="campKey"><span><i class="figureDot" data-side="israel"></i>사울 진영(넓은 쪽)·다윗</span> <span><i class="figureDot" data-side="opponent"></i>블레셋 진영(좁은 쪽)·골리앗</span></p>
-  <p><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
+  <p class="section-legend"><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p><i class="chip riverKey"></i>엘라 시내(현대 물길) · 선 굵기는 표시용</p>
   <p><i class="chip flat"></i>평평한 골짜기 바닥(현대 격자 기준)</p>
   <small>경사 2° 미만 · 고도 275 m 미만 · 등고선 간격 50 m</small>
@@ -151,7 +152,7 @@ footer a{color:#ecd095;white-space:nowrap}
   <small>진영 위치: 강사 표시 기준(추정)</small>
  </section>
  <figure>
-  <figcaption><strong>골짜기 남북 단면</strong><span>직선 · 세로 4배</span></figcaption>
+  <figcaption><strong>골짜기 남북 단면 <small data-section-status hidden>지도 표시 꺼짐</small></strong><span>직선 · 세로 4배</span></figcaption>
   <svg id="chart" viewBox="0 0 320 165" role="img" aria-label="북쪽 능선에서 물길을 지나 소고 쪽 남쪽 능선으로 이어지는 고도 단면"></svg>
   <div class="stats"></div>
  </figure>
@@ -418,17 +419,19 @@ function layoutCastLabels(busy){
  }
  return leaders;
 }
+const sectionToggle=AtlasSection.init(()=>draw());
 function overlay(){
  let svg='';
+ $('.section-legend').hidden=!sectionToggle.visible;
  const busy=[[W-62,0,W,62],[0,0,105,42],[0,H-54,122,H]];
  figures.layout(busy,W,H);
  if(W>600)busy.push([W-248,H-50,W,H]);
  // As in the gorge view, project a translucent cut below the section.
- const visible=section.filter(p=>{const [x,y,z]=project(p);return Math.abs(z)<1&&x>-80&&x<W+80&&y>-100&&y<H+100});
+ const visible=sectionToggle.visible?section.filter(p=>{const [x,y,z]=project(p);return Math.abs(z)<1&&x>-80&&x<W+80&&y>-100&&y<H+100}):[];
  if(visible.length>1){
   const top=visible.map(project),bottom=visible.map(p=>project(new T.Vector3(p.x,196,p.z)));
   const coords=pts=>pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
-  svg+='<polygon points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".42" stroke="#e3fafb" stroke-width="1.2"/>';
+  svg+='<polygon data-section-plane points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".42" stroke="#e3fafb" stroke-width="1.2"/>';
   svg+='<polyline points="'+coords(top)+'" fill="none" stroke="#213e43" stroke-width="3"/><polyline points="'+coords(top)+'" fill="none" stroke="#c5f8ff" stroke-width="1.8"/>';
  }
  const aim=view==='overview'?.30:.49;
@@ -493,6 +496,7 @@ function openView(){
  const hash=location.hash.slice(1),params=new URLSearchParams(hash),id=params.get('view')||hash.split('&')[0];
  view=Object.hasOwn(sceneViews,id)?id:'overview';
  document.body.dataset.view=view;
+ sectionToggle.enter(view==='valley');
  figures.open(params);
  for(const key of ['ref','title','lead','body'])$('#'+key).textContent=sceneViews[view][key];
  for(const a of document.querySelectorAll('nav a')){
