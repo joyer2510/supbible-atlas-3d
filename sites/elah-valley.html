@@ -40,6 +40,9 @@ input{accent-color:#ead09b;width:17px;height:17px;margin:0}
 .label,.north,.scale,.help{position:absolute;border-radius:5px;background:#172a2deb;color:#fff2db;line-height:1.35;padding:5px 8px;font-size:12px}
 .label{white-space:nowrap;text-align:center;border:1px solid #afc8c38a;font-weight:750;font-size:15px;background:#1a3033f5}
 .label small{display:block;font-size:12px;font-weight:500;color:#cddcd8}
+.castLabel[data-side]{border-color:var(--dot)}
+.castLabel.area{border-style:dashed}
+.castLabel.person{padding:3px 6px;font-size:12px}
 .label.qeiyafa small{font-size:11px}@media(max-width:600px){.label.qeiyafa small{max-width:125px;white-space:normal;text-wrap:balance}}
 .label.river{padding:3px 6px;border-color:#a8e4ed;color:#c6f7ff;font-size:13px}
 .north{top:12px;right:12px;border:1px solid #afc8c38a;border-radius:50%;width:46px;height:46px;text-align:center;display:grid;place-items:center;padding:4px;font-size:11px;font-weight:750}
@@ -338,12 +341,83 @@ function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
-const figures=atlasFigures(host,project,overlay,cam,land,[
+const cast=[
  [0,'israel-army','이스라엘(사울) 진영',point([34.94653,31.69647]),6.5,1.7],
  [0,'philistine-army','블레셋 진영',point([34.94320,31.68789]),6.5,1.7],
  [1,'david-ella','다윗',point([34.94323,31.69194]),6.5,1.7,[3,1]],
  [1,'goliath','골리앗',point([34.94300,31.69180]),10.4,2.9,[2,-1]]
-]);
+];
+const figures=atlasFigures(host,project,overlay,cam,land,cast);
+const castInputs=[...document.querySelectorAll('[data-cast]')];
+const campLabels=cast.slice(0,2).map(([, ,name,anchor],index)=>{
+ const tag=label(name+' (추정)','',anchor,'castLabel camp');
+ tag.el.dataset.side=index===0?'israel':'opponent';
+ return tag;
+});
+// This anchor positions the text over the southern slope; no site marker is drawn.
+const areaLabel=label('에베스담밈 (추정)','삼상 17:1 · 소고와 아세가 사이',
+ point([34.9460,31.6865]),'castLabel area');
+const personLabels=cast.slice(2).map(([, ,name,anchor],index)=>{
+ const tag=label(name,'',anchor,'castLabel person');
+ tag.el.dataset.side=index===0?'israel':'opponent';
+ return tag;
+});
+const pairLabel=label('다윗 · 골리앗','',null,'castLabel person');
+
+function layoutCastLabels(busy){
+ for(const {el} of [...campLabels,areaLabel,...personLabels,pairLabel])el.hidden=true;
+ const inScene=([x,y,z])=>Math.abs(z)<1&&x>=0&&x<=W&&y>=0&&y<=H;
+ const tags=[];
+ if(castInputs[0].checked){
+  for(const tag of [...campLabels,areaLabel]){
+   const anchor=project(tag.anchor);
+   if(inScene(anchor))tags.push([tag,anchor]);
+  }
+ }
+ if(castInputs[1].checked){
+  const actual=$('#actualSize').getAttribute('aria-pressed')==='true';
+  const people=personLabels.map((tag,i)=>{
+   const height=cast[i+2][actual?5:4];
+   const head=tag.anchor.clone();
+   head.y+=height/mult;
+   return [tag,project(head)];
+  }).filter(([tag,head])=>inScene(project(tag.anchor))&&inScene(head));
+  if(people.length===2&&Math.hypot(people[0][1][0]-people[1][1][0],people[0][1][1]-people[1][1][1])<26){
+   const [[,[x,y]],[,[u,v]]]=people;
+   tags.unshift([pairLabel,[(x+u)/2,Math.min(y,v)]]);
+  }else tags.unshift(...people);
+ }
+ let leaders='';
+ for(const [tag,[x,y]] of tags){
+  const {el}=tag;
+  el.hidden=false;
+  const w=el.offsetWidth,h=el.offsetHeight;
+  let best=null;
+  // Try the anchor and the edges of occupied rectangles, with room for a leader.
+  const lefts=[x-w/2,x-w-9,x+9,...busy.flatMap(([l,,r])=>[l-w-6,r+6])];
+  const tops=[y-h-9,y+9,...busy.flatMap(([,t,,b])=>[t-h-6,b+6])];
+  for(const left of lefts){
+   for(const top of tops){
+    const l=clip(left,6,W-w-6),t=clip(top,5,H-h-5);
+    if(busy.some(([a,b,c,d])=>l<c+5&&l+w>a-5&&t<d+5&&t+h>b-5))continue;
+    const above=t+h<=y;
+    const score=Math.hypot(l+w/2-x,above?t+h+9-y:t-9-y)+(above?0:16);
+    if(!best||score<best.score)best={l,t,score};
+   }
+  }
+  if(!best){el.hidden=true;continue}
+  const {l,t}=best;
+  el.style.left=l+'px';el.style.top=t+'px';
+  busy.push([l,t,l+w,t+h]);
+  if(tag!==areaLabel){
+   const color=el.dataset.side==='israel'?'#51e1d2':el.dataset.side==='opponent'?'#ff8963':'#ffe2a4';
+   const endX=clip(x,l,l+w),endY=clip(y,t,t+h);
+   const path='M'+x+' '+y+'L'+endX+' '+endY;
+   leaders+='<path d="'+path+'" stroke="#142d31" stroke-width="3"/><path d="'+path+'" stroke="'+color+'" stroke-width="1.5"/>';
+  }
+ }
+ return leaders;
+}
 function overlay(){
  let svg='';
  const busy=[[W-62,0,W,62],[0,0,105,42],[0,H-54,122,H]];
@@ -393,7 +467,7 @@ function overlay(){
   }
   el.hidden=!placed;
  }
- $('#overlay').innerHTML=svg;
+ $('#overlay').innerHTML=svg+layoutCastLabels(busy);
  $('.north svg').style.transform='rotate('+ang+'rad)';
  const ppm=H/(2*dist*Math.tan(cam.fov*Math.PI/360));
  const m=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(v=>v*ppm<=90).at(-1)||1;
