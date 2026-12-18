@@ -7,6 +7,7 @@ nav{column-gap:9px;row-gap:6px;margin-bottom:12px}nav>.views,nav>.controls{displ
 <link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
 <script src="./section-toggle.js"></script>
+<script src="../shared/supbible-bar.js" defer></script>
 </head><body><main>
 <header><div class="overline">SUP BIBLE · 예루살렘 · 현존 성묘교회</div><h1>성묘교회 실측 평면과 종단면</h1><p>현존 교회를 위와 옆에서 살펴보고, 무덤을 감싸는 예배당과 십자가 발견 전승이 있는 지하 동굴을 확대해 보세요.</p></header>
 <nav aria-label="보기 전환"><div class="views"><button type="button" data-mode="ground" aria-pressed="true">지상층 입체</button><button type="button" data-mode="plan" aria-pressed="false">전체 배치</button><button type="button" data-mode="edicule" aria-pressed="false">묘소 예배당</button><button type="button" data-mode="lower" aria-pressed="false">지하 높이</button><button type="button" data-mode="cave" aria-pressed="false">지하 상세</button><button type="button" data-mode="section" aria-pressed="false">돔 종단면</button></div><div class="controls"><button id="zoomIn" type="button" aria-label="확대">＋</button><button id="zoomOut" type="button" aria-label="축소">−</button><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><button id="reset" type="button">초기화</button></div></nav>
