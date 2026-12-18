@@ -39,6 +39,13 @@ input{accent-color:#ead09b;width:17px;height:17px;margin:0}
 .label,.north,.scale,.help{position:absolute;border-radius:5px;background:#172a2deb;color:#fff2db;line-height:1.35;padding:5px 8px;font-size:12px}
 .label{white-space:nowrap;text-align:center;border:1px solid #afc8c38a;font-weight:750;font-size:15px;background:#1a3033f5}
 .label small{display:block;font-size:12px;font-weight:500;color:#cddcd8}
+.castLabel[data-side]{border-color:var(--dot)}
+.castLabel.person{padding:3px 6px;font-size:12px}
+button.castLabel{pointer-events:auto;min-height:24px}
+button.castLabel:hover,button.castLabel:focus-visible{text-decoration:underline}
+.castLabel.route{border-style:dashed}
+#scene .locator{position:absolute;transform:translate(-50%,-50%);margin:0;pointer-events:none}
+button.castLabel[hidden],#scene .locator[hidden]{display:none}
 .label.rock{border-color:#f4ce85;color:#ffdfa2}
 .label.end{padding:3px 6px;border-color:#a8e4ed;color:#c6f7ff;font-size:13px}
 .north{top:12px;right:12px;border:1px solid #afc8c38a;border-radius:50%;width:46px;height:46px;text-align:center;display:grid;place-items:center;padding:4px;font-size:11px;font-weight:750}
@@ -118,7 +125,7 @@ footer a{color:#ecd095}
 <header><div class="eyebrow">섭바이블 · 사무엘상 14장</div><h1>믹마스–게바 협곡 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">전체 개관</a><a href="#gorge">34 협곡</a><a href="#rocks">35 두 바위</a><a href="#salvation">36 구원</a></div>
- <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">블레셋 군사</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">요나단·무기 든 자</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 14:6–13 · 구원 시점에서 가까이 보기</small></div>
+ <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">블레셋 군사</label><label><input type="checkbox" autocomplete="off" data-cast="1" aria-controls="scene">요나단·무기 든 자</label><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button><small>삼상 14:6–13 · 이름표를 누르면 가까이 보기</small></div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
 </nav>
 <div class="layout">
@@ -197,7 +204,7 @@ const sceneViews={
  rocks:{t:[320,65,120],a:1.20,p:.48,d:1040,portrait:{d:1090,p:.59},
   ref:'35 · 삼상 14:4–5',title:'바위의 이빨 · 셴 하셀라',lead:'한 바위는 북쪽 믹마스 앞에, 다른 바위는 남쪽 게바 앞에 있었습니다.',body:'두 띠는 협곡 양쪽에서 경사가 급한 구간을 골라 표시한 추정입니다. 어느 쪽이 보세스와 세네인지는 단정하지 않습니다. 강의 사진의 두 화살표는 강사가 보세스·세네로 임의 표시한 것입니다(추정).'},
  salvation:{t:[-55,64,-130],a:.58,fov:77,portrait:{fov:81},
-  ref:'36 · 삼상 14:6, 13, 23',title:'여호와의 구원',lead:'고백(6절) → 손발로 올라감(13절) → 여호와의 구원(23절)',body:'골짜기 바닥에서 북쪽 능선까지 고도차는 약 '+northHeight+' m입니다. 정확한 이동 경로는 표시하지 않습니다.'}
+  ref:'36 · 삼상 14:6, 13, 23',title:'여호와의 구원',lead:'고백(6절) → 손발로 올라감(13절) → 여호와의 구원(23절)',body:'골짜기 바닥에서 북쪽 능선까지 고도차는 약 '+northHeight+' m입니다. 요나단·무기 든 자를 켜면 추정 경로가 점선으로 표시됩니다. 이름표를 누르면 가까이 볼 수 있습니다.'}
 };
 let view,frame,ang,elev,dist,mult,W,H;
 const target=new T.Vector3(),scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.8,15500);
@@ -253,17 +260,29 @@ for(let k=0;k<mask.length;k++)if(selected[k]>0){
 }
 for(const [key,data] of Object.entries({slope:slopes,shade,band:mask}))mesh.setAttribute(key,new T.BufferAttribute(data,1));
 const material=new T.ShaderMaterial({
- side:T.DoubleSide, uniforms:{showBands:{value:false}},
+ side:T.DoubleSide, uniforms:{showBands:{value:false},trail:{value:new T.Vector4()},steps:{value:new T.Vector3()}},
  vertexShader:`
  attribute float slope,shade,band;
  varying vec4 terrain;
+ varying vec2 groundXZ;
  void main(){
+  groundXZ=position.xz;
   terrain=vec4(position.y+452.,slope,shade,band);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
  }`,
  fragmentShader:`
  varying vec4 terrain;
+ varying vec2 groundXZ;
  uniform bool showBands;
+ uniform vec4 trail;
+ uniform vec3 steps;
+ // Close-up rock grain is illustrative shading only. Do not displace the DEM.
+ float grain(vec2 p){
+  vec2 cell=floor(p),f=fract(p);
+  f=f*f*(3.-2.*f);
+  vec4 n=fract(sin(dot(cell,vec2(17.,59.))+vec4(0.,17.,59.,76.))*4375.);
+  return mix(mix(n.x,n.y,f.x),mix(n.z,n.w,f.x),f.y);
+ }
  void main(){
   float h=terrain.x;
   vec3 c=mix(vec3(.32,.43,.40),vec3(.65,.60,.45),smoothstep(350.,540.,h));
@@ -277,12 +296,26 @@ const material=new T.ShaderMaterial({
    c=mix(c,vec3(.96,.60,.18),.55);
    if(terrain.w<max(.10,fwidth(terrain.w)*1.6))c=vec3(1.,.88,.58);
   }
+  // Draw directly on the terrain so a ridge occludes the ascent as well.
+  float pixel=max(length(vec2(dFdx(groundXZ.x),dFdy(groundXZ.x))),.0001);
+  float offset=abs(groundXZ.x-trail.x)/pixel;
+  if(trail.w>0. && pixel<.4 && terrain.y>=30.){
+   vec2 p=vec2(groundXZ.x,terrain.x*2.5);
+   float g=grain(p*.4)+.5*grain(p*1.5)+.25*grain(p*4.);
+   c*=1.+(1.-smoothstep(.07,.4,pixel))*(.26*(g-.875)+.085*(grain(p*8.)-.5));
+  }
+  float gap=min(abs(groundXZ.y-steps.x),abs(groundXZ.y-steps.y));
+  if(trail.w>0. && gap>steps.z && groundXZ.y>=trail.y && groundXZ.y<=trail.z &&
+     mod(groundXZ.y-trail.y,trail.w)<trail.w*.55){
+   c=mix(c,vec3(.08,.18,.19),1.-smoothstep(1.35,2.15,offset));
+   c=mix(c,vec3(.45,1.,.92),1.-smoothstep(.5,1.25,offset));
+  }
   gl_FragColor=vec4(c,1.);
  }`
 });
 const land=new T.Mesh(mesh,material);scene.add(land);
 function label(name,sub,anchor,kind){
- const el=document.createElement('div');
+ const el=document.createElement(kind==='castLabel person'?'button':'div');
  el.className='label '+kind;el.innerHTML=name+(sub?'<small>'+sub+'</small>':'');
  host.append(el);return {el,anchor,kind};
 }
@@ -294,18 +327,172 @@ function project(v){
  const q=v.clone();q.y*=mult;q.project(cam);
  return [(q.x+1)*W/2,(1-q.y)*H/2,q.z];
 }
-const figures=atlasFigures(host,project,overlay,cam,land,[
- [0,'philistine-soldiers','블레셋 군사',point(209,147),13,1.7],
- [1,'jonathan-climbing','요나단',point(218,155),13,1.7],
- [1,'armor-bearer-climbing','무기 든 자',point(209,157),13,1.7]
+// A single illustrative ascent on the north wall, east of the A–B section.
+// Sample the same two triangles per cell as PlaneGeometry (not bilinear DEM heights).
+function surface(x,z){
+ const i=x/dx+211.2,j=z/dz+165,k=Math.floor(j)*cols+Math.floor(i);
+ const u=i%1,v=j%1;
+ return (u+v<=1?h[k]*(1-u-v)+h[k+1]*u+h[k+cols]*v:
+  h[k+cols+1]*(u+v-1)+h[k+1]*(1-v)+h[k+cols]*(1-u))-base;
+}
+const trailX=X(213.5);
+function onTrail(j){
+ const z=Z(j);
+ return new T.Vector3(trailX,surface(trailX,z),z);
+}
+const camp=onTrail(149),floorPoint=onTrail(165);
+const inputs=[...document.querySelectorAll('[data-cast]')];
+const figures=atlasFigures(host,project,draw,cam,land,[
+ [0,'philistine-soldiers','블레셋 군사',camp,13,1.7]
 ]);
+const campTag=label('블레셋 진영(추정)','삼상 14:11–12 · 믹마스 쪽 수비대',camp,'castLabel camp');
+campTag.el.dataset.side='opponent';
+const pairTag=label('요나단·무기 든 자','',onTrail(157),'castLabel person');
+const pathTag=label('오른 길(추정)','',onTrail(162),'castLabel person route');
+const loader=new T.TextureLoader();
+function climber(name,file,j,lean){
+ const anchor=onTrail(j);
+ const tag=label(name,'',anchor,'castLabel person');
+ const dot=document.createElement('span');
+ dot.className='figureDot locator';
+ dot.dataset.side='israel';host.append(dot);
+ const map=loader.load('./media/figures/'+file+'.webp',()=>draw());
+ map.colorSpace=T.SRGBColorSpace;
+ const plane=new T.Mesh(new T.PlaneGeometry(1,1,12,24),
+  new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.FrontSide}));
+ scene.add(plane);
+ // Align the raised hand and trailing foot with the steepest ascent.
+ // The transverse axis follows a contour. Both axes have unit world length.
+ function fit(height){
+  const {x,z}=anchor;
+  const gx=(surface(x+1,z)-surface(x-1,z))*mult/2;
+  const gz=(surface(x,z+1)-surface(x,z-1))*mult/2;
+  const grade=Math.hypot(gx,gz);
+  const up=new T.Vector3(gx,grade*grade,gz).normalize();
+  const across=new T.Vector3(-gz,0,gx).normalize();
+  const {uv,position}=plane.geometry.attributes;
+  const width=height*map.image.width/map.image.height;
+  for(let i=0;i<uv.count;i++){
+   const u=(uv.getX(i)-.5)*width,v=(uv.getY(i)-.5)*height;
+   const p=anchor.clone().addScaledVector(up,v*Math.cos(lean)-u*Math.sin(lean))
+    .addScaledVector(across,u*Math.cos(lean)+v*Math.sin(lean));
+   // Small depth clearance, also at true scale. The back is culled by WebGL.
+   position.setXYZ(i,p.x,surface(p.x,p.z)*mult+.015,p.z);
+  }
+  position.needsUpdate=true;
+  plane.geometry.computeBoundingSphere();
+ }
+ let lastFit='';
+ function update(height){
+  plane.visible=inputs[1].checked&&!!map.image;
+  if(!plane.visible)return;
+  const key=height+'/'+mult;
+  if(key!==lastFit){fit(height);lastFit=key}
+ }
+ return {tag,dot,plane,update};
+}
+const climbers=[climber('요나단','jonathan-climbing',155.5,.27),
+ climber('무기 든 자','armor-bearer-climbing',158.5,.41)];
+for(const tag of [pairTag,pathTag,...climbers.map(c=>c.tag)])tag.el.dataset.side='israel';
+for(const {el,anchor} of [pairTag,...climbers.map(c=>c.tag)]){
+ el.title=el.textContent+' 가까이 보기';
+ el.onclick=()=>{
+  target.copy(anchor);
+  ang=-.72;elev=.48;dist=el===pairTag.el?155:48;
+  cam.fov=36;cam.updateProjectionMatrix();draw();
+ };
+}
+function worldSize(){return $('#actualSize').getAttribute('aria-pressed')==='true'?1.7:13}
+function updateClimb(){
+ const height=worldSize();
+ for(const c of climbers)c.update(height);
+ const run=height/Math.hypot(1,mult*(onTrail(155).y-onTrail(156).y)/dz);
+ material.uniforms.steps.value.set(climbers[0].tag.anchor.z,climbers[1].tag.anchor.z,run*.62);
+ material.uniforms.trail.value.set(trailX,camp.z,floorPoint.z,
+  inputs[1].checked?clip(dist/H*2*Math.tan(cam.fov*Math.PI/360)*8,.45,26):0);
+}
+function inFrame([x,y,z]){
+ return Math.abs(z)<1&&x>=0&&x<=W&&y>=0&&y<=H;
+}
+function climbLabels(busy){
+ const tags=[];
+ for(const tag of [campTag,pairTag,pathTag,...climbers.map(c=>c.tag)])tag.el.hidden=true;
+ const people=[];
+ for(const person of climbers){
+  const {tag,dot,plane}=person;
+  person.bounds=null;
+  dot.hidden=true;
+  const p=project(tag.anchor);
+  if(!plane.visible||!inFrame(p))continue;
+  const [x,y]=p;
+  const depth=-tag.anchor.clone().applyMatrix4(land.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z;
+  const size=worldSize()*H*cam.projectionMatrix.elements[5]/(2*depth);
+  if(size<24){
+   dot.hidden=false;dot.style.left=x+'px';dot.style.top=y+'px';
+   busy.push([x-5,y-5,x+5,y+5]);
+  }else{
+   const box=new T.Box2();
+   const pos=plane.geometry.attributes.position;
+   for(let i=0;i<pos.count;i++){
+    const q=new T.Vector3().fromBufferAttribute(pos,i).project(cam);
+    box.expandByPoint(new T.Vector2((q.x+1)*W/2,(1-q.y)*H/2));
+   }
+   person.bounds=box;
+   busy.push([box.min.x,box.min.y,box.max.x,box.max.y]);
+  }
+  people.push([tag,p]);
+ }
+ const distant=people.length===2&&Math.hypot(people[0][1][0]-people[1][1][0],
+  people[0][1][1]-people[1][1][1])<26;
+ if(distant&&(!['rocks','salvation'].includes(view)||dist>1500))tags.push([pairTag,project(pairTag.anchor)]);
+ else tags.push(...people);
+ if(inputs[0].checked&&inFrame(project(camp)))tags.unshift([campTag,project(camp)]);
+ if(inputs[1].checked){
+  const path=[162,161,160,157,153,154,156.5,159,158,164,155].map(j=>project(onTrail(j)))
+   .find(p=>inFrame(p)&&!busy.some(([l,t,r,b])=>p[0]>=l&&p[0]<=r&&p[1]>=t&&p[1]<=b));
+  if(path)tags.push([pathTag,path]);
+ }
+ return tags;
+}
+// Use Elah's label style and search free space along existing label edges.
+function placeCast(tags,busy){
+ let lines='';
+ const route=inputs[1].checked?Array.from({length:33},(_,i)=>project(onTrail(149+i/2))).filter(inFrame):[];
+ for(const [tag,[x,y]] of tags){
+  const {el}=tag;el.hidden=false;
+  const w=el.offsetWidth,h=el.offsetHeight;
+  const lefts=[x-w/2,x-w-13,x+13,...busy.flatMap(([l,,r])=>[l-w-6,r+6])];
+  const tops=[y-h-12,y+12,y-h/2,y-h,...busy.flatMap(([,t,,b])=>[t-h-6,b+6])];
+  let best=null;
+  for(const left of lefts)for(const top of tops){
+   const l=clip(left,6,W-w-6),t=clip(top,5,H-h-5);
+   if(busy.some(([a,b,c,d])=>l<c+5&&l+w>a-5&&t<d+5&&t+h>b-5))continue;
+   const coversRoute=route.some(([u,v])=>u>l-3&&u<l+w+3&&v>t-3&&v<t+h+3);
+   const score=Math.hypot(l+w/2-x,t+h/2-y)+(tag===campTag&&t>y?68:0)+(coversRoute?95:0)
+    +(tag!==campTag&&Math.abs(l+w/2-x)<w/2+5?65:0);
+   if(!best||score<best.score)best={l,t,score};
+  }
+  if(!best){el.hidden=true;continue}
+  const {l,t}=best;
+  el.style.left=l+'px';el.style.top=t+'px';
+  busy.push([l,t,l+w,t+h]);
+  const color=tag===campTag?'#ff8963':'#51e1d2';
+  const box=climbers.find(c=>c.tag===tag)?.bounds;
+  const endX=clip(x,l,l+w),endY=clip(y,t,t+h);
+  const line='M'+(box?clip(endX,box.min.x,box.max.x):x)+' '+(box?clip(endY,box.min.y,box.max.y):y)+'L'+endX+' '+endY;
+  lines+='<path d="'+line+'" stroke="#142d31" stroke-width="3"/><path d="'+line+'" stroke="'+color+'" stroke-width="1.5"/>';
+ }
+ return lines;
+}
 function overlay(){
  let svg='';
- const busy=[[W-63,0,W,62],[0,H-59,136,H],[W-270,H-51,W,H]];
+ const busy=[[W-$('.north').offsetWidth-15,0,W,$('.north').offsetHeight+15],[0,H-59,136,H]];
+ if($('.help').offsetWidth)busy.push([W-270,H-51,W,H]);
  figures.layout(busy,W,H);
+ const tags=climbLabels(busy);
  // Project the vertical cut as a translucent overlay through the opaque terrain.
  const visible=section.filter(p=>project(p)[2]>-1 && project(p)[2]<1);
- if(visible.length>1){
+ if(visible.length>1&&(!inputs[1].checked||dist>100)){
   const top=visible.map(project),bottom=visible.map(p=>project(new T.Vector3(p.x,-22,p.z)));
   const coords=pts=>pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
   svg+='<polygon points="'+coords([...top,...bottom.reverse()])+'" fill="#bfeff4" fill-opacity=".35" stroke="#e3fafb" stroke-width=".9"/>';
@@ -321,6 +508,7 @@ function overlay(){
    busy.push([left-7,v,left+76,y]);
   }
  }
+ svg+=placeCast(tags,busy);
  for(const tag of [...towns,...rocks,...ends]){
   const {el,anchor,kind}=tag;
   const [x,y,z]=project(anchor);
@@ -356,7 +544,7 @@ function draw(){
  cam.position.set(Math.sin(ang)*Math.cos(elev),Math.sin(elev),Math.cos(ang)*Math.cos(elev)).multiplyScalar(dist).add(center);
  const ground=altitude(cam.position.x/dx+211.2,cam.position.z/dz+165);
  cam.position.y=Math.max(cam.position.y,(ground-base)*mult+5);
- cam.lookAt(center);renderer.render(scene,cam);overlay();
+ cam.lookAt(center);updateClimb();renderer.render(scene,cam);overlay();
 }
 function reset(){
  frame=W/H<1.12?{...sceneViews[view],...sceneViews[view].portrait}:sceneViews[view];
