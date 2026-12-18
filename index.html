@@ -20,6 +20,7 @@
   <button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button>
 </div>
 <section class="map" aria-label="회전 가능한 3D 지형도"><canvas id="terrain" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 축소"></canvas><svg id="sliceMap" aria-hidden="true"><polyline id="mapLineShadow"/><polyline id="mapLine"/><circle id="mapDot" r="6"/></svg><div id="tags"></div><div class="legend">표면 고도(m)<div class="bar"></div>−430　　　　　 +2800</div><div id="status" class="fail" hidden></div></section>
+<div style="margin-top:6px;font-size:12px;color:#e8d7a5">색: 분수령 동쪽·남쪽 건조 지대는 광야색(강수량 경계를 단순화)</div>
 <div class="controls"><label>높이 <select id="ex"><option value="1">실제 비율 ×1</option><option value="5">강조 ×5</option><option value="10" selected>강조 ×10</option><option value="18">강조 ×18</option></select></label><label><input id="labels" type="checkbox" checked> 지명</label><span>드래그 회전 · Shift+드래그 이동 · 휠/핀치 확대</span></div>
 <section class="card"><h2>지도와 함께 읽는 고도 단면</h2><div class="sliceTools"><button data-slice="north">북부 · 갈멜–요단</button><button data-slice="centre" class="active">중부 · 해안–예루살렘</button><button data-slice="south">남부 · 네게브–아라바</button><label><input type="checkbox" id="showSlice" checked> 지도에 단면선</label></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="서쪽에서 동쪽으로 보는 동서 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
 <footer>현대 표면고도(DSM) · 원본 약 30m · 전국 표시 간격 약 330m · 파란 수면은 깊이를 표시하지 않음 · 현대 경계선 및 고대 건물 없음 · <a href="https://registry.opendata.aws/copernicus-dem/">고도 원본 출처</a><br>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</footer></main>
@@ -72,13 +73,56 @@ shader(g.FRAGMENT_SHADER,'#version 300 es\nprecision mediump float; in vec3 colo
 g.linkProgram(pg);if(!g.getProgramParameter(pg,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pg));g.useProgram(pg);
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const bands=[[-475,[174,133,95]],[0,[210,190,142]],[200,[172,175,122]],[550,[147,159,111]],[900,[174,151,120]],[1600,[205,193,164]],[2600,[239,230,210]]];
-function palette(v){for(let a=1;a<bands.length;a++)if(v<=bands[a][0])return blend(bands[a-1][1],bands[a][1],Math.max(0,(v-bands[a-1][0])/(bands[a][0]-bands[a-1][0])));return bands.at(-1)[1];}
+// Same elevation stops and slope lighting, with ochre and limestone tones for dry land.
+const sand=[[173,135,97],[213,187,146],[206,175,130],[193,155,110],[202,169,128],[223,201,168],[239,230,210]];
+function palette(v,dry){
+ for(let a=1;a<bands.length;a++){
+  const [low,left]=bands[a-1],[high,right]=bands[a];
+  if(v>high)continue;
+  const t=Math.max(0,(v-low)/(high-low)),base=blend(left,right,t);
+  return dry?blend(base,blend(sand[a-1],sand[a],t),dry):base;
+ }
+ return bands.at(-1)[1];
+}
+function smooth(lo,hi,x){
+ const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));
+ return t*t*(3-2*t);
+}
+// Central highlands only. Average the crest longitudes over ~11 km of latitude.
+const first=IY(32.5),last=IY(31.2),crest=new Float64Array(H);
+for(let j=first;j<=last;j++){
+ let peak=IX(34.97);
+ for(let i=peak+1;i<=IX(35.43);i++)if(z[j*W+i]>z[j*W+peak])peak=i;
+ crest[j]=west+(peak+.5)/W*(east-west);
+}
+function ridge(j){
+ const row=Math.max(first,Math.min(last,j));
+ let sum=0,count=0;
+ for(let r=Math.max(first,row-16);r<=Math.min(last,row+16);r++){sum+=crest[r];count++;}
+ return sum/count;
+}
+// The rainfall boundary is schematic. Ease it just east of the Jerusalem marker.
+const [,cityLon,cityLat]=landmarks.find(([name])=>name==='예루살렘');
+const kmPerDegree=182/(east-west),offset=cityLon+1/kmPerDegree-ridge(IY(cityLat));
+const boundary=Array.from(crest,(_,j)=>{
+ const lat=north-(j+.5)/H*(north-south);
+ return ridge(j)+offset*(1-smooth(0,.16,Math.abs(lat-cityLat)));
+});
+function dryness(j,lon,lat,h){
+ const southDry=1-smooth(30.91,31.25,lat);
+ const slope=smooth(0,6,(lon-boundary[j])*kmPerDegree)*(1-smooth(32.32,32.50,lat));
+ const valley=smooth(35.40,35.49,lon)*(1-smooth(32.58,32.71,lat));
+ // Let the Jordanian uplands keep their original palette above the eastern escarpment.
+ const eastBank=35.50-.32*Math.max(0,31.2-lat);
+ const upland=smooth(eastBank,eastBank+.14,lon)*smooth(0,600,h);
+ return Math.max(Math.max(southDry,slope,valley)*(1-upland),smooth(36.2,36.55,lon));
+}
 const verts=new Float32Array(z.length*6), inds=new Uint32Array((W-1)*(H-1)*6), water=new Uint8Array(z.length);
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=j*W+i,lo=west+(i+.5)/W*(east-west),la=north-(j+.5)/H*(north-south),h=z[n];
 water[n]=((h===0&&(lo<35.28||la<29.56))||(la>32.68&&la<32.93&&lo>35.50&&lo<35.68&&Math.abs(h+214)<=1)||(la>31&&la<31.82&&lo>35.35&&lo<35.62&&Math.abs(h+427)<=1))?1:0;
 const sx=(z[j*W+Math.min(W-1,i+1)]-z[j*W+Math.max(0,i-1)])/(2000*dx),sy=(z[Math.max(0,j-1)*W+i]-z[Math.min(H-1,j+1)*W+i])/(2000*dy);
 const l=Math.max(.45,Math.min(1.23,.89+.92*sx-.87*sy));
-const rgb=water[n]?[52,99,115]:palette(h), f=water[n]?1/255:l/255, q=n*6;
+const rgb=water[n]?[52,99,115]:palette(h,dryness(j,lo,la,h)), f=water[n]?1/255:l/255, q=n*6;
 verts[q]=(i+.5-W/2)*dx;verts[q+1]=(H/2-j-.5)*dy;verts[q+2]=h/1000;
 verts[q+3]=Math.min(1,rgb[0]*f);verts[q+4]=Math.min(1,rgb[1]*f);verts[q+5]=Math.min(1,rgb[2]*f);
 if(j<H-1&&i<W-1){const k=(j*(W-1)+i)*6;inds[k]=n;inds[k+1]=n+W;inds[k+2]=n+1;inds[k+3]=n+1;inds[k+4]=n+W;inds[k+5]=n+W+1;}
