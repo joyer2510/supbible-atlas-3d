@@ -147,8 +147,8 @@ body[data-view="stream"] .legend small{margin-top:3px}
 <header><div class="eyebrow">섭바이블 <span class="middle-dot">·</span> 이스라엘 세미나 3강 <span class="middle-dot">·</span> 네게브</div><h1>브엘세바 3D</h1></header>
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">개관</a><a href="#loess">14 <span class="middle-dot">·</span> 로에스</a><a href="#stream">15 <span class="middle-dot">·</span> 남방의 시내</a></div>
- <div class="weather" role="group" aria-label="마른 시내에서 급류까지">
-  <button id="play">마름 → 급류</button><button id="rewind">되감기</button>
+ <div class="weather" role="group" aria-label="큰비 뒤 남방의 시내 급류 재생">
+  <button id="play">마른 시내 → 큰비 뒤 급류</button><button id="rewind">되감기</button>
   <input id="seek" type="range" min="0" max="10000" step="10" value="0" aria-label="남방의 시내 단계 이동">
   <output id="stageName" for="seek" aria-live="off">평소 마름</output>
  </div>
@@ -269,7 +269,7 @@ const sceneViews={
  loess:{t:[-265,282,1110],a:-.23,p:.68,d:1770,portrait:{t:[-330,282,1110],a:-.18,p:.82,d:1790,fov:50},
   ref:'14',title:'브엘세바의 로에스',lead:'텔 옆 낮은 곳에 평소 마른 물길이 있습니다.',body:'바람이 옮겨 놓은 고운 퇴적물을 로에스라고 합니다. 텔 남쪽의 브엘세바 시내는 텔보다 약 '+Math.round(point(geo.places.tel).y-geo.nearHeight)+' m 낮습니다. 텔 브엘세바와 알아라키브 퇴적층은 서로 다른 장소입니다.'},
  stream:{t:[1150,310,-1800],a:2.70,p:.79,d:15000,portrait:{t:[1310,310,-2030],a:2.7,p:.90,d:12700,fov:54},
-  ref:'15 · 시 126:4',title:'남방의 시내',lead:'남쪽 땅의 마른 시내도 큰비가 오면 순식간에 물이 찹니다.',body:'헤브론 시내 상류에서 텔 쪽을 내려다봅니다. 단면의 시작점은 합류부보다 약 '+Math.round(drop)+' m 높습니다. 현대 조경 수로와 1963년 홍수 사진은 같은 지점의 전후 비교가 아닙니다.'}
+  ref:'15 · 시 126:4',title:'남방의 시내',lead:'큰비가 온 뒤에는 평소 마른 남방의 시내에도 급류가 갑자기 흐를 수 있습니다.',body:'헤브론 시내 상류에서 텔 쪽을 내려다봅니다. 단면의 시작점은 합류부보다 약 '+Math.round(drop)+' m 높습니다. 현대 조경 수로와 1963년 홍수 사진은 같은 지점의 전후 비교가 아닙니다.'}
 };
 let view,frame,ang,elev,dist,mult,W,H;
 const target=new T.Vector3(),scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,2,45000);
@@ -631,7 +631,7 @@ function weather(ms,render=true){
 }
 function pause(){
  cancelAnimationFrame(request);request=0;
- play.textContent=current===10000?'다시 재생':current?'이어서 재생':'마름 → 급류';
+ play.textContent=current===10000?'다시 재생':current?'이어서 재생':'마른 시내 → 큰비 뒤 급류';
 }
 function rewind(){weather(0);pause()}
 play.onclick=()=>{

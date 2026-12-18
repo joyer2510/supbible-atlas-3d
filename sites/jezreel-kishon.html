@@ -27,11 +27,12 @@ nav{margin:10px 0;justify-content:space-between;flex-wrap:wrap}
 .weather{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .weather #seek{flex:1;min-width:70px;max-width:330px;height:32px;cursor:pointer}
 .weather output{min-width:135px;color:#c1eef1;font-variant-numeric:tabular-nums;font-size:13px}
-.weather #play{min-width:110px;color:#c4f5fc}
+.weather #play{min-width:110px;color:#c4f5fc;white-space:nowrap}
 #rain{position:absolute;inset:-250px 0 0;pointer-events:none;opacity:0;animation:rainFall .55s linear infinite paused}
 @keyframes rainFall{to{transform:translateY(250px)}}
 @media(prefers-reduced-motion:reduce){#rain{animation:none}}
-#floodLegend{color:#c1eef1}
+#floodLegend{color:#f0dbc0}
+body.muddy .riverKey{background:#9b732e;border-color:#c1a46b}
 #floodLegend .chip{border:1px solid #bdccc8}
 body[data-view="flood"] .cutLegend{display:none}
 body[data-view="flood"] aside{padding-block:12px;gap:8px} body[data-view="flood"] :is(.legend,figure){padding-top:7px}body[data-view="flood"] .legend p{margin-bottom:2px} @media(min-width:901px){body[data-view="flood"] .stats b{font-size:16px}body[data-view="flood"] .legend{font-size:12px}}
@@ -39,7 +40,7 @@ body[data-view="flood"] figure svg{max-height:112px;margin:4px auto}
 @media(max-width:900px){
  .weather{flex-basis:100%;gap:5px}
  .weather #play{min-width:83px}
- .weather output{min-width:101px;font-size:11px}
+ .weather output{min-width:124px;font-size:11px}
  .weather button{font-size:12px;padding-inline:5px}
  body[data-view="flood"] .legend{order:0}
 }
@@ -143,10 +144,10 @@ footer a{color:#ecd095}
 <nav aria-label="강의 장면">
  <div class="tools"><a href="#overview">개관</a><a href="#plain">38 평야</a><a href="#ground">39 저지대</a><a href="#kishon">40 기손강</a><a href="#compare">41 다볼산</a></div>
  <div class="castTools"><label><input type="checkbox" autocomplete="off" data-cast="0" aria-controls="scene">철병거(추정)</label><a href="#flood">범람 시점</a><button type="button" id="actualSize" aria-pressed="false" aria-controls="scene">실제 크기로 보기</button>
-  <div class="weather" role="group" aria-label="건기에서 우기까지">
-   <button id="play">건기 → 우기</button><button id="rewind">되감기</button>
-   <input id="seek" type="range" min="0" max="9000" step="10" value="0" aria-label="건기에서 우기로 단계 이동">
-   <output id="stageName" for="seek" aria-live="off">건기</output>
+  <div class="weather" role="group" aria-label="폭우 뒤 기손강 범람 재생">
+   <button id="play">평소 → 폭우 뒤 범람</button><button id="rewind">되감기</button>
+   <input id="seek" type="range" min="0" max="9000" step="10" value="0" aria-label="기손강 범람 단계 이동" aria-valuetext="① 평소">
+   <output id="stageName" for="seek" aria-live="off">① 평소</output>
   </div>
  </div>
  <div class="actions"><label><input type="checkbox" id="exaggerate">높이 2배</label><button id="plan">위에서 보기</button><button id="reset">시점 초기화</button></div>
@@ -165,7 +166,7 @@ footer a{color:#ecd095}
  <section aria-live="polite"><div class="eyebrow" id="ref"></div><h2 id="title"></h2><p id="lead"></p><p id="body"></p></section>
  <section class="legend" aria-label="범례">
   <small class="figureKey" hidden></small>
-  <p id="floodLegend" hidden><i class="chip" style="background:#583621"></i>젖은 흙　<i class="chip" style="background:#269ca2"></i>물<br>추정 범위 · 현대 지형 기준 · 고대 범람 기록 없음 · 삿 4:13, 5:4, 5:19–21</p>
+  <p id="floodLegend" hidden><i class="chip" style="background:#b58649"></i>진흙　<i class="chip" style="background:#9b732e"></i>흙탕물<br>추정 범위 · 현대 지형 기준 · 고대 범람 기록 없음 · 삿 4:13, 5:4, 5:19–21</p>
   <p class="cutLegend"><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
   <p><i class="chip riverKey"></i>기손강(현대 물길)</p>
   <p><i class="chip flat"></i>낮고 평탄한 땅(현대 격자 기준) — 비가 오면 물이 빠지기 더딘 곳으로 해석</p>
@@ -256,7 +257,7 @@ function profile(){
 profile();
 const sceneViews={
  flood:{t:[2950,80,3970],a:-.58,p:.51,d:26500,portrait:{t:[3350,80,3750],a:-.69,p:.53,d:27100,fov:49},
-  ref:'삿 4:7, 13 · 5:4, 19–21',title:'건기와 우기의 기손강',lead:'건기에는 철병거가 달리던 평야도 폭우가 내리면 땅이 질어져 바퀴가 빠질 수 있습니다.',body:'물길과의 높이 차(HAND)를 1 m에서 3 m, 5 m로 넓혀 봅니다. 3 m 범위는 다볼산 표지에서 약 15 km 떨어져 있습니다.'},
+  ref:'삿 4:7, 13 · 5:4, 19–21',title:'폭우 뒤 넘친 기손강',lead:'평소에는 철병거가 달리던 평야도, 갑작스러운 폭우로 기손강이 넘치면 땅이 진흙이 되어 바퀴가 빠질 수 있습니다(삿 5:4, 20–21).',body:'물길과의 높이 차(HAND)를 1 m에서 3 m, 5 m로 넓혀 봅니다. 3 m 범위는 다볼산 표지에서 약 15 km 떨어져 있습니다.'},
  overview:{t:[-550,80,1100],a:.02,p:1.26,d:39400,portrait:{t:[-950,80,-1000],a:-.36,p:1.17,d:36400,fov:53},
   ref:'삿 4:6, 14 · 5:19–21',title:'이스르엘 평야와 기손강',lead:'므깃도와 다볼산 사이로 넓은 평야가 펼쳐지고, 기손강은 낮은 땅을 따라 북서쪽으로 흐릅니다.',body:'삿 5:19은 다아낙과 므깃도 물가를 함께 언급합니다. 반투명 판은 평야를 가로지르는 직선 단면입니다.'},
  plain:{t:[2250,100,2450],a:-.76,p:.74,d:25000,portrait:{a:-.76,p:.74,d:24000,fov:48},
@@ -352,7 +353,7 @@ river.forEach((p,i)=>{
 for(const [key,array] of Object.entries({position:xyz,prev,next,side}))strip.setAttribute(key,new T.Float32BufferAttribute(array,key==='side'?1:3));
 strip.setIndex(indices);
 const water=new T.Mesh(strip,new T.ShaderMaterial({
- side:T.DoubleSide,uniforms:{viewport:{value:new T.Vector2()}},
+ side:T.DoubleSide,uniforms:{viewport:{value:new T.Vector2()},muddy:{value:false}},
  vertexShader:`
  attribute vec3 prev,next;
  attribute float side;
@@ -368,9 +369,13 @@ const water=new T.Mesh(strip,new T.ShaderMaterial({
   across=side;
  }`,
  fragmentShader:`
+ uniform bool muddy;
  varying float across;
  void main(){
-  gl_FragColor=vec4(mix(vec3(.035,.37,.72),vec3(.80,.94,1.),smoothstep(.48,.85,abs(across))),1.);
+  float bank=smoothstep(.48,.85,abs(across));
+  vec3 color=muddy?mix(vec3(.61,.45,.18),vec3(.76,.64,.42),bank)
+                  :mix(vec3(.035,.37,.72),vec3(.80,.94,1.),bank);
+  gl_FragColor=vec4(color,1.);
  }`
 }));
 scene.add(water);
@@ -446,7 +451,7 @@ function overlay(){
  $('#distance').textContent=m>=1000?m/1000+' km':m+' m';$('#bar').style.width=m*ppm+'px';
 }
 // Cache this camera's shaded terrain and connected thresholds in one pass.
-// The opaque river has alpha 1, sky 0 and flood cells (1..51)/255.
+// Unaffected terrain and the river have alpha 1, sky 0 and flood cells (1..51)/255.
 // Only the full-screen composite changes during playback.
 const cache=new T.WebGLRenderTarget(1,1,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
 const screen=new T.Scene(),flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
@@ -461,10 +466,15 @@ const composite=new T.ShaderMaterial({
   vec4 pixel=texture2D(frame,tex);
   if(pixel.a==0.)discard;
   float start=floor(pixel.a*255.+.5)-1.;
-  float wet=smoothstep(-1.5,0.,level-start)*smoothstep(0.,3.,level);
-  float water=smoothstep(1.,18.,level-start);
-  vec3 tint=mix(vec3(.29,.15,.07),vec3(.035,.69,.74),water);
-  gl_FragColor=vec4(mix(pixel.rgb,tint,.79*wet),1.);
+  float cover=level-start;
+  float wet=smoothstep(-1.5,0.,cover)*smoothstep(0.,3.,level);
+  float water=smoothstep(1.,18.,cover);
+  // Newly reached ground is ochre mud. Longer-submerged areas take the river's color.
+  vec3 mud=vec3(.71,.52,.28);
+  vec3 tint=mix(mud,vec3(.61,.45,.18),water);
+  float sheen=smoothstep(.55,.95,pixel.g);
+  tint+=vec3(.09,.08,.06)*sheen;
+  gl_FragColor=vec4(mix(pixel.rgb,tint,mix(.83,.95,water)*wet),1.);
  }`
 });
 screen.add(new T.Mesh(new T.PlaneGeometry(2,2),composite));
@@ -520,8 +530,13 @@ function weather(ms,render=true){
  host.style.backgroundColor='#'+sky.clone().lerp(storm,wet).getHexString();
  rain.style.opacity=raining;
  cv.style.filter=wet?'brightness('+(1-.22*wet)+')':'';
+ const muddy=ms>=1200;
+ const riverColorChanged=water.material.uniforms.muddy.value!==muddy;
+ water.material.uniforms.muddy.value=muddy;
+ document.body.classList.toggle('muddy',muddy);
+ if(riverColorChanged)validCache=false;
  const next=ms>=8000;
- const label=ms<1200?'건기':ms<3000?'비':next?'병거 빠짐':'차오름';
+ const label=ms<1200?'① 평소':ms<3000?'② 갑작스러운 폭우':next?'④ 병거가 빠짐':'③ 물·진흙 차오름';
  const text=label+(ms>=3000?' · '+(level/10).toFixed(1)+' m':'');
  if(status.value!==text){status.value=text;seek.setAttribute('aria-valuetext',text)}
  if(next!==stuck){
@@ -531,13 +546,13 @@ function weather(ms,render=true){
  $('#floodLegend').hidden=view!=='flood'&&!ms;
  composite.uniforms.level.value=level;
  // Camera and geographic labels stay fixed while water rises.
- if(render&&lastLevel!==level)renderWeather();
+ if(render&&(lastLevel!==level||riverColorChanged))renderWeather();
  lastLevel=level;
 }
 function pause(){
  cancelAnimationFrame(request);request=0;
  rain.style.animationPlayState='paused';
- play.textContent=current===9000?'다시 재생':current?'이어서 재생':'건기 → 우기';
+ play.textContent=current===9000?'다시 재생':current?'이어서 재생':'평소 → 폭우 뒤 범람';
 }
 function rewind(){
  weather(0);pause();
