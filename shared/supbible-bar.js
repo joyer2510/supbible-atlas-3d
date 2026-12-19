@@ -13,15 +13,16 @@
       min-height: 44px; border-radius: .4rem; font-weight: 700;
     }
     .supbible-bar { box-sizing: border-box; display: flex; align-items: center; gap: .5rem;
-      height: 48px; margin: 0; padding: 0 clamp(.65rem, 3vw, 2rem); background: #fffdf7;
+      height: 48px; margin: 0; padding: 0 clamp(6px, 1.35vw, 20px); background: #fffdf7;
       border-bottom: 1px solid rgb(80 68 46 / 22%); color: #25231f; white-space: nowrap;
       font: 700 .95rem/1.4 Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     .supbible-bar a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
       color: inherit; text-decoration: none; }
-    .supbible-bar a:last-child { color: #146462; }
+    .supbible-bar a:nth-of-type(2) { color: #146462; }
     .supbible-bar a:focus-visible { outline: 2px solid #146462; outline-offset: -2px; border-radius: .4rem; }
     .supbible-bar img { width: 2rem; height: 2rem; display: block; }
   `;
+  style.textContent += '@media(max-width:360px){.supbible-bar{font-size:14px;gap:5px}}';
   document.head.append(font, style);
 
   const bar = document.createElement('header');
