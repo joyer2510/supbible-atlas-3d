@@ -38,31 +38,31 @@
     :host([compact]) button#toggle{width:34px;height:34px}
     button:hover,a:hover{background:#e3eee8;color:#10534e}
     :focus-visible{outline:2px solid #a95621;outline-offset:-2px}
-    dialog{padding:0;color:#202e2b;background:#fffdf7;border:0;border-radius:14px;
+    dialog{padding:0 0 env(safe-area-inset-bottom);color:#202e2b;background:#fffdf7;border:0;border-radius:0;
       font:500 16px/1.45 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;
-      text-align:left;white-space:normal;width:min(920px,94vw);max-width:none;max-height:90dvh;
-      margin:auto;box-shadow:0 18px 55px #13272633;overscroll-behavior:contain}
-    dialog::backdrop{background:rgb(15 33 32 / 45%)}
+      text-align:left;white-space:normal;width:424px;max-width:none;height:100dvh;max-height:100dvh;
+      margin:0 0 0 auto;box-shadow:-8px 0 40px #13272624;overscroll-behavior:contain;overflow-y:auto}
+    dialog::backdrop{background:rgb(15 33 32 / 26%)}
     .heading,footer{display:flex;align-items:center;gap:8px;padding:10px 24px}
     .heading{position:sticky;top:0;z-index:1;background:#fffdf7;border-bottom:1px solid #deddd4}
     .heading a{font-size:19px;font-weight:800;color:#125c57;letter-spacing:-.05em;display:flex;align-items:center;min-height:40px;gap:10px}
     .heading button{margin-left:auto}
-    nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:24px}
+    nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;padding:24px}
     h2{font-size:14px;color:#146462;border-bottom:2px solid #146462;margin:0 0 5px;padding:0 6px 8px}
     section a,footer a{display:flex;align-items:center;min-height:44px;padding:5px 6px;border-radius:5px}
     a[aria-current]{color:#10534e;font-weight:800;background:#e4efe9}
     a[aria-current]:after{content:"";margin-left:auto;width:6px;height:6px;background:currentColor;border-radius:50%}
     footer{border-top:1px solid #deddd4;flex-wrap:wrap;font-size:14px;color:#425753;gap:0 12px}
     @media(max-width:760px){
-      dialog{margin:0 0 0 auto;width:min(360px,92vw);height:100dvh;max-height:100dvh;border-radius:0;
-        padding-bottom:env(safe-area-inset-bottom);font-size:15px}
+      dialog{width:min(360px,92vw);font-size:15px;box-shadow:0 18px 55px #13272633}
+      dialog::backdrop{background:rgb(15 33 32 / 45%)}
       .heading{padding:calc(7px + env(safe-area-inset-top)) 16px 7px}
-      nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:17px 14px}
+      nav{gap:18px 12px;padding:17px 14px}
       h2{font-size:13px;margin-bottom:3px;padding:0 4px 6px}
       section a{padding-inline:4px;min-height:44px}
       footer{padding:6px 12px}
     }
-    @media(max-width:760px) and (prefers-reduced-motion:no-preference){
+    @media(prefers-reduced-motion:no-preference){
       dialog[open]{animation:enter .18s ease-out}
       @keyframes enter{from{transform:translateX(100%)}}
     }
