@@ -67,7 +67,7 @@
     ['내 정보', 'Account', [
       ['마이페이지', 'My page', pass + '/mypage'],
       ['내 강의', 'My lectures', pass + '/mypage?target=lessons#lessons'],
-      ['내 이용권', 'My passes', pass + '/wallet'],
+      ['내 초대권', 'My invitations', pass + '/wallet'],
       ['친구 초대', 'Invite friends', pass + '/mypage?target=invite#invite'],
       ['이용 안내', 'Pass guide', pass + '/tickets'],
     ]],
