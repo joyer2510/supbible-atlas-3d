@@ -39,6 +39,11 @@
   const library = document.createElement('a');
   library.href = new URL('../', file);
   library.textContent = '3D 지형 자료실';
-  bar.append(home, separator, library);
+  const script = document.createElement('script');
+  script.src = new URL('./sup-menu.js', file);
+  document.head.append(script);
+  const menu = document.createElement('sup-menu');
+  menu.style.marginLeft = 'auto';
+  bar.append(home, separator, library, menu);
   document.addEventListener('DOMContentLoaded', () => document.body.prepend(bar), { once: true });
 })();
