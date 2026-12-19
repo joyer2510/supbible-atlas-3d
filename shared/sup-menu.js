@@ -102,10 +102,35 @@
   const icon =
     '<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>'
   const tabernacle = 'https://tab3d.onech.org/'
+  // The workspace buttons are slotted by React. Share this set of line icons
+  // with them through inherited CSS variables, without external SVG requests.
+  const drawings = {
+    lectures: 'M3 5h18v14H3z M10 9l5 3-5 3z',
+    map: 'M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2z M8 3v15 M16 6v15',
+    theology: 'M12 6q-5-3-10-2v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15 M5 9l4 1 M15 10l4-1',
+    temple: 'M2 11l10-7 10 7 M4 10v10h16V10 M8 20l4-11 4 11 M2 20h20',
+    vessels: 'M4 5v4q0 4 8 4 8 0 8-4V5 M8 4v4q0 2 4 2t4-2V4 M12 3v17 M7 21h10',
+    zoo: 'M7 14q5-9 10 0c5 6 0 8-3 6q-2-1-4 0c-4 2-8-1-3-6Z M5 9c2 4-1 5-3 2s1-5 3-2 M19 9c-2 4 1 5 3 2s-1-5-3-2 M7 6c1 4 5 3 3-1S6 2 7 6 M17 6c-1 4-5 3-3-1s4-3 3 1',
+    garden: 'M5 18C-1 4 15 7 21 3c0 12-4 20-16 15ZM3 21l12-11 M9 15v-4',
+    timeline: 'M2 12h20 M6 12V5h4 M12 12v7h4 M18 12V7h3 M4 19h3',
+    genealogy: 'M9 3h6v5H9z M12 8v4 M5 16v-4h14v4 M2 16h6v5H2z M16 16h6v5h-6z',
+    pilgrimage: 'M12 21S4 14 4 9a8 8 0 0 1 16 0c0 5-8 12-8 12Z M9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+    study: 'M19 13v7H4V5h8 M10 15l1-4 9-9 3 3-9 9z M18 4l3 3',
+    note: 'M5 3h14v18H5z M3 7h4 M3 12h4 M3 17h4 M10 8h5 M10 12h4',
+    profile: 'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21a8 7 0 0 1 16 0',
+    lessons: 'M6 3h12 M3 7h18v14H3z M10 11l5 3-5 3z',
+    wallet: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Z M15 5v2m0 4v2m0 4v2',
+    invite: 'M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M2 20a7 6 0 0 1 14 0 M19 8v6 M16 11h6',
+    lock: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2',
+  }
+  const iconVars = Object.entries(drawings).map(([name, path]) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="' + path + '"/></svg>'
+    return '--sb-' + name + ':url("data:image/svg+xml,' + encodeURIComponent(svg) + '");'
+  }).join('')
   function content(host, en) {
     const local = host.hasAttribute('local')
     const text = (ko, english) => (en ? english : ko)
-    const link = (ko, english, path, key, utility, hidden = false) => {
+    const link = (ko, english, path, key, utility, hidden = false, symbol = key) => {
       const passRequired = ['zoo', 'garden', 'study', 'genealogy'].includes(key)
       const known = host.hasAttribute('interactive') || host.hasAttribute('resolved')
       const status = (key && host.getAttribute(key)) || (passRequired && known ? 'locked' : null)
@@ -121,19 +146,20 @@
         '<a href="' +
         href +
         '"' +
+        (symbol ? ' style="--menu-icon:var(--sb-' + symbol + ')"' : '') +
         (current ? ' aria-current="page"' : '') +
         (locked ? ' data-locked' : '') +
         (hidden ? ' hidden' : '') +
         (utility ? ' class="utility" aria-label="' + text(ko, english) + '" title="' + text(ko, english) + '"' : '') +
         '>' +
         (utility ?? text(ko, english)) +
-        (locked ? ' <span class="lock">🔒</span>' : '') +
+        (locked ? ' <span class="lock" role="img" aria-label="' + text('잠김', 'Locked') + '">🔒</span>' : '') +
         '</a>'
       )
     }
     const views = host.hasAttribute('workspace')
       ? '<slot name="views"></slot>'
-      : link('연대표', 'Timeline', '/timeline') +
+      : link('연대표', 'Timeline', '/timeline', null, null, false, 'timeline') +
         link('계보·관계도', 'Genealogy', '/genealogy', 'genealogy') +
         link('성지답사 코스', 'Field courses', '/pilgrimage', 'pilgrimage') +
         link('자율학습', 'Self-study', '/study', 'study')
@@ -163,9 +189,9 @@
       '<div data-courses>' +
       link('이스라엘 세미나', 'Israel seminar', '/live?tab=replay&series=israel') +
       '</div></div>' +
-      '<div class="primary">' +
-      link('성서지도', 'Bible map', '/map') +
-      link('신학지도', 'Theology', 'https://theology.onech.org/') +
+      '<div class="primary"><h2>' + text('지도와 전시', 'Maps & exhibits') + '</h2>' +
+      link('성서지도', 'Bible map', '/map', null, null, false, 'map') +
+      link('신학지도', 'Theology', 'https://theology.onech.org/', null, null, false, 'theology') +
       link('3D 성막관', '3D Tabernacle', tabernacle, 'temple') +
       link(
         '성막기구',
@@ -175,23 +201,22 @@
       ) +
       link('성서 동물원', 'Bible animals', '/home?view=zoo', 'zoo') +
       link('성서 식물원', 'Bible plants', '/home?view=garden', 'garden') +
-      '<hr>' +
+      '<h2>' + text('학습 도구', 'Study tools') + '</h2>' +
       views +
-      '<hr>' +
       (host.hasAttribute('workspace')
         ? '<slot name="note"></slot>'
-        : link('노트', 'Notes', '/map?panel=notes', null, null, !host.hasAttribute('admin'))) +
+        : link('노트', 'Notes', '/map?panel=notes', null, null, !host.hasAttribute('admin'), 'note')) +
       '<slot name="workspace-tools"></slot></div>' +
       '<section class="account"><h2>' +
       text('내 정보', 'Account') +
       '</h2><div class="account-links">' +
-      link('마이페이지', 'My page', pass + '/mypage') +
-      link('내 강의', 'My lectures', pass + '/mypage?target=lessons#lessons') +
-      link('내 이용권', 'My passes', pass + '/wallet') +
+      link('마이페이지', 'My page', pass + '/mypage', null, null, false, 'profile') +
+      link('내 강의', 'My lectures', pass + '/mypage?target=lessons#lessons', null, null, false, 'lessons') +
+      link('내 이용권', 'My passes', pass + '/wallet', null, null, false, 'wallet') +
       link(
         '친구 초대',
         'Invite friends',
-        pass + '/mypage?target=invite#invite',
+        pass + '/mypage?target=invite#invite', null, null, false, 'invite',
       ) +
       '</div></section></nav><footer>' +
       link(
@@ -207,42 +232,59 @@
     )
   }
   const style = `
-    :host{display:inline-flex;flex:none;vertical-align:middle;align-items:center;color:#125c57;line-height:1}
+    :host{${iconVars}display:inline-flex;flex:none;vertical-align:middle;align-items:center;color:#125c57;line-height:1}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     button,a{color:inherit;font:inherit;cursor:pointer;border:0;text-decoration:none;background:transparent}
+    button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:6px}
     :host([compact]) button#toggle{width:44px;height:44px}
     @media(hover:hover) and (pointer:fine){button:hover,a:hover{background:#e3eee8;color:#10534e}}
     button:active,a:active{background:#e3eee8;color:#10534e}
     :focus-visible{outline:2px solid #a95621;outline-offset:-2px}
-    dialog{padding:0 0 env(safe-area-inset-bottom);color:#202e2b;background:#fffdf7;border:0;border-radius:0;
+    dialog{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;color:#202e2b;background:#fffdf7;border:0;border-radius:0;
       font:500 16px/1.45 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;
-      text-align:left;white-space:normal;width:424px;max-width:100vw;height:100dvh;max-height:100dvh;
+      text-align:left;white-space:normal;width:calc(424px + env(safe-area-inset-right));max-width:100vw;height:100dvh;max-height:100dvh;
       margin:0 0 0 auto;box-shadow:-8px 0 40px #13272624;overscroll-behavior:contain;overflow-y:auto;scroll-padding-top:74px}
     dialog::backdrop{background:rgb(15 33 32 / 26%)}
     .heading,footer{display:flex;align-items:center;gap:8px;padding:10px 24px}
     .heading{position:sticky;top:0;z-index:1;background:#fffdf7;border-bottom:1px solid #deddd4}
-    .heading > a{font-size:19px;font-weight:800;color:#125c57;letter-spacing:-.05em;display:flex;align-items:center;min-height:40px;gap:10px}
+    .heading > a{font-size:19px;font-weight:800;color:#125c57;letter-spacing:-.05em;display:flex;align-items:center;min-height:44px;gap:10px}
     .header-tools{margin-left:auto;display:flex;align-items:center;gap:4px}
     .heading .utility,.heading .close{display:grid;place-items:center;width:44px;height:44px;border:1px solid #deddd4;border-radius:9px;color:#125c57;font-size:14px;font-weight:800;background:#fffdf7}
     .heading .utility:hover,.heading .close:hover{background:#e3eee8}
     .report-mark{display:grid;place-items:center;width:17px;height:17px;border:1.5px solid currentColor;border-radius:50%;line-height:1}
     .heading .close{border-color:transparent}
-    nav{padding:10px 22px 12px}
-    .primary,.account-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
-    .primary{margin-top:10px}
-    .account{margin-top:16px}
-    .lectures{display:flex;align-items:center;justify-content:space-between;width:100%;height:auto;min-height:46px;
-      padding:8px 12px;background:#e4efe9;border:1px solid #b9d2c7;border-radius:9px;color:#125c57;font-weight:800;font-size:1.06em}
-    .lectures::after{content:'';width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translateY(-2px)}
+    .heading .close:focus-visible{outline-color:#146462}
+    nav{padding:18px 22px}
+    .primary,.account-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 8px}
+    h2{display:flex;align-items:center;gap:12px;grid-column:1/-1;font-weight:750;font-size:14px;
+      color:#11615c;margin:14px 0 2px;letter-spacing:-.025em}
+    h2:after{content:'';height:1px;background:#deddd4;flex:1}
+    .account h2{margin:21px 0 9px}
+    .lectures,.primary>a,.account-links>a{
+      display:flex;align-items:center;gap:var(--sb-gap,8px);padding:6px var(--sb-pad,11px);
+      min-height:var(--sb-target,50px);font-weight:650;border-radius:9px;border:1px solid #e5e2d8;
+      background:#fcfaf3;line-height:1.4}
+    .lectures:before,.primary>a:before,.account-links>a:before{
+      content:'';width:var(--sb-size,20px);height:var(--sb-size,20px);flex:none;
+      background:#146462;mask:var(--menu-icon) center/contain no-repeat}
+    .lectures{--menu-icon:var(--sb-lectures);width:100%;height:auto;padding-inline:14px;
+      font-size:1.065em;font-weight:750;color:#fffdf7;background:#146462;border-color:#146462}
+    .lectures:before{background:currentColor}
+    .lectures::after{content:'';margin:0 4px 0 auto;width:8px;height:8px;border-right:2px solid;
+      border-bottom:2px solid;transform:rotate(45deg) translate(-1px,-1px)}
     .lectures[aria-expanded=true]::after{transform:rotate(225deg)}
-    .lecture-links{margin-top:6px;padding:4px 8px;border:1px solid #deddd4;border-radius:9px}
-    .lecture-links a{display:flex;align-items:center;min-height:44px;padding:5px 6px;border-radius:5px}
-    .primary>a,.account-links>a{border:1px solid #e5e2d8;background:#fcfaf3;border-radius:8px;padding-inline:9px}
-    .primary>a[aria-current],.account-links>a[aria-current]{background:#e4efe9}
-    .primary hr{grid-column:1/-1;width:100%;margin:6px 0;border:0;border-top:1px solid #deddd4}
-    .lock{font-size:.75em;margin-left:4px}
+    .lecture-links{padding:0 6px;margin-top:4px;background:#f3f6f0;border-radius:9px}
+    .lecture-links a{display:flex;align-items:center;min-height:44px;padding:5px 8px;border-radius:6px}
+    .course{border-top:1px solid #d8e2dc}
+    .course button{color:#125c57}
+    .account-links>a{background:transparent;border-color:transparent;min-height:44px}
+    .primary>a:is(:hover,:active),.account-links>a:is(:hover,:active){color:#10534e;background:#e8f1eb;border-color:#b6d1c5}
+    .lectures:is(:hover,:active){background:#104f4d;color:white}
+    .primary>a[aria-current],.account-links>a[aria-current]{background:#dceee6;border-color:#78ab9e;color:#10534e}
+    .lock{margin-left:auto;flex:none;width:15px;height:15px;font-size:0;background:#89521b;mask:var(--sb-lock) center/contain no-repeat}
+    @media(forced-colors:active){.lock,.primary>a:before,.account-links>a:before,.lectures:before{background:ButtonText;forced-color-adjust:none}}
     .bars{width:20px;display:grid;gap:4px}
     .bars i{height:2px;background:currentColor;border-radius:2px}
     .heading i:first-child,[aria-expanded=true] .bars i:first-child{transform:translateY(6px) rotate(45deg)}
@@ -250,28 +292,48 @@
     .heading i:last-child,[aria-expanded=true] .bars i:last-child{transform:translateY(-6px) rotate(-45deg)}
     a{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
     .primary a,section a,footer a{touch-action:manipulation}
-    h2{font-size:14px;color:#146462;border-bottom:2px solid #146462;margin:0 0 5px;padding:0 6px 8px}
-    .primary a,section a,footer a{display:flex;align-items:center;min-height:44px;padding:5px 6px;border-radius:5px}
-    .course{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center}
-    .course button{width:36px;height:44px}
+    footer a{display:flex;align-items:center;min-height:44px;padding:5px 3px;border-radius:5px}
+    .course{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}
     .course button:after{content:'';width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-1px,-1px)}
     .course [aria-expanded=true]:after{transform:rotate(225deg)}
     .course a,.lessons a{overflow-wrap:anywhere;word-break:keep-all}
     .lessons{border-left:2px solid #bdd3cc;margin:0 0 4px 6px}
     .lessons a{font-size:.89em;padding:6px 8px;color:#315953}
     a[aria-current]{color:#10534e;font-weight:800;background:#e4efe9}
-    a[aria-current]:after{content:"";margin-left:auto;width:6px;height:6px;background:currentColor;border-radius:50%}
-    footer{border-top:1px solid #deddd4;flex-wrap:wrap;font-size:14px;color:#425753;gap:0 12px}
+    a[aria-current]:not([data-locked]):after{content:"";margin-left:auto;width:6px;height:6px;background:currentColor;border-radius:50%}
+    footer{border-top:1px solid #deddd4;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:#425753;
+      background:#f8f6ef;gap:0 6px;padding:6px 18px}
     @media(max-width:760px){
-      dialog{width:min(360px,92vw);font-size:15px;box-shadow:0 18px 55px #13272633}
+      :host{--sb-pad:9px;--sb-gap:7px;--sb-target:48px;--sb-size:19px}
+      dialog{width:min(390px,94vw);font-size:15px;box-shadow:0 18px 55px #13272633}
       dialog::backdrop{background:rgb(15 33 32 / 45%)}
-      .heading{padding:calc(7px + env(safe-area-inset-top)) 12px 7px}
+      .heading{padding:calc(7px + env(safe-area-inset-top)) 10px 7px 14px}
       .heading > a{font-size:17px;gap:6px}
-      nav{padding:7px 12px 12px}
-      h2{font-size:13px;margin-bottom:5px;padding:0 4px 6px}
-      footer{padding:6px 12px}
+      nav{padding:14px 14px 12px}
+      h2{font-size:13.5px;margin:11px 0 1px}
+      .account h2{margin:18px 0 8px}
+      footer{padding:6px 12px;font-size:13px}
     }
-    @media(max-width:360px){dialog{font-size:14px;width:96vw}}
+    @media(max-width:370px){
+      :host{--sb-pad:6px;--sb-gap:5px;--sb-size:17px}
+      dialog{font-size:14px;width:96vw}
+      nav{padding-inline:10px}
+      footer{padding-inline:7px;gap:0 2px}
+    }
+    @media(max-height:730px){
+      :host{--sb-target:44px}
+      nav{padding-block:8px}
+      h2,.account h2{margin:7px 0 4px}
+      .primary,.account-links{gap:4px 7px}
+      .heading{padding-block:calc(3px + env(safe-area-inset-top)) 3px}
+      footer{padding-block:1px}
+    }
+    @media(max-height:590px){
+      nav{padding-block:6px}
+      h2,.account h2{margin:4px 0 1px}
+      .heading{padding-block:env(safe-area-inset-top) 0}
+      footer{padding-block:0}
+    }
     @media(prefers-reduced-motion:no-preference){
       :host(:not([instant])) #toggle i{transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .2s ease-out}
       dialog[open]:not([instant]){animation:fade .2s ease-out}
@@ -344,7 +406,8 @@
           a.replaceChildren(...fresh.childNodes)
         })
         const footer = panel.querySelector('footer')
-        if (footer) footer.replaceChildren(...next.content.querySelector('footer').childNodes)
+        if (footer && !footer.isEqualNode(next.content.querySelector('footer')))
+          footer.replaceChildren(...next.content.querySelector('footer').childNodes)
       }
       toggle.onclick = (event) => {
         syncLinks(this)
@@ -362,6 +425,8 @@
           lectureToggle.setAttribute('aria-expanded', String(!lectureLinks.hidden))
         }
         loadCourses(panel, this.hasAttribute('local') ? '' : home, en)
+        // WebKit doesn't focus a button on tap. Give the modal a return target.
+        toggle.focus({ preventScroll: true })
         panel.showModal()
         panel.scrollTop = 0
         toggle.setAttribute('aria-expanded', 'true')
