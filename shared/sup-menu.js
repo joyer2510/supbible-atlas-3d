@@ -4,12 +4,55 @@
   if (customElements.get('sup-menu')) return
   const home = 'https://supbible.onech.org'
   const pass = 'https://pass.onech.org'
+  // Refresh on opening. Keep the ordinary replay link usable if the catalog is offline.
+  async function loadCourses(panel, base, en) {
+    const list = panel.querySelector('[data-courses]')
+    try {
+      const response = await fetch(base+'/lecture-catalog.json', {credentials:'omit',referrerPolicy:'no-referrer'})
+      if (!response.ok) return
+      const data = await response.json()
+      if (data.version !== 1 || !Array.isArray(data.courses)) return
+      const fragment = document.createDocumentFragment()
+      for (const {key,name,lessons} of data.courses) {
+        if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(key) || typeof name !== 'string' || !lessons?.length) return
+        const row = document.createElement('div')
+        row.className = 'course'
+        const link = document.createElement('a')
+        link.href = base+'/live?tab=replay&series='+key
+        link.textContent = en && key === 'israel' ? 'Israel seminar' : name
+        if (link.href === location.href) link.setAttribute('aria-current','page')
+        const toggle = document.createElement('button')
+        toggle.type = 'button'
+        toggle.setAttribute('aria-label',link.textContent+(en?' lessons':' 회차 목록'))
+        toggle.setAttribute('aria-expanded','false')
+        const items = document.createElement('div')
+        items.className = 'lessons'
+        items.hidden = true
+        for (const {number,title} of lessons) {
+          if (!Number.isInteger(number) || number < 1 || typeof title !== 'string') return
+          const lesson = document.createElement('a')
+          lesson.href = base+'/live?tab=replay&lecture='+key+'-'+String(number).padStart(2,'0')+'-supbible'
+          lesson.textContent = (en?'Lesson '+number:number+'강')+' · '+title
+          if (lesson.href === location.href) lesson.setAttribute('aria-current','page')
+          items.append(lesson)
+        }
+        toggle.onclick = () => {
+          items.hidden = !items.hidden
+          toggle.setAttribute('aria-expanded',String(!items.hidden))
+        }
+        row.append(link,toggle)
+        fragment.append(row,items)
+      }
+      if (list.isConnected) list.replaceChildren(fragment)
+    } catch { /* All lectures remains available. */ }
+  }
   const sections = [
     ['성경 탐구', 'Explore', [
       ['성서지도', 'Bible map', '/map'],
       ['연대표', 'Timeline', '/timeline'],
       ['자율학습', 'Self-study', '/study'],
       ['계보·관계도', 'Genealogy', '/genealogy'],
+      ['신학지도', 'Theology', 'https://theology.onech.org/'],
     ]],
     ['성경 체험', 'Discover', [
       ['성서 동물원', 'Bible zoo', '/home?view=zoo'],
@@ -17,14 +60,13 @@
       ['3D 성막관', 'Tabernacle', 'https://tab3d.onech.org/'],
       ['3D 자료실', '3D library', 'https://joyer2510.github.io/supbible-atlas-3d/'],
     ]],
-    ['강의와 연구', 'Lectures & study', [
-      ['이스라엘 세미나', 'Israel seminar', '/live?tab=replay'],
+    ['강의', 'Lectures', [
+      ['전체 강의', 'All lectures', '/live?tab=replay'],
       ['현장 강의 참여', 'Join live', '/live'],
-      ['내 강의', 'My lectures', pass + '/mypage?target=lessons#lessons'],
-      ['신학지도', 'Theology', 'https://theology.onech.org/'],
     ]],
     ['내 정보', 'Account', [
       ['마이페이지', 'My page', pass + '/mypage'],
+      ['내 강의', 'My lectures', pass + '/mypage?target=lessons#lessons'],
       ['내 이용권', 'My passes', pass + '/wallet'],
       ['친구 초대', 'Invite friends', pass + '/mypage?target=invite#invite'],
       ['이용 안내', 'Pass guide', pass + '/tickets'],
@@ -50,6 +92,13 @@
     nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;padding:24px}
     h2{font-size:14px;color:#146462;border-bottom:2px solid #146462;margin:0 0 5px;padding:0 6px 8px}
     section a,footer a{display:flex;align-items:center;min-height:44px;padding:5px 6px;border-radius:5px}
+    .course{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center}
+    .course button{width:36px;height:44px}
+    .course button:after{content:'';width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-1px,-1px)}
+    .course [aria-expanded=true]:after{transform:rotate(225deg)}
+    .course a,.lessons a{overflow-wrap:anywhere;word-break:keep-all}
+    .lessons{border-left:2px solid #bdd3cc;margin:0 0 4px 6px}
+    .lessons a{font-size:.89em;padding:6px 8px;color:#315953}
     a[aria-current]{color:#10534e;font-weight:800;background:#e4efe9}
     a[aria-current]:after{content:"";margin-left:auto;width:6px;height:6px;background:currentColor;border-radius:50%}
     footer{border-top:1px solid #deddd4;flex-wrap:wrap;font-size:14px;color:#425753;gap:0 12px}
@@ -88,12 +137,14 @@
         }
         const links = sections.map(([title,eng,rows],index) =>
           '<section><h2>'+(en?eng:title)+'</h2>' +
-          (index === 0 && this.hasAttribute('workspace') ? link(rows[0])+'<slot name="views"></slot>' : rows.map(link).join('')) + '</section>'
+          (index === 0 && this.hasAttribute('workspace') ? link(rows[0])+'<slot name="views"></slot>'+link(rows.at(-1)) : rows.map(row =>
+            link(row)+(row[2] === '/live?tab=replay' ? '<div data-courses></div>' : '')).join('')) + '</section>'
         ).join('')
         panel.setAttribute('aria-label',toggle.getAttribute('aria-label'))
         panel.innerHTML = '<div class="heading"><a href="'+(this.hasAttribute('local')?'/':home+'/')+'"><img width="30" height="30" alt="" src="https://supbible.onech.org/brand/supbible-mark.svg" referrerpolicy="no-referrer">'+(en?'Sup Bible':'섭바이블')+'</a><button type="button" autofocus aria-label="'+(en?'Close menu':'메뉴 닫기')+'"><svg width="22" height="22" aria-hidden="true"><path d="M4 4l14 14M4 18L18 4" stroke="currentColor" stroke-width="2"/></svg></button></div><nav>'+links+'</nav><slot name="tools"></slot><footer>'+
           link(['섭바이블 소개','About','/about'])+link(['공지사항','Notices',pass+'/tickets?section=notice'])+
           (this.hasAttribute('admin')?link(['관리자 메뉴','Admin',pass+'/admin']):'')+'</footer>'
+        loadCourses(panel,this.hasAttribute('local') ? '' : home,en)
         panel.showModal()
         panel.scrollTop = 0
         toggle.setAttribute('aria-expanded','true')
