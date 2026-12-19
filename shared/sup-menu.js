@@ -49,7 +49,7 @@
     .heading button{margin-left:auto}
     nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:24px}
     h2{font-size:14px;color:#146462;border-bottom:2px solid #146462;margin:0 0 5px;padding:0 6px 8px}
-    section a,footer a{display:flex;align-items:center;min-height:42px;padding:5px 6px;border-radius:5px}
+    section a,footer a{display:flex;align-items:center;min-height:44px;padding:5px 6px;border-radius:5px}
     a[aria-current]{color:#10534e;font-weight:800;background:#e4efe9}
     a[aria-current]:after{content:"";margin-left:auto;width:6px;height:6px;background:currentColor;border-radius:50%}
     footer{border-top:1px solid #deddd4;flex-wrap:wrap;font-size:14px;color:#425753;gap:0 12px}
@@ -59,7 +59,7 @@
       .heading{padding:calc(7px + env(safe-area-inset-top)) 16px 7px}
       nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:17px 14px}
       h2{font-size:13px;margin-bottom:3px;padding:0 4px 6px}
-      section a{padding-inline:4px;min-height:42px}
+      section a{padding-inline:4px;min-height:44px}
       footer{padding:6px 12px}
     }
     @media(max-width:760px) and (prefers-reduced-motion:no-preference){
