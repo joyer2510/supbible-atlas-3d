@@ -27,7 +27,7 @@
 </style>
 <main class="atlas-home"><header><div class="eyebrow">SUP BIBLE · 3D 지형 자료실</div><h1>이스라엘과 주변 지형</h1><p>헤르몬에서 에일랏까지 · 현대 고도 데이터로 보는 남북 능선과 동서 고도차</p></header>
 <nav aria-label="지역 이동"><button data-view="all" class="active">전체</button><button data-view="north">갈릴리 · 헤르몬</button><button data-view="centre">예루살렘 · 요단계곡</button><button data-view="south">네게브 · 아라바</button></nav>
-<nav id="lessonNav" aria-label="3강 지형 시점"><button data-view="roads">세 남북길</button><button data-view="rain-shadow">비그늘 단면</button><button data-view="philistia">블레셋 평야–유다 산지</button><button data-view="dan-beersheba">단에서 브엘세바까지</button><button data-view="ridge-roads">예루살렘의 길</button><button data-view="terraces">맞은편 경작지</button><button data-view="hillside">비탈 아래</button><button data-view="vineyard">포도원 일대</button></nav>
+<nav id="lessonNav" aria-label="3강 지형 시점"><button data-view="sharon-jezreel">샤론–이스르엘 광역</button><button data-view="roads">세 남북길</button><button data-view="rain-shadow">비그늘 단면</button><button data-view="philistia">블레셋 평야–유다 산지</button><button data-view="dan-beersheba">단에서 브엘세바까지</button><button data-view="ridge-roads">예루살렘의 길</button><button data-view="terraces">맞은편 경작지</button><button data-view="hillside">비탈 아래</button><button data-view="vineyard">포도원 일대</button></nav>
 <p id="lessonNote" aria-live="polite" hidden></p>
 <details class="atlas-sites"><summary>유적 28곳</summary><div class="atlas-sites-group"><nav class="fieldLaunch" aria-label="유적 상세 3D"><span>유적 자료실</span><button id="openJerusalem">예루살렘 현대 지형 →</button><button class="pilgrimageLaunch" id="openSecondTemple">제2성전기 예루살렘 →</button><button class="pilgrimageLaunch" id="openViaDolorosa">비아 돌로로사 · 성묘교회 →</button><button id="openCapernaum">가버나움 발굴 3D →</button><button id="openMasada">마사다 3D →</button><button class="pilgrimageLaunch" id="openMagdala">마그달라 발굴 3D →</button><button class="pilgrimageLaunch" id="openHerodium">헤로디움 3D →</button><button class="pilgrimageLaunch" id="openMegiddo">므깃도 3D →</button><button class="pilgrimageLaunch" id="openNazareth">나사렛 발굴 3D →</button><button class="pilgrimageLaunch" id="openTelDan">텔단 3D →</button></nav><nav class="fieldLaunch" aria-label="새 유적과 순례지"><span>유적과 순례지</span><button class="pilgrimageLaunch" id="openCaesarea">가이사랴 · 헤롯 궁전 →</button><button class="pilgrimageLaunch" id="openBeitShean">벳산 3D →</button><button class="pilgrimageLaunch" id="openJericho">여리고 · 헤롯 겨울궁전 →</button><button class="pilgrimageLaunch" id="openNativity">베들레헴 탄생교회 →</button><button class="pilgrimageLaunch" id="openTellEsSultan">여리고 · 텔 에스술탄 →</button><button class="pilgrimageLaunch" id="openBanias">바니아스 · 가이사랴 빌립보 →</button><button class="pilgrimageLaunch" id="openHazor">하솔 3D →</button><button class="pilgrimageLaunch" id="openLachish">라기스 3D →</button><button class="pilgrimageLaunch" id="openMichmashGeba">믹마스–게바 협곡 →</button><button class="pilgrimageLaunch" id="openJezreelKishon">이스르엘 평야·기손강 →</button><button class="pilgrimageLaunch" id="openElahValley">엘라 골짜기 →</button><button class="pilgrimageLaunch" id="openEnGedi">엔게디 · 다윗과 사울 →</button><button class="pilgrimageLaunch" id="openBeitGuvrin">벧구브린·마레사 →</button><button class="pilgrimageLaunch" id="openBeersheba">브엘세바 <span style="font-family:Arial,sans-serif">·</span> 남방의 시내 →</button><button class="pilgrimageLaunch" id="openGolanBental">골란·바산과 벤탈산 →</button><button class="pilgrimageLaunch" id="openSharonCoast">베이트 야나이와 샤론 평야 →</button><button class="pilgrimageLaunch" id="openAdullam">아둘람 일대 →</button><button class="pilgrimageLaunch" id="openQumran">쿰란 서쪽 절벽 →</button></nav></div></details>
 <div id="atlasCameraToolbar" class="atlas-map-camera" role="group" aria-label="전체 지도 조작">
@@ -155,6 +155,14 @@ const ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);g.bufferData(g
 const setProjection=TerrainProjection.bind(g,pg);
 // The points describe teaching corridors, not excavated roads or boundaries.
 const lessons={
+ 'sharon-jezreel':{focus:[35.14,32.552],span:73,height:42,tilt:.72,ex:2,
+  title:'샤론–이스르엘 광역',
+  note:'샤론 해안과 이스르엘 평야의 위치를 비교합니다. 현대 지형의 광역 조망이며, 베이트 야나이 현장에서 이 지명이 모두 보인다는 뜻은 아닙니다.',
+  // Lon/lat are terrain label anchors, not survey boundaries.
+  // Tel Yoqneʽam (IAA): https://hadashot.iaa.org.il/Report_Detail_eng.aspx?id=25114
+  // Jezreel relief & landmarks (KKL-JNF): https://www.kkl.org.il/travel/scenic_lookout_hamora/
+  // Mt Carmel is the southeastern ridge anchor reused from jezreel-kishon.html.
+  labels:[["베이트 야나이",34.8642,32.3884,"site"],["갈멜산",35.08775,32.673125,"ridge"],["욕느암(텔)",35.1083,32.6641,"site"],["므깃도(텔)",35.183,32.585,"site"],["이스르엘 평야",35.246,32.624,"region"],["나사렛",35.298,32.702,"site"],["다볼산",35.3903,32.6872,"ridge"],["모레산",35.3636,32.6158,"ridge"],["길보아산",35.4144,32.4339,"ridge"]]},
  roads:{focus:[35.18,32.15],span:175,height:133,tilt:.53,ex:5,
   title:'세 남북길',note:'남쪽에서 북쪽을 봅니다. 점선은 세 길이 지나는 지형을 비교하기 위한 교육용 개략도입니다.',
   labels:[['해안길',34.83,32.27],['중앙산지 길',35.2,31.92],['요단 동편 길',35.87,32.37]],
@@ -228,6 +236,40 @@ function lessonOverlay(scene,project,w,h){
   svg('polyline',{points,fill:'none',stroke:'#ffdb86','stroke-width':2.5,'stroke-dasharray':'7 4'});
  }
  if(!q1('labels').checked)return;
+ if(scene===lessons['sharon-jezreel']){
+  const tags=scene.labels.map(([name,lon,lat,kind])=>({name,kind,p:project(lon,lat)}));
+  // On a phone fan labels out from the clustered peaks, keeping leaders off the text.
+  const compact={
+   '베이트 야나이':[0,15], '갈멜산':[0,-43], '욕느암(텔)':[-88,3],
+   '므깃도(텔)':[-64,15], '이스르엘 평야':[-18,70], '나사렛':[-12,-43],
+   '다볼산':[10,-43], '모레산':[10,15], '길보아산':[0,15]
+  };
+  const boxes=[[0,h-70,168,h]];
+  const fallback=[-43,15,-75,47,-107,79].flatMap(dy=>[0,-32,32,-64,64,-96,96].map(dx=>[dx,dy]));
+  for(const {name,kind,p:[x,y]} of tags){
+   if(x<4||x>w-4||y<4||y>h-4)continue;
+   const size=w<600?12:15,tw=name.length*size+14;
+   const color=kind==='region'?'#a8e3d5':kind==='ridge'?'#ffdc89':'#f9f3e4';
+   let pos=null;
+   const candidates=w<600&&compact[name]?[compact[name],...fallback]:fallback;
+   for(const [dx,dy] of candidates){
+    const l=Math.max(5,Math.min(w-tw-5,x-tw/2+dx)),t=y+dy;
+    if(t<5||t+27>h-5||boxes.some(([a,b,c,d])=>l<c+4&&l+tw>a-4&&t<d+4&&t+27>b-4))continue;
+    if(tags.some(({p:[a,b]})=>a>l-4&&a<l+tw+4&&b>t-4&&b<t+31))continue;
+    pos=[l,t];break;
+   }
+   if(!pos)continue;
+   const [l,t]=pos;
+   boxes.push([l,t,l+tw,t+27]);
+   layer.prepend(svg('line',{x1:x,y1:y,x2:Math.max(l+4,Math.min(l+tw-4,x)),y2:y>t?t+27:t,stroke:color,'stroke-width':1.2}));
+   if(kind==='region')svg('circle',{cx:x,cy:y,r:6,fill:'none',stroke:color,'stroke-width':2});
+   else if(kind==='ridge')svg('polygon',{points:`${x},${y-5} ${x-5},${y+4} ${x+5},${y+4}`,fill:color,stroke:'#132727','stroke-width':1});
+   else svg('circle',{cx:x,cy:y,r:4,fill:color,stroke:'#132727','stroke-width':1.5});
+   svg('rect',{x:l,y:t,width:tw,height:27,rx:4,fill:'#142c2e'});
+   svg('text',{x:l+tw/2,y:t+18,'text-anchor':'middle',fill:color,'font-weight':700,'font-size':size}).textContent=name;
+  }
+  return;
+ }
  const boxes=[[0,h-70,168,h]];
  for(const [name,lon,lat] of scene.labels){
   const [x,y]=project(lon,lat);
