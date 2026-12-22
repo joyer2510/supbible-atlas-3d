@@ -177,7 +177,7 @@ function draw(){pending=false;const w=c.clientWidth,h=c.clientHeight,dpr=Math.mi
 const a=Math.cos(angle),b=Math.sin(angle);
 const px=(mode==="centre"?Math.min(w*.79/.69,h*.86/.58)*zoom/12:Math.min(w*.91/framing.width,h*.94/(framing.height+.22))*zoom), e=Number(ex.value);
 g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-setProjection(a,b,cx,cy,tilt,px,w,h,e);
+setProjection(a,b,cx,cy,tilt,px,w,h,e);window.AtlasCamera?.mapGauge?.(document.getElementById('tags')?.parentElement,{angle,tilt,px});
 const showPhoto=photoReady&&q1("photo").checked;g.uniform1i(usePhoto,Number(showPhoto));const dense=mode==="centre"&&zoom>=6;g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,dense?detailBuffer:ib);g.drawElements(g.TRIANGLES,dense?detail.length:inds.length,g.UNSIGNED_INT,0);document.body.dataset.photo=String(showPhoto);
 for(let i=0;i<nodes.length;i++){const [,lon,lat,group,major]=landmarks[i], n=nodes[i];
 const [x,y]=XY(lon,lat),ht=(sample(lon,lat)-175)/1000*e;

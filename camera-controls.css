@@ -163,3 +163,10 @@
   scale: var(--atlas-fit-correction);
   transform-origin: center;
 }
+
+.atlas-gauge { position: absolute; inset: 0; pointer-events: none; z-index: 3; font: 600 12px/1.2 Pretendard, -apple-system, sans-serif; color: #fff2db; }
+.atlas-gauge-north { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; background: #172a2deb; border: 1px solid #afc8c38a; display: grid; place-items: center; }
+.atlas-gauge-north b { position: absolute; top: 2px; font-size: 11px; }
+.atlas-gauge-north svg { width: 18px; height: 18px; margin-top: 8px; }
+.atlas-gauge-scale { position: absolute; right: 10px; bottom: 10px; padding: 4px 8px; border-radius: 5px; background: #172a2deb; text-align: center; font-variant-numeric: tabular-nums; }
+.atlas-gauge-scale i { display: block; height: 6px; margin: 2px auto 0; border: solid #fff2db; border-width: 0 2px 2px; }

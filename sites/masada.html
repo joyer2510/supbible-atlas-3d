@@ -253,7 +253,7 @@ const px=snake?fit*zoom:mode==='fortress'?Math.min(w*.85/1.12,h*.78/.95)*zoom:
  mode==='refuge'?Math.min(w*.8/.61,h*.78/.79)*zoom:
  mode==='slice'?Math.min(w*.84/sectionSpan,h*.53/Math.max(.55,sectionSpan*.27))*zoom:mode==='centre'?Math.min(w*.76/.42,h*.77/.72)*zoom/5.7:Math.min(w*.79/framing.width,h*.89/(framing.height+.22))*zoom;
 g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-setProjection(a,b,centerX,centerY,tilt,px,w,h,e);
+setProjection(a,b,centerX,centerY,tilt,px,w,h,e);window.AtlasCamera?.mapGauge?.(document.getElementById('tags')?.parentElement,{angle,tilt,px});
 const showPhoto=photoReady&&q1("photo").checked;g.uniform1i(usePhoto,Number(showPhoto));g.drawElements(g.TRIANGLES,inds.length,g.UNSIGNED_INT,0);document.body.dataset.photo=String(showPhoto);
 q1('elevationLegend').hidden=showPhoto;
 const labelItems=landmarks.map(([,lon,lat],i)=>{

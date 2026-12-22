@@ -510,5 +510,26 @@
     svg.innerHTML = lines.join('');
   }
 
-  window.AtlasCamera = Object.freeze({ attach, bindNavigation, bindWheel, showPreview, layoutTags });
+
+  // North arrow + scale bar for the orthographic terrain pages (x east, y north, units km).
+  function mapGauge(host, { angle = 0, tilt = 1, px = 0 } = {}) {
+    if (!host || !px) return;
+    let g = host.querySelector(':scope > .atlas-gauge');
+    if (!g) {
+      g = document.createElement('div');
+      g.className = 'atlas-gauge';
+      g.setAttribute('aria-hidden', 'true');
+      g.innerHTML = '<div class="atlas-gauge-north"><b>N</b><svg viewBox="-10 -10 20 20"><path d="M0 -9L6 8 0 4 -6 8Z" fill="#efd092" stroke="#122825" stroke-width="1"/></svg></div><div class="atlas-gauge-scale"><span></span><i></i></div>';
+      host.append(g);
+    }
+    const rot = Math.atan2(Math.sin(angle), Math.cos(angle) * tilt);
+    g.querySelector('svg').style.transform = `rotate(${rot}rad)`;
+    const target = 90 / px; // km for ~90 px
+    const steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100];
+    const km = steps.reduce((best, v) => (v <= target * 1.15 ? v : best), steps[0]);
+    g.querySelector('.atlas-gauge-scale i').style.width = (km * px).toFixed(1) + 'px';
+    g.querySelector('.atlas-gauge-scale span').textContent = km >= 1 ? km + ' km' : Math.round(km * 1000) + ' m';
+  }
+
+  window.AtlasCamera = Object.freeze({ attach, bindNavigation, bindWheel, showPreview, layoutTags, mapGauge });
 })();
