@@ -170,11 +170,22 @@
       }
     }
 
+    const inlineHost = isSite && mount === document.body
+      ? (document.querySelector('nav .actions')
+        || document.querySelector('nav .controls')
+        || document.querySelector('.toolbar .controls')
+        || document.querySelector('main > .controls')
+        || document.querySelector('.layout .controls')
+        || document.querySelector('main > nav')
+        || document.querySelector('main > .tabs'))
+      : null;
+    const effectiveMount = inlineHost || mount;
+
     let direction = readDirection();
     const tools = document.createElement('details');
     tools.className = 'atlas-camera';
     tools.classList.toggle('atlas-camera-horizontal', !vertical);
-    tools.classList.toggle('atlas-camera-inline', mount !== document.body);
+    tools.classList.toggle('atlas-camera-inline', effectiveMount !== document.body);
     tools.innerHTML = `
       <summary aria-label="회전"><span aria-hidden="true">↻</span> <span class="atlas-camera-label">회전</span></summary>
       <div class="atlas-camera-panel">
@@ -227,7 +238,27 @@
       });
     }
 
-    tools.addEventListener('toggle', refresh);
+    const panel = tools.querySelector('.atlas-camera-panel');
+    tools.addEventListener('toggle', () => {
+      refresh();
+      if (tools.open && tools.classList.contains('atlas-camera-inline') && panel) {
+        const r = tools.getBoundingClientRect();
+        if (r.left < 190) {
+          panel.style.insetInlineStart = '0';
+          panel.style.insetInlineEnd = 'auto';
+        } else {
+          panel.style.insetInlineStart = 'auto';
+          panel.style.insetInlineEnd = '0';
+        }
+        if (r.bottom + 210 > window.innerHeight && r.top > 220) {
+          panel.style.insetBlockStart = 'auto';
+          panel.style.insetBlockEnd = 'calc(100% + 6px)';
+        } else {
+          panel.style.insetBlockStart = 'calc(100% + 6px)';
+          panel.style.insetBlockEnd = 'auto';
+        }
+      }
+    });
     tools.addEventListener('keydown', event => {
       if (event.key === 'Escape' && tools.open) {
         event.stopPropagation();
@@ -246,7 +277,9 @@
     });
 
     const mapSection = surface?.closest('main > *');
-    if (isSite && mount === document.body && mapSection) {
+    if (inlineHost) {
+      inlineHost.append(tools);
+    } else if (isSite && mount === document.body && mapSection) {
       // Reserve space above the map on phones, even when its controls are open.
       const phone = matchMedia('(max-width: 600px)');
       const placeTools = () => {
@@ -388,5 +421,94 @@
     image.src = full.href;
   }
 
-  window.AtlasCamera = Object.freeze({ attach, bindNavigation, bindWheel, showPreview });
+  function layoutTags(container, w, h, opts = {}) {
+    if (!container || !w || !h) return;
+    let svg = container.querySelector(':scope > svg.tag-leaders');
+    if (!svg) {
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'tag-leaders');
+      svg.setAttribute('aria-hidden', 'true');
+      container.prepend(svg);
+    }
+    const items = [];
+    for (const el of container.children) {
+      if (el === svg || el.hidden || !el.classList.contains('tag')) continue;
+      const ax = parseFloat(el.style.left);
+      const ay = parseFloat(el.style.top);
+      if (!Number.isFinite(ax) || !Number.isFinite(ay)) continue;
+      const tw = el.offsetWidth;
+      const th = el.offsetHeight;
+      if (!tw || !th) continue;
+      items.push({ el, ax, ay, tw, th });
+    }
+    const placed = [];
+    const pad = 4;
+    const gap = 3;
+    const hits = (l, t, r, b) => placed.some(([a, c, d, e]) => l < d + gap && r > a - gap && t < e + gap && b > c - gap);
+    const hitsDot = (l, t, r, b, self) => items.some(o => o !== self && o.ax > l - 4 && o.ax < r + 4 && o.ay > t - 4 && o.ay < b + 4);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lines = [];
+    const offsets = [
+      (ax, ay, tw, th) => [ax + 6, ay - th - 6],
+      (ax, ay, tw, th) => [ax - tw - 6, ay - th - 6],
+      (ax, ay, tw, th) => [ax + 6, ay + 8],
+      (ax, ay, tw, th) => [ax - tw - 6, ay + 8],
+      (ax, ay, tw, th) => [ax - tw / 2, ay - th - 9],
+      (ax, ay, tw, th) => [ax - tw / 2, ay + 10],
+      (ax, ay, tw, th) => [ax + 12, ay - th / 2],
+      (ax, ay, tw, th) => [ax - tw - 12, ay - th / 2],
+      (ax, ay, tw, th) => [ax + 10, ay - th - 26],
+      (ax, ay, tw, th) => [ax - tw - 10, ay - th - 26],
+      (ax, ay, tw, th) => [ax + 10, ay + 26],
+      (ax, ay, tw, th) => [ax - tw - 10, ay + 26],
+      (ax, ay, tw, th) => [ax - tw / 2, ay - th - 36],
+      (ax, ay, tw, th) => [ax - tw / 2, ay + 36],
+      (ax, ay, tw, th) => [ax + 24, ay - th - 42],
+      (ax, ay, tw, th) => [ax - tw - 24, ay - th - 42],
+      (ax, ay, tw, th) => [ax + 24, ay + 42],
+      (ax, ay, tw, th) => [ax - tw - 24, ay + 42],
+      (ax, ay, tw, th) => [ax - tw / 2, ay - th - 58],
+      (ax, ay, tw, th) => [ax - tw / 2, ay + 58],
+    ];
+    for (const item of items) {
+      const { el, ax, ay, tw, th } = item;
+      let chosen = null;
+      for (const avoidDots of [true, false]) {
+        for (const fn of offsets) {
+          const [rawL, rawT] = fn(ax, ay, tw, th);
+          const l = clamp(rawL, pad, Math.max(pad, w - tw - pad));
+          const t = clamp(rawT, pad, Math.max(pad, h - th - pad));
+          if (l + tw > w - 1 || t + th > h - 1) continue;
+          if (hits(l, t, l + tw, t + th)) continue;
+          if (avoidDots && hitsDot(l, t, l + tw, t + th, item)) continue;
+          chosen = [l, t];
+          break;
+        }
+        if (chosen) break;
+      }
+      if (!chosen) {
+        if (opts.hideOverflow !== false) {
+          el.hidden = true;
+          continue;
+        }
+        chosen = [clamp(ax + 6, pad, Math.max(pad, w - tw - pad)), clamp(ay - th - 6, pad, Math.max(pad, h - th - pad))];
+      }
+      const [l, t] = chosen;
+      el.style.left = l.toFixed(1) + 'px';
+      el.style.top = t.toFixed(1) + 'px';
+      el.style.transform = 'none';
+      el.classList.add('tag-placed');
+      placed.push([l, t, l + tw, t + th]);
+      const cx = clamp(ax, l + 4, l + tw - 4);
+      const cy = clamp(ay, t + 4, t + th - 4);
+      const dist = Math.hypot(cx - ax, cy - ay);
+      if (dist > 3) {
+        lines.push(`<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#122825" stroke-width="2.6"/><line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#ffda91" stroke-width="1.2"/>`);
+      }
+      lines.push(`<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="2.8" fill="#ffda91" stroke="#122825" stroke-width="1.2"/>`);
+    }
+    svg.innerHTML = lines.join('');
+  }
+
+  window.AtlasCamera = Object.freeze({ attach, bindNavigation, bindWheel, showPreview, layoutTags });
 })();

@@ -8,9 +8,55 @@
   const style = document.createElement('style');
   style.textContent = `
     html body { font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    html body :is(
+      nav button.active, nav button[aria-current], nav a[aria-current], nav button[aria-pressed="true"],
+      button.active, button[aria-pressed="true"], button[aria-selected="true"], [role="tab"][aria-selected="true"],
+      .tabs button.active, .tabs button[aria-pressed="true"], .tabs button[aria-selected="true"],
+      .views button.active, .views button[aria-pressed="true"],
+      .controls button.active, .controls button[aria-pressed="true"],
+      .tools button.active, .tools button[aria-pressed="true"],
+      .era button[aria-pressed="true"], .row button.active, .row button[aria-pressed="true"]
+    ) {
+      background: #146462 !important; border-color: #146462 !important; color: #fffdf7 !important;
+      font-weight: 700;
+    }
     html body :is(nav button.active, nav button[aria-current], nav a[aria-current], nav button[aria-pressed="true"]) {
-      background: #146462; border-color: #146462; color: #fffdf7;
-      min-height: 44px; border-radius: .4rem; font-weight: 700;
+      min-height: 44px; border-radius: .4rem;
+    }
+    html body :is(button.active, button[aria-pressed="true"], button[aria-selected="true"], [role="tab"][aria-selected="true"]) :is(b, em, span) {
+      color: inherit !important;
+    }
+    html body input:is([type="checkbox"], [type="radio"], [type="range"]) {
+      accent-color: #146462;
+    }
+    .atlas-hint-touch { display: none; }
+    @media (max-width: 600px), (hover: none) and (pointer: coarse) {
+      .atlas-hint-pc { display: none !important; }
+      .atlas-hint-touch { display: inline !important; }
+    }
+    @media (max-width: 600px) {
+      html body :is(button:not(.tag):not(.label), nav a, summary, [role="button"]:not(.tag):not(.label), [role="tab"], select) {
+        min-height: 44px;
+        box-sizing: border-box;
+      }
+      html body :is(button:not(.tag):not(.label), [role="button"]:not(.tag):not(.label), [role="tab"]) {
+        min-width: 44px;
+      }
+      html body nav a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      html body input[type="range"] { min-height: 44px; }
+      html body label:has(> input[type="checkbox"]) {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      html body footer a {
+        display: inline-block;
+        padding-block: 4px;
+      }
     }
     .supbible-bar { box-sizing: border-box; display: flex; align-items: center; gap: .5rem;
       height: 48px; margin: 0; padding: 0 clamp(6px, 1.35vw, 20px); background: #fffdf7;

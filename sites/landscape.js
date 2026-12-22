@@ -108,7 +108,7 @@ function overlay(){
  let svg='';
  $('.section-legend').hidden=!sectionToggle.visible;
  const busy=[[W-63,0,W,62],[0,H-59,136,H]];
- if(W>600)busy.push([W-270,H-51,W,H]);
+ busy.push(W>600?[W-270,H-51,W,H]:[W-235,H-36,W,H]);
 
  // Project the vertical cut as a translucent overlay through the opaque terrain.
  const visible=sectionToggle.visible?section.filter(p=>project(p)[2]>-1 && project(p)[2]<1):[];

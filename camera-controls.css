@@ -82,6 +82,27 @@
 }
 .atlas-camera input { accent-color: var(--atlas-camera-focus, #315e58); }
 
+.atlas-camera-inline {
+  position: relative;
+  inset: auto;
+  z-index: 25;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.atlas-camera-inline > summary {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.atlas-camera-inline > .atlas-camera-panel {
+  inset-block: calc(100% + 6px) auto;
+  inset-inline-end: 0;
+  z-index: 40;
+}
+
 .atlas-library-back {
   display: flex;
   align-items: center;
@@ -98,7 +119,31 @@
   outline-offset: 2px;
 }
 
+.tag-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.tag.tag-placed::before {
+  display: none !important;
+}
+
 @media (max-width: 600px) {
+  .atlas-camera-inline:not([open]) > summary,
+  main > .atlas-camera:not(.atlas-camera-inline):not([open]) > summary {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+  .atlas-camera-inline:not([open]) .atlas-camera-label,
+  main > .atlas-camera:not(.atlas-camera-inline):not([open]) .atlas-camera-label {
+    display: none;
+  }
   main > .atlas-camera:not(.atlas-camera-inline) {
     position: relative;
     inset: auto;
@@ -106,15 +151,7 @@
     max-width: 100%;
     margin: 0 0 4px auto;
   }
-  main > .atlas-camera:not([open]) > summary {
-    box-sizing: border-box;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    padding: 0;
-  }
-  main > .atlas-camera:not([open]) .atlas-camera-label { display: none; }
-  main > .atlas-camera > .atlas-camera-panel {
+  main > .atlas-camera:not(.atlas-camera-inline) > .atlas-camera-panel {
     position: static;
     box-sizing: border-box;
     margin-block-start: 4px;

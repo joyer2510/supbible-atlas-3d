@@ -1,5 +1,5 @@
 .castTools{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap}
-.castTools label{color:#ffdfa2;min-height:36px}
+.castTools label{color:#ffdfa2;min-height:44px}
 .castTools small{color:#c5d7d5;font-size:12px}
 .castNote,.billboard{position:absolute;pointer-events:none;user-select:none}
 .castNote{left:50%;top:8px;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:1.5;font-weight:650;color:#ffdfa2;background:#172a2df5;padding:4px 8px;border-radius:5px;z-index:3}
@@ -20,7 +20,7 @@
 @media(max-width:600px){
  .castTools{gap:0 14px}
  .castTools label{font-size:13px}
- .castNote{font-size:11px;top:7px;padding:4px 6px;left:55%}
+ .castNote{font-size:12px;top:7px;padding:4px 6px;left:55%}
 }
 .legend .figureKey[hidden]{display:none}.legend .figureKey{color:#ffdfa2;margin-bottom:6px}
 @media(min-width:901px){
@@ -29,8 +29,8 @@
  .layout figure svg{max-height:150px;margin:5px auto}
  .layout .stats b{font-size:16px}
 }
-#actualSize{font-size:13px;min-height:36px;padding:5px 9px}
-#actualSize[aria-pressed=true]{color:#172a2d;background:#ffdfa2;border-color:#ffdfa2}
+#actualSize{font-size:13px;min-height:44px;padding:5px 9px}
+#actualSize[aria-pressed=true]{color:#fffdf7;background:#146462;border-color:#146462}
 #actualSize:focus-visible{outline:2px solid #ffdfa2;outline-offset:2px}
 @media(max-width:600px){
  .castTools{gap:2px 8px}

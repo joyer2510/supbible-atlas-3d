@@ -37,16 +37,16 @@ body.muddy .riverKey{background:#9b732e;border-color:#c1a46b}
 body[data-view="flood"] aside{padding-block:12px;gap:8px} body[data-view="flood"] :is(.legend,figure){padding-top:7px}body[data-view="flood"] .legend p{margin-bottom:2px} @media(min-width:901px){body[data-view="flood"] .stats b{font-size:16px}body[data-view="flood"] .legend{font-size:12px}}
 body[data-view="flood"] figure svg{max-height:112px;margin:4px auto}
 @media(max-width:900px){
- .weather{flex-basis:100%;gap:5px}
- .weather #play{min-width:83px}
- .weather output{min-width:124px;font-size:11px}
- .weather button{font-size:12px;padding-inline:5px}
+ .weather{flex-basis:100%;flex-wrap:wrap;gap:6px}
+ .weather #play{min-width:140px}
+ .weather output{min-width:124px;font-size:12px}
+ .weather button{font-size:13px;padding-inline:8px;min-height:44px}
  body[data-view="flood"] .legend{order:0}
 }
-button,nav a{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:9px;border:1px solid #516c6d;background:#23383c;color:#fff2db;padding:7px 12px;font:inherit;text-decoration:none;min-height:42px}
-nav a[aria-current]{background:#ead09b;color:#273331;border-color:#ead09b;font-weight:750}
-label{color:#deca9c;font-size:14px;cursor:pointer;min-height:42px}
-input{accent-color:#ead09b;width:17px;height:17px;margin:0}
+button,nav a{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:9px;border:1px solid #516c6d;background:#23383c;color:#fff2db;padding:7px 12px;font:inherit;text-decoration:none;min-height:44px}
+nav a[aria-current]{background:#146462;color:#fffdf7;border-color:#146462;font-weight:750}
+label{color:#deca9c;font-size:14px;cursor:pointer;min-height:44px}
+input{accent-color:#146462;width:17px;height:17px;margin:0}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(hover:hover){nav a:hover,button:hover{border-color:#efd092}}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,376px);gap:12px}
@@ -62,7 +62,7 @@ input{accent-color:#ead09b;width:17px;height:17px;margin:0}
 .label small{display:block;font-size:12px;font-weight:500;color:#cddcd8}
 .label.bridge{border-color:#f4ce85;color:#ffdfa2}
 .label.river{padding:3px 6px;border-color:#a8e4ed;color:#c6f7ff;font-size:13px}
-.north{top:12px;right:12px;border:1px solid #afc8c38a;border-radius:50%;width:46px;height:46px;text-align:center;display:grid;place-items:center;padding:4px;font-size:11px;font-weight:750}
+.north{top:12px;right:12px;border:1px solid #afc8c38a;border-radius:50%;width:46px;height:46px;text-align:center;display:grid;place-items:center;padding:4px;font-size:12px;font-weight:750}
 .north svg{display:block;width:19px;height:19px}
 .scale{bottom:12px;left:12px;text-align:center;font-variant-numeric:tabular-nums}
 #bar{height:6px;border:solid #fff2db;border-width:0 2px 2px;margin:2px 0}
@@ -89,7 +89,7 @@ figcaption span,.stats,footer{color:#bdccc8}
 figure svg{display:block;width:100%;margin:8px 0;overflow:visible}
 .stats b{display:block;color:#fff2db;font-size:18px}
 .stats span:last-child b{color:#f3d29a}
-footer{font-size:12px;margin:12px 78px 0 0;word-break:normal}
+footer{font-size:12px;margin:12px 0 0;word-break:normal}
 footer a{color:#ecd095}
 #fallback{padding:16px}
 @media(max-width:900px){
@@ -97,29 +97,28 @@ footer a{color:#ecd095}
  #scene{min-height:0;height:clamp(334px,40dvh,500px)}
  aside{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
  figure{grid-area:1/2/3/3;border:0;padding:0;margin:0}
- .help{display:none}
 }
 @media(max-width:600px){
  main{padding-top:0}
- .eyebrow{font-size:11px}
- nav{margin:8px 0 5px;gap:4px}
- .tools{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
- nav a,button{font-size:13px;min-height:40px;padding:6px 4px}
- .actions{width:100%;padding-right:52px;justify-content:space-between}
+ .eyebrow{font-size:12px}
+ nav{margin:6px 0 5px;gap:6px}
+ .tools{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+ nav a,button{font-size:13px;min-height:44px;min-width:44px;padding:6px 4px}
+ .actions{width:100%;justify-content:flex-start}
  .actions button{padding-inline:10px}
- main>.atlas-camera:not(.atlas-camera-inline){margin-top:-49px;margin-bottom:5px}
  .label{font-size:12px;padding:4px 6px}
  .label small{font-size:11px}
  .label.carmel small{max-width:135px;white-space:normal}
  .label.river{font-size:11px;padding:3px 5px}
- .north{right:7px;top:7px;width:39px;height:39px;font-size:10px}
- .scale{bottom:7px;left:7px;font-size:11px}
+ .north{right:7px;top:7px;width:40px;height:40px;font-size:12px}
+ .scale{bottom:7px;left:7px;font-size:12px}
+ .help{bottom:7px;right:7px;font-size:12px;padding:4px 6px}
  aside{grid-template-columns:1fr;padding:13px;gap:12px}
  h2{font-size:19px;margin:2px 0 5px}
  #lead,#body{font-size:14px}
  header .eyebrow{display:none}
- header h1{position:absolute;top:9px;right:12px;font-size:17px}
- #vertical{left:7px;top:7px;font-size:11px}
+ header h1{position:static;margin:2px 0 6px;font-size:20px;line-height:1.25}
+ #vertical{left:7px;top:7px;font-size:12px}
  #ref{display:inline;letter-spacing:0;margin-right:6px}
  h2{display:inline;font-size:17px}
  #lead{margin-top:5px}
@@ -127,8 +126,7 @@ footer a{color:#ecd095}
  figure svg{max-width:305px;margin:4px auto}
  .stats b{display:inline;margin-left:5px;font-size:15px}
  #scene{height:clamp(320px,39dvh,470px)}
- .tools{margin-top:-5px}
- @media(max-width:360px){header h1{font-size:15px}nav a{font-size:11px;padding:4px 1px}.actions button{padding-inline:4px}}
+ @media(max-width:360px){header h1{font-size:18px}nav a{font-size:12px;padding:4px 2px}.actions button{padding-inline:6px}}
  figure{grid-area:auto;border-top:1px solid #41595b;padding-top:10px}
  .legend{order:3}
  footer{margin-right:0}
@@ -160,7 +158,7 @@ footer a{color:#ecd095}
  <span id="vertical"></span>
  <div class="north" role="img" aria-label="북쪽 방향">N<svg viewBox="-10 -10 20 20"><path fill="#efd092" d="M0 -10L7 9 0 5 -7 9Z"/><path fill="#fff8e9" d="M0 -10V5L-7 9Z"/></svg></div>
  <div class="scale" title="시점 중심의 수평 축척"><span id="distance"></span><div id="bar"></div></div>
- <div class="help">끌어서 회전 · Shift+끌기 이동 · 휠 확대</div>
+ <div class="help"><span class="atlas-hint-pc">끌어서 회전 · Shift+끌기 이동 · 휠 확대</span><span class="atlas-hint-touch">한 손가락 회전 · 두 손가락 확대·비틀기</span></div>
  <p id="fallback" hidden>3D 지형을 보려면 WebGL을 지원하는 브라우저에서 열어 주세요.</p>
 </section>
 <aside class="panel">
