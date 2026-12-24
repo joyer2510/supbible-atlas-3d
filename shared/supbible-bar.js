@@ -89,6 +89,11 @@
   const script = document.createElement('script');
   script.src = new URL('./sup-menu.js', file);
   document.head.append(script);
+  // 화면별 방문 기록(섭바이블과 같은 파일, 익명). 실패해도 화면에는 영향이 없다.
+  const stats = document.createElement('script');
+  stats.src = 'https://supbible.onech.org/js/screen-stats.js';
+  stats.defer = true;
+  document.head.append(stats);
   const menu = document.createElement('sup-menu');
   menu.style.marginLeft = 'auto';
   bar.append(home, separator, library, menu);
