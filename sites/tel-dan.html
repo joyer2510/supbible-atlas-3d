@@ -29,6 +29,7 @@ label input{accent-color:#e4c47d}
 #gateSvg{max-width:840px;max-height:none;margin:0 auto;display:block;border:1px solid #4c6964;background:#13292a;border-radius:12px}
 #gateSvg text{fill:#f7e5ba;font:650 16px system-ui,sans-serif;paint-order:stroke;stroke:#13292a;stroke-width:2px;stroke-linejoin:round}
 #gateSvg .fine{font-size:13px;fill:#bddbd2}#gateSvg path,#gateSvg polyline{stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:520px){#gateSvg text{font-size:20px}#gateSvg .fine{font-size:18px}}
 #gateState{max-width:72ch}#zoneRead{min-height:3em}
 </style>
 <script src="../shared/supbible-bar.js" defer></script>
@@ -47,7 +48,7 @@ label input{accent-color:#e4c47d}
 <defs><pattern id="mapGrid" width="77.6" height="77.6" patternUnits="userSpaceOnUse"><path d="M 77.6 0 L 0 0 0 77.6" fill="none" stroke="#4c7075" stroke-opacity=".38"/></pattern></defs><rect width="650" height="445" fill="url(#mapGrid)"/>
 <path d="M608 95V38L598 52M608 38L618 52" fill="none" stroke="#e6cf9b" stroke-width="3"/><text x="608" y="25" class="north">N</text>
 <polyline points="234.6,198.2 190.0,208.1 157.4,242.4 154.9,256.8 161.3,270.4 174.8,287.6 170.9,317.1 161.5,348.5 165.3,365.2 172.5,394.1 171.7,408.0 159.9,433.6 158.3,446.4 159.1,469.3" fill="none" stroke="#77d9e6" stroke-width="4" stroke-linecap="round"/><path d="M48 408v-8m0 4h77.6m0 4v-8" fill="none" stroke="#b9cabb" stroke-width="2"/><text x="87" y="393" class="north">100 m</text><g data-zone="spring" class="zone"><circle cx="234.6" cy="198.2" r="14"/><text x="234.6" y="198.2">1</text></g><g data-zone="cult" class="zone"><circle cx="336.9" cy="176.8" r="14"/><text x="336.9" y="176.8">2</text></g><g data-zone="iron" class="zone"><circle cx="454.7" cy="410.6" r="14"/><text x="454.7" y="410.6">3</text></g><g data-zone="bronze" class="zone"><circle cx="565.5" cy="352.6" r="14"/><text x="565.5" y="352.6">4</text></g><g data-zone="look" class="zone"><circle cx="378.7" cy="135.2" r="14"/><text x="378.7" y="135.2">5</text></g>
-</svg><div><nav id="zoneKeys" aria-label="텔 단의 장소"><button data-key="spring" aria-pressed="false">1. 단 샘</button><button data-key="cult" aria-pressed="false">2. 제의 구역</button><button data-key="iron" aria-pressed="false">3. 철기 성문 일대</button><button data-key="bronze" aria-pressed="false">4. 중기 청동기 성문</button><button data-key="look" aria-pressed="false">5. 북쪽 전망대</button></nav><p id="zoneRead" aria-live="polite"></p><p><a href="https://static.parks.org.il/wp-content/uploads/2025/11/tel-dan-en.pdf#page=2">자연보호구역 공식 현장 지도</a> · <a href="https://ngsba.org/excavations/tel-dan/">HUC 단 발굴 자료</a></p></div></div></section><section class="card archaeology" id="gateModel"><h2>중기 청동기 성문 · 세 아치와 네 방</h2><p>15.45 × 13.50 m의 바깥 윤곽, 10.50 m 통로 길이, 2.40 m 아치 개구부 너비는 발굴 자료를 따릅니다. 남아 있던 흙벽돌의 최대 높이는 약 7 m입니다. 이는 원래 탑 높이가 아닙니다. 네 방의 세부 크기와 아치 사이 간격은 설명용입니다.</p>
+</svg><div><nav id="zoneKeys" aria-label="텔 단의 장소"><button data-key="spring" aria-pressed="false">1. 단 샘</button><button data-key="cult" aria-pressed="false">2. 제의 구역</button><button data-key="iron" aria-pressed="false">3. 철기 성문 일대</button><button data-key="bronze" aria-pressed="false">4. 중기 청동기 성문</button><button data-key="look" aria-pressed="false">5. 북쪽 전망대</button></nav><p id="zoneRead" aria-live="polite"></p><p><a href="https://static.parks.org.il/wp-content/uploads/2025/11/tel-dan-en.pdf#page=2">자연보호구역 공식 현장 지도</a> · <a href="https://ngsba.org/excavations/tel-dan/">HUC 단 발굴 자료</a></p></div></div></section><section class="card archaeology" id="gateModel"><h2>중기 청동기 성문 · 세 아치와 네 방</h2><p>15.45 × 13.50 m의 바깥 윤곽, 10.50 m 통로 길이, 2.40 m 아치 개구부 너비는 발굴 자료를 따릅니다. 남아 있던 흙벽돌의 최대 높이는 약 7 m입니다. 이는 원래 탑 높이가 아닙니다. 폭 5.15 m인 두 탑 사이로 입구가 동쪽은 1.80 m, 서쪽은 0.80 m 들어갑니다. 방의 모서리와 아치 사이 간격은 도면을 따라 단순하게 그렸습니다.</p>
 <nav id="gateView" aria-label="청동기 성문 보기 방향"><button data-gview="oblique" aria-pressed="true" class="active">입체</button><button data-gview="plan" aria-pressed="false">평면</button><button data-gview="front" aria-pressed="false">동쪽 정면</button></nav>
 <svg viewBox="0 0 620 375" id="gateSvg" role="img" aria-label="청동기 성문의 바닥 윤곽과 세 아치"></svg><p id="gateState" aria-live="polite"></p>
 <p>금색은 발굴 평면에서 확인되는 아치의 순서를 설명합니다. 곡선은 도식화했으며 개별 휨과 높이는 실측 복원이 아닙니다. 방이나 벽 전체를 위로 쌓아 올리지 않았고, 지붕과 탑 윗부분은 그리지 않았습니다.</p><p><a href="https://discovery.ucl.ac.uk/id/eprint/1383798/2/1383798_Homsher_Vol_1.pdf#page=96">Biran 발굴 평면을 수록한 Homsher Fig. 16</a> · <a href="https://www.sciencedirect.com/science/article/pii/S0950061812004849">성문의 실측·구조 연구</a> · <a href="https://whc.unesco.org/archive/2010/whc10-34com-inf.8B1.Add-e.pdf#page=66">ICOMOS 평가 · 개구부 높이 약 2.5 m</a></p></section><footer>위성사진: 2025-07-28, Sentinel‑2C 자연색 10m · <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Contains modified Copernicus Sentinel data 2025</a><br>현대 지면 추정 모델(DTM) · 15m 원자료를 현재 격자에 맞춤 (넓은 화면은 30m 간격으로 렌더링) · 결측 0.42%는 Copernicus 30m로 보완 · 고대 지표나 건물의 복원이 아님 · <a href="https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1">Google Research GEM-15 v1.1 (CC BY 4.0)</a> · This dataset is produced by Google.<br>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.<br>유적·샘 표지 좌표: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> 및 공원 안내도 대조. 철기 성문의 표지는 유구군 중심의 참고 위치입니다.</footer></main>
@@ -102,7 +103,7 @@ document.querySelectorAll('[data-key]').forEach(el=>el.onclick=()=>getZone(el.da
 q1('planLink').onclick=()=>{q1('telPlanHeading').focus({preventScroll:true});q1('telPlan').scrollIntoView();};
 getZone('spring');
 
-const gateCaptions={oblique:'동쪽에서 들어가면 첫 아치, 중앙 아치, 서쪽 아치를 차례로 지납니다. 방은 통로 양쪽으로 두 칸씩 배치됩니다.',plan:'동쪽이 아래, 서쪽이 위입니다. 두 탑과 네 방을 바닥 배치로 비교합니다. 치수는 외곽과 입구·통로의 발굴 기록에 근거합니다.',front:'동쪽에서 통로를 바라보는 개구부 도식입니다. 옆의 약 7 m는 현존 흙벽돌의 최대 보존 높이이며 이 단면의 정확한 벽선이 아닙니다.'};
+const gateCaptions={oblique:'동쪽에서 들어가면 첫 아치, 중앙 아치, 서쪽 아치를 차례로 지납니다. 방은 통로 양쪽으로 두 칸씩 배치됩니다.',plan:'동쪽이 아래, 서쪽이 위입니다. 두 탑 사이로 들어간 입구와 통로 쪽으로 열린 네 방을 보세요. 금색 선 세 개는 아치 자리입니다.',front:'동쪽에서 통로를 바라보는 개구부 도식입니다. 옆의 약 7 m는 현존 흙벽돌의 최대 보존 높이이며 이 단면의 정확한 벽선이 아닙니다.'};
 function gateDraw(mode){
  const sv=q1('gateSvg');
  const P=([x,y,z=0])=>mode==='plan'?[310+x*20,194-y*20]:mode==='front'?[310+x*35,321-z*35]:[312+x*19-y*12,234-y*7-x*3.7-z*24];
@@ -111,8 +112,17 @@ function gateDraw(mode){
  const ln=(a,stroke,width=1.5,dash='')=>'<polyline points="'+pts(a)+'" fill="none" stroke="'+stroke+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
  const T=(x,y,s,cl='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" class="'+cl+'">'+s+'</text>';
  const rect=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]];
- const outer=rect(-7.725,7.725,-6.75,6.75);
- const rooms=[rect(-5.4,-2.4,-4.8,-1.05),rect(2.4,5.4,-4.8,-1.05),rect(-5.4,-2.4,1.05,4.8),rect(2.4,5.4,1.05,4.8)];
+ // Homsher, fig. 16, pp. 96–97. x points north and y west.
+ const edge=7.725, shoulder=2.575, east=-6.75+1.80, west=6.75-.80;
+ const outer=[[-edge,-6.75],[-shoulder,-6.75],[-shoulder,east],[shoulder,east],
+   [shoulder,-6.75],[edge,-6.75],[edge,6.75],[shoulder,6.75],[shoulder,west],
+   [-shoulder,west],[-shoulder,6.75],[-edge,6.75]];
+ const rooms=[];
+ for(const sign of [-1,1])for(const [a,b] of [[-3.25,-.5],[1.2,3.95]])
+   rooms.push([[sign*1.2,a],[sign*5.875,a],[sign*5.875,b],[sign*1.2,b]]);
+ // The recesses leave 10.90 m between faces. Show the 10.50 m passage
+ // between the thresholds, without treating its ends as tower setbacks.
+ const arches=[east+.20,.35,west-.20];
  const arch=(depth)=>{let q=[[-1.2,depth,0],[-1.2,depth,1.25]];for(let i=1;i<=36;i++){let t=Math.PI*(1-i/36);q.push([1.2*Math.cos(t),depth,1.25+1.25*Math.sin(t)]);}q.push([1.2,depth,0]);return q;};
  let out='';
  if(mode==='front'){
@@ -123,13 +133,18 @@ function gateDraw(mode){
   out+=T(535,81,'약 7 m','fine')+T(310,218,'약 2.5 m','fine')+T(310,348,'개구부 2.40 m')+T(310,43,'동쪽 정면 · 개구부 도식');
  }else{
   out+=poly(outer,'#315351','#afd5cc',2);
-  for(const room of rooms) out+=poly(room,'#274341','#a0beb3',1.35);
-  out+=poly(rect(-1.2,1.2,-5.25,5.25),'#ac884560','#e8c77f',1.4,'4 4');
+  out+=poly(rect(-1.2,1.2,east,west),'#274341','none');
+  for(const room of rooms)out+=poly(room,'#274341','none')+ln(room,'#a0beb3',1.45);
+  out+=poly(rect(-1.2,1.2,arches[0],arches[2]),'#ac884560','none');
+  for(const x of [-1.2,1.2])for(const [a,b] of [[east,-3.25],[-.5,1.2],[3.95,west]])
+    out+=ln([[x,a],[x,b]],'#e8c77f',1.4);
   if(mode==='plan'){
-    for(const y of [-5.25,0,5.25])out+=ln([[-1.2,y],[1.2,y]],'#ffda8e',3);
-    out+=T(310,51,'서쪽 · 텔 안쪽','fine')+T(310,345,'동쪽 · 바깥','fine')+T(310,371,'전체 너비 15.45 m')+T(544,196,'깊이 13.50 m','fine');
+    for(const y of arches)out+=ln([[-1.2,y],[1.2,y]],'#ffda8e',3);
+    out+=T(310,40,'서쪽 · 텔 안쪽','fine')+T(310,340,'동쪽 · 바깥','fine')+T(310,368,'전체 너비 15.45 m')+T(544,196,'깊이 13.50 m','fine');
+    out+=T(310,67,'0.80 m','fine')+T(310,314,'1.80 m','fine');
+    for(const x of [207,413])out+=T(x,310,'탑');
   }else{
-    for(const y of [-5.25,0,5.25])out+=ln(arch(y),'#ffce7c',3.0);
+    for(const y of arches)out+=ln(arch(y),'#ffce7c',3.0);
     out+=T(107,99,'서쪽','fine')+T(488,323,'동쪽 입구','fine')+T(310,354,'아치 윤곽은 설명용 도식');
   }
  }

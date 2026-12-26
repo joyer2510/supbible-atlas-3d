@@ -35,7 +35,7 @@ body[data-photo=true] .legend{display:none}.photoSource{display:none;position:ab
 <div class="controls"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button><button id="reset">초기화</button><label>높이 <select id="ex"><option value="1" selected>실제 비율 ×1</option><option value="2">강조 ×2</option><option value="1.5">강조 ×1.5</option><option value="3">강조 ×3</option></select></label><label class="section-option"><input type="checkbox" id="showSlice" autocomplete="off" checked> 단면</label><label><input id="labels" type="checkbox" checked> 지명</label><label><input id="photo" type="checkbox"> 위성사진</label><input id="archLayer" type="checkbox" hidden disabled><span><span class="atlas-hint-pc">끌어서 회전 · Shift+끌기 이동 · 휠 확대</span><span class="atlas-hint-touch">한 손가락 회전 · 두 손가락 확대·비틀기</span></span></div>
 <section class="card"><h2>지도와 함께 읽는 고도 단면 <small data-section-status hidden>지도 표시 꺼짐</small></h2><p>지도 위 점선을 켜면 단면 위치를 함께 볼 수 있어요. 현대 지표를 읽는 직선 단면이며, 로마 시대 표면이나 옛길을 뜻하지 않습니다.</p><div class="sliceTools"><button data-slice="north">샘 주변 단면</button><button data-slice="centre" class="active">구시가지 동서 단면</button><button data-slice="south">수녀원 → 샘</button></div><p id="sliceSub"></p><svg id="section" viewBox="0 0 820 160" role="img" aria-label="현대 나사렛 지면 고도 단면"></svg><div class="sliceRead"><label for="sliceAt">단면 위 위치</label><input type="range" id="sliceAt" min="0" max="1000" value="650" aria-label="단면 위 위치"><output id="sliceValue" for="sliceAt"></output></div></section>
 <section class="card ruins" id="ruinPanel"><div class="eyebrow">발굴 도판 확대</div><h2 id="ruinHeading" tabindex="-1">나사렛 수녀원 Structure 1</h2>
-<p>Dark의 도판 5에 기록된 암반 경계를 옮겼습니다. 기본 화면은 남은 유구만 보여 줍니다. <strong>가로 축척만 원도판 기준이며, 입체의 벽 높이는 보기 쉽게 올린 값</strong>입니다. 고대 벽 높이와 지붕 모양은 알 수 없습니다.</p>
+<p>Dark의 도판 5에 기록된 암반 경계를 옮겼습니다. 기본 화면은 남은 유구만 보여 줍니다. <strong>가로 축척만 원도판 기준이며, 입체의 벽 높이는 보기 쉽게 올린 값</strong>입니다. 고대 벽 높이와 지붕 모양은 알 수 없습니다. 좁은 문의 점은 양쪽 암반 사이의 가운데를 가리키며, 도면을 읽는 데 약 10~20cm의 오차가 있습니다.</p>
 <div class="ruinControls"><button id="roomTop" type="button" class="active" aria-pressed="true">원도판 평면</button><button id="roomAngle" type="button" aria-pressed="false">입체 도식</button><label><input id="roomMaybe" type="checkbox"> 해석·시기 논의</label><label><input id="roomLater" type="checkbox"> 후대 벽</label><label class="ruinRange">회전 <input id="roomAz" type="range" min="-180" max="180" value="-27"></label></div>
 <div class="ruinGrid"><svg id="roomScene" viewBox="0 0 620 495" role="img" aria-label="암반 벽 1, 출입구 주변 암반 경계와 북쪽 작은 방의 탐사 도판을 입체화한 모형"></svg><div>
 <h3>큰 방에서 북쪽 작은 방으로</h3><p>큰 방은 비탈의 암반을 일부 깎아 벽으로 삼았습니다. 좁은 문 너머로는 암반을 파 만든 작은 방이 이어집니다. 남쪽은 후대 무덤 앞 공간이 잘라냈습니다. 발굴 연구자는 큰 방을 약 <strong>10 × 4~5m</strong>, 북쪽 방을 약 <strong>2 × 4~5m</strong>로 해석했지만, 이 숫자가 곧 전체 집의 크기는 아닙니다.</p>
@@ -188,8 +188,18 @@ function drawRoom(){
   if(upper) for(let i=0;i<p.length;i++){const x=p[i],y=p[(i+1)%p.length],q0=project(x),q1=project(y);facets.push([(q0[1]+q1[1])/2,poly([q0,q1,project(y,upper),project(x,upper)],i%3===0?colors[2]:colors[1])]);}
   facets.push([p.reduce((acc,p)=>acc+project(p)[1],0)/p.length+.8,poly(p.map(x=>project(x,upper)),colors[0])]);
  }
- const labels=[[-2.4,1,'암반 벽 1'],[2,-2.9,'좁은 문'],[.4,-5.45,'북쪽 작은 방']];
- const texts=labels.map(([x,y,txt],i)=>{const [u,v]=project([x,y]);return '<text x="'+u+'" y="'+(v+(i===0?20:-8))+'">'+txt+'</text>'}).join('');
+ // Dark 그림 5. 좁은 양쪽 문설주 사이의 중심을 바닥에 투영한다.
+ const [dx,dy]=project([.0985,-3.2485]);
+ const [wx,wy]=project([-2.4,1]),[nx,ny]=project([.4,-5.45]);
+ const label=(x,y,name,anchor='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+name+'</text>';
+ const side=dx<wx?-1:1, end=dx+side*72;
+ const lineY=dy+(ny-13<dy?32:-32);
+ const texts=label(wx,wy+20,'암반 벽 1')
+  +label(nx,ny-8,'북쪽 작은 방',nx<dx?'end':'start')
+  +'<path d="M'+dx+' '+dy+' L'+end+' '+lineY+'" stroke="#122827" stroke-width="3"/>'
+  +'<path d="M'+dx+' '+dy+' L'+end+' '+lineY+'" stroke="#f8edd3" stroke-width="1.4"/>'
+  +'<circle cx="'+dx+'" cy="'+dy+'" r="3.5" fill="#f8edd3" stroke="#122827" stroke-width="1.6"/>'
+  +label(end+side*5,lineY+5,'좁은 문',side>0?'start':'end');
  const [na,nb]=[project([8,7]),project([7.4,3.9])];
  room.innerHTML=floor+facets.sort((a,b)=>a[0]-b[0]).map(f=>f[1]).join('')+texts+'<path d="M'+na.join(' ')+' L'+nb.join(' ')+'" stroke="#e5d4ae" stroke-width="1.5"/><text x="'+nb[0]+'" y="'+(nb[1]-7)+'">N</text><text class="small" x="20" y="470">'+(modeRoom==='top'?'수평 축척 · 격자 한 칸 1m':'가로 격자 한 칸 1m · 벽 높이는 예시')+'</text>';
 }
