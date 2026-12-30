@@ -192,15 +192,16 @@
       '<div class="primary"><h2>' + text('지도와 전시', 'Maps & exhibits') + '</h2>' +
       link('성서지도', 'Bible map', '/map', null, null, false, 'map') +
       link('신학지도', 'Theology', 'https://theology.onech.org/', null, null, false, 'theology') +
-      link('3D 성막관', '3D Tabernacle', tabernacle, 'temple') +
+      link('성서 동물원', 'Bible animals', '/home?view=zoo', 'zoo') +
+      link('성서 식물원', 'Bible plants', '/home?view=garden', 'garden') +
+      '<h2>' + text('가상공간', 'Virtual spaces') + '</h2>' +
+      link('성막관', 'Tabernacle', tabernacle, 'temple') +
       link(
         '성막기구',
         'Sacred vessels',
         tabernacle + '?view=vessels',
         'vessels',
       ) +
-      link('성서 동물원', 'Bible animals', '/home?view=zoo', 'zoo') +
-      link('성서 식물원', 'Bible plants', '/home?view=garden', 'garden') +
       '<h2>' + text('학습 도구', 'Study tools') + '</h2>' +
       views +
       (host.hasAttribute('workspace')
