@@ -1,0 +1,7 @@
+/* 지형 3D 공통 겉모습. 값의 원본은 terrain-look.js 한 곳이고, 여기서는 그 값을 받아 쓴다. (기준: ../지형_겉모습_기준.md) */
+#scene.tl{background-color:var(--tl-haze);background-image:linear-gradient(rgb(var(--tl-sky)/calc(var(--tl-tilt,0)*var(--tl-clear,1))),rgb(var(--tl-sky)/0) 62%)}
+.chip.cut{background:#e3fafb99;border:1px solid #b9e2e5}
+.chip.wall{background:var(--tl-rock);border:1px solid #c8b59f}
+.chip.sea{background:var(--tl-water);border:1px solid #91d8de}
+.chip.flat{background:var(--tl-floor);border:1px solid #d9e2b8}
+.chip.riverKey{background:var(--tl-river);border:1px solid #e6f3f2;height:6px;vertical-align:middle}

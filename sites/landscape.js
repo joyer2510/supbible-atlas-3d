@@ -53,43 +53,18 @@ cv.tabIndex=0;cv.setAttribute('aria-label','3D 지형 · 방향키 회전, Shift
 host.prepend(cv);
 const mesh=new T.PlaneGeometry((cols-1)*dx,(rows-1)*dz,cols-1,rows-1);
 mesh.rotateX(-Math.PI/2);
-const pos=mesh.attributes.position,slopes=new Float32Array(h.length),shade=new Float32Array(h.length);
-for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
- const k=j*cols+i,ax=(h[k+(i<cols-1)]-h[k-(i>0)])/(dx*(i>0&&i<cols-1?2:1)),az=(h[k+(j<rows-1)*cols]-h[k-(j>0)*cols])/(dz*(j>0&&j<rows-1?2:1));
- pos.setXYZ(k,X(i),h[k]-base,Z(j));
- slopes[k]=Math.atan(Math.hypot(ax,az))*180/Math.PI;
- shade[k]=(-.56*ax+.55*az+.63)/Math.hypot(ax,az,1);
-}
-for(const [key,data] of Object.entries({slope:slopes,shade}))mesh.setAttribute(key,new T.BufferAttribute(data,1));
+const pos=mesh.attributes.position;
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)pos.setXYZ(j*cols+i,X(i),h[j*cols+i]-base,Z(j));
+const look=TerrainLook.create(T,host,{h,cols,rows,dx,dz},{range:[floor,peak],interval,base,...spec.look});
+mesh.setAttribute('tlLight',look.attribute());
 const material=new T.ShaderMaterial({
- side:T.DoubleSide,
- uniforms:{range:{value:new T.Vector2(floor,peak)},base:{value:base},interval:{value:interval}},
- vertexShader:`
- uniform float base;
- attribute float slope,shade;
- varying vec3 terrain;
- void main(){
-  terrain=vec3(position.y+base,slope,shade);
+ side:T.DoubleSide,uniforms:look.uniforms,
+ vertexShader:look.vertexHead+`
+ void main(){${look.vertexBody}
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
  }`,
- fragmentShader:`
- uniform vec2 range;
- uniform float interval;
- varying vec3 terrain;
-
- void main(){
-  float h=terrain.x;
-  if((range.x==0. && h<.05)||h<=-426.99){gl_FragColor=vec4(.18,.46,.54,1.);return;}
-  float t=smoothstep(range.x,range.y,h);
-  vec3 c=mix(vec3(.42,.53,.36),vec3(.85,.75,.54),t);
-  if(range.x<0.)c=mix(vec3(.66,.48,.33),vec3(.91,.82,.64),t);
-  if(terrain.y>=30.) c=mix(c,vec3(.46,.34,.27),.63);
-  c*=clamp(.57+.76*terrain.z,.32,1.27);
-  float w=max(fwidth(h),.01);
-  float line=abs(mod(h+interval*.5,interval)-interval*.5);
-  c*=1.-.17*(1.-smoothstep(0.,w*1.1,line))*(1.-smoothstep(4.,10.,w));
-  gl_FragColor=vec4(c,1.);
- }`
+ fragmentShader:look.fragmentHead+`
+ void main(){gl_FragColor=vec4(atlasGround(),1.);}`
 });
 const land=new T.Mesh(mesh,material);scene.add(land);
 function label(name,sub,anchor,kind){
@@ -152,7 +127,7 @@ function draw(){
  cam.left=-half;cam.right=half;cam.top=half*H/W;cam.bottom=-cam.top;
  cam.updateProjectionMatrix();
  cam.position.set(Math.sin(ang)*Math.cos(elev),Math.sin(elev),Math.cos(ang)*Math.cos(elev)).multiplyScalar(40000).add(center);
- cam.lookAt(center);renderer.render(scene,cam);overlay();
+ cam.lookAt(center);look.frame(40000,span,elev);renderer.render(scene,cam);overlay();
 }
 function reset(){
  frame=sceneViews[view];
