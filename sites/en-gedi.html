@@ -116,6 +116,8 @@ footer a{color:#ecd095}
 nav[hidden]{display:none}</style>
 <link rel="stylesheet" href="./figures.css">
 <script src="./figures.js"></script>
+<link rel="stylesheet" href="./terrain-look.css">
+<script src="./terrain-look.js"></script>
 <script src="./section-toggle.js"></script>
 <script src="../shared/supbible-bar.js" defer></script>
 </head>
@@ -140,8 +142,8 @@ nav[hidden]{display:none}</style>
  <section class="legend" aria-label="범례">
   <small class="figureKey" hidden></small>
   <p class="section-legend"><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
-  <p>등고선 간격 25 m</p>
-  <p><i class="chip wall"></i>경사 30° 이상(격자 기준)</p>
+  <p>등고선 간격 25 m · 땅빛과 무늬는 표현이며 실제 식생·토양 자료가 아닙니다.</p>
+  <p><i class="chip wall"></i>가파른 비탈(경사 약 30°부터, 격자 기준)</p>
   <p><i class="chip sea"></i>사해 수면 · 지형 자료 기준</p>
   <small>굴의 정확한 위치는 알 수 없음</small>
   <small>‘들염소 바위’는 별도 지점으로 표시하지 않았습니다.</small>
@@ -224,39 +226,18 @@ cv.tabIndex=0;cv.setAttribute('aria-label','3D 지형 · 방향키 회전, Shift
 host.prepend(cv);
 const mesh=new T.PlaneGeometry(180*dx,144*dz,180,144);
 mesh.rotateX(-Math.PI/2);
-const pos=mesh.attributes.position,slopes=new Float32Array(h.length),shade=new Float32Array(h.length);
-for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
- const k=j*cols+i,ax=(h[k+(i<180)]-h[k-(i>0)])/(dx*(i>0&&i<180?2:1)),az=(h[k+(j<144)*cols]-h[k-(j>0)*cols])/(dz*(j>0&&j<144?2:1));
- pos.setXYZ(k,X(i),h[k]-base,Z(j));
- slopes[k]=Math.atan(Math.hypot(ax,az))*180/Math.PI;
- shade[k]=(-.56*ax+.55*az+.63)/Math.hypot(ax,az,1);
-}
-for(const [key,data] of Object.entries({slope:slopes,shade}))mesh.setAttribute(key,new T.BufferAttribute(data,1));
+const pos=mesh.attributes.position;
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)pos.setXYZ(j*cols+i,X(i),h[j*cols+i]-base,Z(j));
+const look=TerrainLook.create(T,host,{h,cols,rows,dx,dz},{land:'desert',range:[-427,215],interval:25,base,relief:1.7,sun:'east',smooth:2,sea:-426.99});
+mesh.setAttribute('tlLight',look.attribute());
 const material=new T.ShaderMaterial({
- side:T.DoubleSide,
- vertexShader:`
- attribute float slope,shade;
- varying vec3 terrain;
- void main(){
-  terrain=vec3(position.y-427.,slope,shade);
+ side:T.DoubleSide,uniforms:look.uniforms,
+ vertexShader:look.vertexHead+`
+ void main(){${look.vertexBody}
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
  }`,
- fragmentShader:`
- varying vec3 terrain;
-
- void main(){
-  float h=terrain.x;
-  // The flat eastern DSM plateau is water. Keep it free of contour lines.
-  if(h<=-426.99){gl_FragColor=vec4(.18,.46,.54,1.);return;}
-  vec3 c=mix(vec3(.78,.70,.54),vec3(.71,.54,.38),smoothstep(-427.,-130.,h));
-  c=mix(c,vec3(.90,.82,.64),smoothstep(-130.,215.,h));
-  if(terrain.y>=30.) c=mix(c,vec3(.46,.34,.27),.63);
-  c*=clamp(.57+.76*terrain.z,.32,1.27);
-  float w=max(fwidth(h),.01);
-  float line=abs(mod(h+12.5,25.)-12.5);
-  c*=1.-.17*(1.-smoothstep(0.,w*1.1,line))*(1.-smoothstep(4.,10.,w));
-  gl_FragColor=vec4(c,1.);
- }`
+ fragmentShader:look.fragmentHead+`
+ void main(){gl_FragColor=vec4(atlasGround(),1.);}`
 });
 const land=new T.Mesh(mesh,material);scene.add(land);
 function label(name,sub,anchor,kind){
@@ -326,7 +307,7 @@ function draw(){
  cam.position.set(Math.sin(ang)*Math.cos(elev),Math.sin(elev),Math.cos(ang)*Math.cos(elev)).multiplyScalar(dist).add(center);
  const ground=altitude(cam.position.x/dx+90,cam.position.z/dz+72);
  cam.position.y=Math.max(cam.position.y,(ground-base)*mult+5);
- cam.lookAt(center);renderer.render(scene,cam);overlay();
+ cam.lookAt(center);look.frame(dist,2*dist*Math.tan(cam.fov*Math.PI/360),elev);renderer.render(scene,cam);overlay();
 }
 function reset(){
  frame=W/H<1.12?{...sceneViews[view],...sceneViews[view].portrait}:sceneViews[view];

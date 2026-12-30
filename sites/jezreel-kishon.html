@@ -178,7 +178,7 @@ footer a{color:#ecd095}
   <p><i class="chip riverKey"></i>기손강(현대 물길)</p>
   <p><i class="chip flat"></i>낮고 평탄한 땅(현대 격자 기준) — 비가 오면 물이 빠지기 더딘 곳으로 해석</p>
   <small>경사 2° 미만 · 고도 80 m 미만 · 등고선 간격 50 m</small>
-  <small>땅빛과 무늬는 표현이며 실제 식생·토양 자료가 아닙니다.</small>
+  <small>땅빛과 밭의 결은 표현이며 실제 식생·토양·밭 자료가 아닙니다.</small>
   <small>고대 수위나 범람 범위를 나타내지 않습니다.</small>
   <small>시스라가 모인 곳과 싸운 정확한 자리는 알 수 없습니다.</small>
  </section>
@@ -290,7 +290,7 @@ const mesh=new T.PlaneGeometry(560*dx,480*dz,560,480);
 mesh.rotateX(-Math.PI/2);
 const pos=mesh.attributes.position;
 for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)pos.setXYZ(j*cols+i,X(i),h[j*cols+i],Z(j));
-const look=TerrainLook.create(T,host,{h,cols,rows,dx,dz},{land:'plain',range:[-20,530],interval:50,relief:2.4,floor:{slope:2,below:80}});
+const look=TerrainLook.create(T,host,{h,cols,rows,dx,dz},{land:'plain',range:[-20,530],interval:50,relief:2,floor:{slope:2,below:80},soft:.8,grain:420,edge:.12});
 mesh.setAttribute('tlLight',look.attribute());
 // D8 HAND, 8-neighbour connectivity and slope <= 2 degrees from the embedded DSM.
 // Little-endian (uint32 start, uint16 count, count uint8 onset values in dm).
@@ -357,7 +357,7 @@ const water=new T.Mesh(strip,new T.ShaderMaterial({
   vec4 p=m*vec4(position+vec3(0.,3.,0.),1.);
   vec4 a=m*vec4(prev,1.),b=m*vec4(next,1.);
   vec2 dir=normalize((b.xy/b.w-a.xy/a.w)*viewport);
-  p.xy+=vec2(-dir.y,dir.x)*side*vec2(4.4)*p.w/viewport;
+  p.xy+=vec2(-dir.y,dir.x)*side*vec2(5.8)*p.w/viewport;
   gl_Position=p;
   across=side;
  }`,
