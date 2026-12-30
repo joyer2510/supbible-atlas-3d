@@ -123,6 +123,8 @@ footer a{color:#ecd095}
 </style>
 <link rel="stylesheet" href="./figures.css">
 <script src="./figures.js"></script>
+<link rel="stylesheet" href="./terrain-look.css">
+<script src="./terrain-look.js"></script>
 <script src="./section-toggle.js"></script>
 <script src="../shared/supbible-bar.js" defer></script>
 </head>
@@ -147,8 +149,8 @@ footer a{color:#ecd095}
  <section class="legend" aria-label="범례">
   <small class="figureKey" hidden></small>
   <p class="section-legend"><i class="chip cut"></i>단면선 — 이동 경로 아님</p>
-  <p>등고선 간격 25 m</p>
-  <p><i class="chip wall"></i>경사 30° 이상(격자 기준)</p>
+  <p>등고선 간격 25 m · 땅빛과 무늬는 표현이며 실제 식생·토양 자료가 아닙니다.</p>
+  <p><i class="chip wall"></i>가파른 비탈(경사 약 30°부터, 격자 기준)</p>
   <p id="bandKey"><i class="chip band"></i>두 바위 추정 구간</p>
   <small>두 바위의 정확한 위치는 알 수 없음</small>
   <small>개별 암벽을 복원한 그림이 아닙니다.</small>
@@ -223,13 +225,14 @@ cv.tabIndex=0;cv.setAttribute('aria-label','3D 지형 · 방향키 회전, Shift
 host.prepend(cv);
 const mesh=new T.PlaneGeometry(320*dx,252*dz,320,252);
 mesh.rotateX(-Math.PI/2);
-const pos=mesh.attributes.position,slopes=new Float32Array(h.length),shade=new Float32Array(h.length);
+const pos=mesh.attributes.position,slopes=new Float32Array(h.length);
 for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
  const k=j*cols+i,ax=(h[k+(i<320)]-h[k-(i>0)])/(dx*(i>0&&i<320?2:1)),az=(h[k+(j<252)*cols]-h[k-(j>0)*cols])/(dz*(j>0&&j<252?2:1));
  pos.setXYZ(k,X(i),h[k]-base,Z(j));
  slopes[k]=Math.atan(Math.hypot(ax,az))*180/Math.PI;
- shade[k]=(.64*ax+.45*az+.62)/Math.hypot(ax,az,1);
 }
+const look=TerrainLook.create(T,host,{h,cols,rows,dx,dz},{land:'hills',range:[350,700],interval:25,base,relief:1.8,soft:.6,shift:[(211.2-(cols-1)/2)*dx,(165-(rows-1)/2)*dz]});
+mesh.setAttribute('tlLight',look.attribute());
 // Compare the same eastern reach of both walls, within 300 m of A–B.
 // Keep only the largest edge-connected patch above each local floor.
 const mask=new Float32Array(h.length).fill(-1);
@@ -264,19 +267,19 @@ for(let k=0;k<mask.length;k++)if(selected[k]>0){
  const neighbors=selected[k-1]+selected[k+1]+selected[k-cols]+selected[k+cols];
  mask[k]=.55+.18*neighbors;
 }
-for(const [key,data] of Object.entries({slope:slopes,shade,band:mask}))mesh.setAttribute(key,new T.BufferAttribute(data,1));
+for(const [key,data] of Object.entries({slope:slopes,band:mask}))mesh.setAttribute(key,new T.BufferAttribute(data,1));
 const material=new T.ShaderMaterial({
- side:T.DoubleSide, uniforms:{showBands:{value:false},trail:{value:new T.Vector4()},steps:{value:new T.Vector3()}},
- vertexShader:`
- attribute float slope,shade,band;
+ side:T.DoubleSide, uniforms:{...look.uniforms,showBands:{value:false},trail:{value:new T.Vector4()},steps:{value:new T.Vector3()}},
+ vertexShader:look.vertexHead+`
+ attribute float slope,band;
  varying vec4 terrain;
  varying vec2 groundXZ;
- void main(){
+ void main(){${look.vertexBody}
   groundXZ=position.xz;
-  terrain=vec4(position.y+452.,slope,shade,band);
+  terrain=vec4(position.y+452.,slope,0.,band);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
  }`,
- fragmentShader:`
+ fragmentShader:look.fragmentHead+`
  varying vec4 terrain;
  varying vec2 groundXZ;
  uniform bool showBands;
@@ -290,14 +293,7 @@ const material=new T.ShaderMaterial({
   return mix(mix(n.x,n.y,f.x),mix(n.z,n.w,f.x),f.y);
  }
  void main(){
-  float h=terrain.x;
-  vec3 c=mix(vec3(.32,.43,.40),vec3(.65,.60,.45),smoothstep(350.,540.,h));
-  c=mix(c,vec3(.89,.80,.63),smoothstep(540.,700.,h));
-  if(terrain.y>=30.) c=mix(c,vec3(.46,.34,.27),.63);
-  c*=clamp(.57+.76*terrain.z,.32,1.27);
-  float w=max(fwidth(h),.01);
-  float line=abs(mod(h+12.5,25.)-12.5);
-  c*=1.-.17*(1.-smoothstep(0.,w*1.1,line))*(1.-smoothstep(4.,10.,w));
+  vec3 c=atlasGround();
   if(showBands && terrain.w>0. && terrain.y>=30.){
    c=mix(c,vec3(.96,.60,.18),.55);
    if(terrain.w<max(.10,fwidth(terrain.w)*1.6))c=vec3(1.,.88,.58);
@@ -552,7 +548,7 @@ function draw(){
  cam.position.set(Math.sin(ang)*Math.cos(elev),Math.sin(elev),Math.cos(ang)*Math.cos(elev)).multiplyScalar(dist).add(center);
  const ground=altitude(cam.position.x/dx+211.2,cam.position.z/dz+165);
  cam.position.y=Math.max(cam.position.y,(ground-base)*mult+5);
- cam.lookAt(center);updateClimb();renderer.render(scene,cam);overlay();
+ cam.lookAt(center);look.frame(dist,2*dist*Math.tan(cam.fov*Math.PI/360),elev);updateClimb();renderer.render(scene,cam);overlay();
 }
 function reset(){
  frame=W/H<1.12?{...sceneViews[view],...sceneViews[view].portrait}:sceneViews[view];

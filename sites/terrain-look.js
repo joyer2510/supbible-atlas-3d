@@ -6,8 +6,8 @@ window.TerrainLook=(()=>{
 // ── 1. 공통 값 ─────────────────────────────
 const AIR={haze:'#d5dcd9',sky:'#7fa9c4',storm:'#3a4a56'};
 const WATER={shore:'#5fa9a6',deep:'#1f6484',river:'#1c74b4',bank:'#e6f3f2'};
-// 해가 드는 쪽. 서쪽 비탈을 보는 곳은 west, 동쪽을 바라보는 사해 절벽은 east(아침 해).
-const SUN={west:{from:[-.66,-.46],height:38},east:{from:[.62,-.48],height:36}};
+// 해가 드는 쪽. high 는 동서 양쪽에서 다 보는 곳(높은 해). 서쪽 비탈을 보는 곳은 west, 동쪽을 바라보는 사해 절벽은 east(아침 해).
+const SUN={west:{from:[-.66,-.46],height:38},east:{from:[.62,-.48],height:36},high:{from:[-.42,-.46],height:56}};
 const SUNLIGHT=[1.25,1.15,.97],SKYLIGHT=[.44,.51,.61];
 // 땅 종류. low·mid·high = 낮은 땅에서 높은 땅으로, rock = 가파른 비탈, scrub = 덤불, floor = 평평한 저지.
 // cover = 덤불이 덮는 정도(0~1). 위성사진의 대체적인 색조를 보고 고른 표현용 색이며 실제 식생 자료가 아니다.
@@ -15,12 +15,12 @@ const LANDS={
  // 평야 두 안: plain 봄 들판, plainGold 밀 익는 들판. fields = 밭의 결(세 빛깔), 실제 밭 자료가 아니다.
  plain:    {low:'#bda87f',mid:'#cdb994',high:'#ebe0c6',rock:'#c2b295',scrub:'#6c8a4a',floor:'#a0b070',cover:.74,fields:['#8ba65c','#aab575','#bfa97a']},
  plainGold:{low:'#d0b68a',mid:'#dcc7a0',high:'#f0e4c9',rock:'#cbb592',scrub:'#93995c',floor:'#d3bd80',cover:.50,fields:['#dcc68a','#b9b478','#c6a37a']},
- hills:    {low:'#b39a6c',mid:'#c4ab7e',high:'#d9c69c',rock:'#a59377',scrub:'#727a4c',floor:'#a5a767',cover:.42},
- shephelah:{low:'#b28a5c',mid:'#bfa172',high:'#d2bc8d',rock:'#a8967a',scrub:'#66713f',floor:'#a3a55f',cover:.58},
- basalt:   {low:'#8d8552',mid:'#947b56',high:'#8f7154',rock:'#574a42',scrub:'#5d6b3c',floor:'#98a05a',cover:.50},
- coast:    {low:'#d6bd88',mid:'#bf9a66',high:'#c9a877',rock:'#b58f62',scrub:'#74803f',floor:'#a7a961',cover:.50},
+ hills: {low:'#bfa77e',mid:'#cfba94',high:'#e0d0ae',rock:'#8f7055',scrub:'#7c8d56',floor:'#a8b274',cover:.58},
+ shephelah:{low:'#bda278',mid:'#ccb68e',high:'#e6d9ba',rock:'#bda98a',scrub:'#6f8a4c',floor:'#a0b070',cover:.72},
+ basalt:   {low:'#a39a68',mid:'#a08a64',high:'#b39873',rock:'#8a7460',scrub:'#6f8a4c',floor:'#a0b070',cover:.70},
+ coast:    {low:'#d9c192',mid:'#c8a878',high:'#d6bb90',rock:'#bd9b70',scrub:'#7c8f4c',floor:'#a8b26e',cover:.72},
  desert:   {low:'#d3bb90',mid:'#c9a477',high:'#dfcaa0',rock:'#b98a63',scrub:'#a3935f',floor:'#d9c08f',cover:.06},
- loess:    {low:'#d8bd8a',mid:'#d3b27c',high:'#dcc597',rock:'#b4946a',scrub:'#8f8a55',floor:'#cdb377',cover:.20}
+ loess:    {low:'#dcc496',mid:'#d9bd8c',high:'#e6d3aa',rock:'#bfa07a',scrub:'#9a9a62',floor:'#d2bb84',cover:.36}
 };
 // ── 2. 높이에서 빛과 그늘을 미리 셈하기 ─────────
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -81,11 +81,12 @@ function bake({h,cols,rows,dx,dz,sun,relief,sea,soft,smooth}){
 const vertexHead=`
  attribute vec4 tlLight;
  uniform float tlBase;
+ uniform vec2 tlShift;
  varying vec4 tlL;
  varying vec3 tlP;
  varying float tlDepth;`;
 const vertexBody=`
-  tlL=tlLight;tlP=vec3(position.x,position.y+tlBase,position.z);
+  tlL=tlLight;tlP=vec3(position.x+tlShift.x,position.y+tlBase,position.z+tlShift.y);
   tlDepth=-(modelViewMatrix*vec4(position,1.)).z;`;
 const fragmentHead=`
  varying vec4 tlL;
@@ -107,18 +108,22 @@ const fragmentHead=`
   for(int k=0;k<5;k++){v+=a*(tlNoise(p/size)-.5)*(1.-smoothstep(.25,.7,px/size));p=mat2(.8,-.6,.6,.8)*p;size*=.46;a*=.62;}
   return v;}
  vec3 tlLinear(vec3 c){return pow(c,vec3(2.2));}
- // 밭의 결: 조금 비뚤어진 네모들. 멀어져 한 칸이 화면 몇 점보다 작아지면 사라진다.
+ // 밭의 결: 크기와 방향이 제각각인 조각. 경계는 흐리고, 멀어져 한 칸이 화면 몇 점보다 작아지면 사라진다.
  vec4 tlFields(vec2 p,float px){
   float s=tlCalm.w;
-  p+=s*.55*vec2(tlNoise(p/(s*3.1)),tlNoise(p/(s*2.7)+9.))+s*3.*vec2(tlNoise(p/(s*17.)),tlNoise(p/(s*15.)+5.));
-  p=mat2(.87,.5,-.5,.87)*p/vec2(s*1.45,s);
-  float row=floor(p.y);p.x=p.x*(.75+.6*tlHash(vec2(row,3.)))+tlHash(vec2(row,7.))*5.;
-  vec2 id=vec2(floor(p.x),row),f=abs(fract(p)-.5);
-  float a=tlHash(id+11.),b=tlHash(id+47.);
-  vec3 c=mix(tlLinear(tlField[0]),tlLinear(tlField[1]),smoothstep(.25,.6,a));
-  c=mix(c,tlLinear(tlField[2]),smoothstep(.72,.8,a))*(.9+.2*b);
-  float w=px/s,ridge=smoothstep(.5-.05-w,.5,max(f.x,f.y));
-  return vec4(c*(1.-.12*ridge),1.-smoothstep(.22,.6,w));}
+  p+=s*.7*(vec2(tlNoise(p/(s*1.9)),tlNoise(p/(s*1.7)+9.))-.5)+s*4.*vec2(tlNoise(p/(s*13.)),tlNoise(p/(s*11.)+5.));
+  p/=s;vec2 cell=floor(p),f=p-cell;
+  vec3 sum=vec3(0.);float all=0.,w=px/s;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+   vec2 o=vec2(float(x),float(y)),id=cell+o;
+   float a=tlHash(id+11.),turn=tlHash(id+71.)*3.14;
+   vec2 d=o+.5+.8*(vec2(tlHash(id+23.),tlHash(id+37.))-.5)-f;
+   d=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*d*vec2(.78,1.22);
+   vec3 c=mix(tlLinear(tlField[0]),tlLinear(tlField[1]),smoothstep(.15,.7,a));
+   c=mix(c,tlLinear(tlField[2]),smoothstep(.70,.86,a))*(.92+.16*tlHash(id+47.));
+   float k=exp(-dot(d,d)*13.);sum+=c*k;all+=k;
+  }
+  return vec4(sum/max(all,1e-5),1.-smoothstep(.22,.6,w));}
  vec3 atlasGround(){
   float h=tlP.y,slope=tlL.w,px=max(length(fwidth(tlP.xz))*.7,.01);
   vec3 c;
@@ -134,12 +139,12 @@ const fragmentHead=`
    float green=smoothstep(-.16,.50,damp+tlRange.w-.42)*min(1.,tlRange.w*1.45);
    if(tlCalm.x>0.){ // 얼룩 대신 경사와 골짜기를 따라 천천히 바뀐다.
     float fold=smoothstep(-.35,.55,tlL.z+(.60-tlL.x)*.5+grain*.55);
-    green=mix(green,(.06+.94*fold)*smoothstep(1.5,8.,slope)*tlRange.w*1.25+.07,tlCalm.x);
+    green=mix(green,(.06+.94*fold)*max(smoothstep(1.5,8.,slope),smoothstep(.15,.5,tlL.z))*tlRange.w*1.25+.07,tlCalm.x);
    }
    c=mix(c,tlLinear(tlScrub),clamp(green,0.,1.));
    float low=(1.-smoothstep(tlFlat.x*.8,tlFlat.x*1.15,slope))*(1.-smoothstep(tlFlat.y-3.,tlFlat.y,h));
    vec3 field=tlLinear(tlFloor)*(1.+grain*.5);
-   if(tlCalm.y>0.){
+   if(tlCalm.y>0.&&(slope<4.5||low>0.)){
     vec4 plots=tlFields(tlP.xz,px);
     field=mix(field,plots.rgb*(1.+grain*.4),tlCalm.y*plots.a);
     c=mix(c,plots.rgb,tlCalm.y*plots.a*.38*(1.-smoothstep(2.,4.5,slope)));
@@ -165,14 +170,21 @@ const riverFragment=`
   float bank=smoothstep(.55,.9,abs(across));
   gl_FragColor=vec4(muddy?mix(vec3(.61,.45,.18),vec3(.76,.64,.42),bank):mix(vec3(${rgb(WATER.river).map(v=>v.toFixed(3))}),vec3(${rgb(WATER.bank).map(v=>v.toFixed(3))}),bank),1.);
  }`;
+// 비스듬할수록 하늘이 보인다.
+const tiltOf=elev=>clamp(1.15-elev/.95,0,1);
+function dress(host,L){
+ host.classList.add('tl');
+ const css=host.closest('main')||document.body;
+ for(const [k,v] of Object.entries({haze:AIR.haze,sky:rgb(AIR.sky).map(v=>Math.round(v*255)).join(' '),rock:L.rock,floor:L.floor,water:WATER.deep,river:WATER.river}))css.style.setProperty('--tl-'+k,v);
+}
 // ── 4. 쪽에서 부르는 것 ─────────────────────────
 // land 땅 종류, range [낮은, 높은] m, interval 등고선 m, base 도형의 0이 뜻하는 높이, relief 명암을 셈할 때의 높이 배수,
 // sun west|east, floor {slope,below} 평평한 저지, sea 물 높이(m), grain 무늬 크기(m)
-function create(T,host,grid,{land,range,interval,base=0,relief=2,sun='west',floor=null,sea=null,grain,soft=0,smooth=0,edge=.035,fieldSize=400}){
+function create(T,host,grid,{land,range,interval,base=0,relief=2,sun='west',floor=null,sea=null,grain,soft=0,smooth=0,edge=.035,fieldSize=430,shift=[0,0]}){
  const L=LANDS[land];if(!L)throw new Error('땅 종류 없음: '+land);
  const v3=hex=>({value:new T.Vector3(...rgb(hex))}),{cols,rows,dx,dz}=grid;
  const uniforms={
-  tlBase:{value:base},tlLow:v3(L.low),tlMid:v3(L.mid),tlHigh:v3(L.high),tlRock:v3(L.rock),tlScrub:v3(L.scrub),tlFloor:v3(L.floor),
+  tlBase:{value:base},tlShift:{value:new T.Vector2(...shift)},tlLow:v3(L.low),tlMid:v3(L.mid),tlHigh:v3(L.high),tlRock:v3(L.rock),tlScrub:v3(L.scrub),tlFloor:v3(L.floor),
   tlShore:v3(WATER.shore),tlDeep:v3(WATER.deep),tlHaze:v3(AIR.haze),
   tlSun:{value:new T.Vector3(...SUNLIGHT)},tlSky:{value:new T.Vector3(...SKYLIGHT)},
   tlRange:{value:new T.Vector4(range[0],range[1],interval,L.cover)},
@@ -181,15 +193,13 @@ function create(T,host,grid,{land,range,interval,base=0,relief=2,sun='west',floo
   tlCalm:{value:new T.Vector4(soft?1:0,L.fields?.5:0,edge,fieldSize)},tlField:{value:(L.fields||[L.floor,L.floor,L.floor]).map(c=>v3(c).value)},
   tlHalf:{value:new T.Vector2((cols-1)*dx/2,(rows-1)*dz/2)}
  };
- host.classList.add('tl');
- const css=host.closest('main')||document.body;
- for(const [k,v] of Object.entries({haze:AIR.haze,sky:rgb(AIR.sky).map(v=>Math.round(v*255)).join(' '),rock:L.rock,floor:L.floor,water:WATER.deep,river:WATER.river}))css.style.setProperty('--tl-'+k,v);
+ dress(host,L);
  return {
   uniforms,vertexHead,vertexBody,fragmentHead,riverFragment,
   attribute:()=>new T.BufferAttribute(bake({...grid,sun,relief,sea,soft,smooth}),4),
   // 화면을 그릴 때마다: 카메라 거리, 보이는 폭, 내려다보는 각. 비스듬할수록 하늘과 먼 안개가 보인다.
   frame(dist,span,elev){
-   const tilt=clamp(1.15-elev/.95,0,1);
+   const tilt=tiltOf(elev);
    uniforms.tlView.value.set(dist+span*.10,span*1.9,.80*tilt,uniforms.tlView.value.w);
    host.style.setProperty('--tl-tilt',tilt.toFixed(3));
   },
@@ -202,5 +212,32 @@ function create(T,host,grid,{land,range,interval,base=0,relief=2,sun='west',floo
   }
  };
 }
-return Object.freeze({AIR,WATER,LANDS,SUN,create});
+// 셰이더를 따로 쓰는 쪽(현대 예루살렘, 텔 에스술탄)은 점마다 칠할 색을 받아 간다. 같은 땅빛과 빛을 쓴다.
+// grid {h,cols,rows,dx,dz}(m) → {colors: 점마다 r,g,b(0~1), frame(elev)}
+function paint(host,grid,{land,range,relief=2,sun='west',sea=null,soft=0,smooth=0,edge=.035}){
+ const L=LANDS[land];if(!L)throw new Error('땅 종류 없음: '+land);
+ const lin=hex=>rgb(hex).map(v=>v**2.2),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),step=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+ const {h,cols,rows,dx,dz}=grid,light=bake({...grid,sun,relief,sea,soft,smooth}),colors=new Float32Array(h.length*3);
+ const [low,mid,high,rock,scrub,shore,deep]=[L.low,L.mid,L.high,L.rock,L.scrub,WATER.shore,WATER.deep].map(lin),haze=rgb(AIR.haze);
+ const reach=Math.min((cols-1)*dx,(rows-1)*dz)/2*edge;
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const k=j*cols+i,[sunny,sky,hollow,slope]=light.subarray(k*4,k*4+4);
+  let c;
+  if(sea!==null&&h[k]<=sea)c=mix(shore,deep,step(0,1,hollow));
+  else{
+   const t=clamp((h[k]-range[0])/(range[1]-range[0]),0,1);
+   c=mix(mix(low,mid,step(0,.5,t)),high,step(.45,1,t));
+   const fold=step(-.35,.55,hollow+(.60-sunny)*.5);
+   c=mix(c,scrub,clamp((.06+.94*fold)*Math.max(step(1.5,8,slope),step(.15,.5,hollow))*L.cover*1.25+.07*L.cover,0,1));
+   c=mix(c,rock,step(24,36,slope)*.8);
+   c=c.map((v,n)=>v*(SUNLIGHT[n]*sunny+SKYLIGHT[n]*sky));
+  }
+  c=c.map(v=>clamp(v,0,1)**(1/2.2));
+  c=mix(c,haze,1-step(0,reach,Math.min(i*dx,(cols-1-i)*dx,j*dz,(rows-1-j)*dz)));
+  colors.set(c,k*3);
+ }
+ dress(host,L);
+ return {colors,frame:elev=>host.style.setProperty('--tl-tilt',tiltOf(elev).toFixed(3))};
+}
+return Object.freeze({AIR,WATER,LANDS,SUN,create,paint});
 })();

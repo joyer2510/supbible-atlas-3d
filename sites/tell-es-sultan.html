@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="../camera-controls.css">
 <link rel="stylesheet" href="../atlas-view.css">
 <script src="../camera-controls.js"></script>
+<link rel="stylesheet" href="./terrain-look.css">
+<script src="./terrain-look.js"></script>
 <script src="./section-toggle.js"></script>
 <script src="../shared/supbible-bar.js" defer></script>
 </head><body><main>
@@ -68,9 +70,21 @@ const sx=x=>51+(x-west)/(east-west)*423,sy=v=>154-(v-lo)/(hi-lo)*113;for(let v=l
 const trace=profile.map(([x,y],i)=>(i?'L':'M')+' '+sx(x).toFixed(1)+' '+sy(y).toFixed(1)).join(' ');S('path',{d:trace+'L474 154 L51 154Z',fill:'#eee4d0'});S('path',{d:trace,fill:'none',stroke:'#8e6241','stroke-width':2.5});const sm=sx(D.springpos[0]),sh=sy(sample(near,...D.springpos));S('line',{x1:sm,x2:sm,y1:31,y2:155,stroke:'#126d79','stroke-dasharray':'4 4'});S('circle',{cx:sm,cy:sh,r:5,fill:'#126d79'});S('text',{x:sm,y:22,'text-anchor':'middle',fill:'#126d79'},'샘 시설');S('text',{x:51,y:177,fill:'#635b49'},'서 0m');S('text',{x:474,y:177,'text-anchor':'end',fill:'#635b49'},'동 '+Math.round(east-west)+'m');
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true, preserveDrawingBuffer:true});}catch(e){view.insertAdjacentHTML('afterbegin','<p class="error">이 기기에서는 3D를 열 수 없습니다. 아래 지형 단면과 발굴 자료는 그대로 볼 수 있습니다.</p>');document.body.dataset.ready='fallback';window.AtlasCamera.showPreview(view);return;}
 renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setClearColor(0,0);renderer.domElement.setAttribute('aria-label','텔 에스술탄 현대 지면 입체 지도');renderer.domElement.tabIndex=0;view.prepend(renderer.domElement);
-const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,15000);scene.add(new T.HemisphereLight(0xfffcf6,0x978777,2.05));const light=new T.DirectionalLight(0xfff8e8,1.62);light.position.set(-1400,2700,-1100);scene.add(light);
-function surface(g){const pos=[],colors=[],idx=[],dark=new T.Color('#ac8961'),plain=new T.Color('#e5d6a8'),peak=new T.Color(g===near?'#b58b60':'#c5a983'),c=new T.Color();for(let j=0;j<g.h;j++)for(let i=0;i<g.w;i++){const v=g.r[j*g.w+i],x=g.x+15*i,z=g.z+15*j;pos.push(x,v-base,z);const dz=(g.r[j*g.w+Math.min(g.w-1,i+1)]-g.r[j*g.w+Math.max(0,i-1)]),dy=g.r[Math.min(g.h-1,j+1)*g.w+i]-g.r[Math.max(0,j-1)*g.w+i];c.copy(plain).lerp(peak,T.MathUtils.clamp(g===near?(v-g.lo)/(g.hi-g.lo)*.96:(v+245)/390,0,1)).lerp(dark,T.MathUtils.clamp(Math.hypot(dz,dy)/92,0,.75));colors.push(c.r,c.g,c.b);if(i<g.w-1&&j<g.h-1){const p=j*g.w+i;idx.push(p,p+g.w,p+1,p+1,p+g.w,p+g.w+1)}}
-const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));geom.setIndex(idx);geom.computeVertexNormals();return new T.Mesh(geom,new T.MeshLambertMaterial({vertexColors:true}));}
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,15000);
+let terrainLook;
+function surface(g){
+ const look=TerrainLook.paint(view,{h:g.r,cols:g.w,rows:g.h,dx:15,dz:15},{land:'desert',range:[g.lo,g.hi],relief:g===near?1.5:1.8,sun:'west',soft:.4});
+ if(g===near)terrainLook=look;
+ const pos=[],colors=[],idx=[],c=new T.Color();
+ for(let j=0;j<g.h;j++)for(let i=0;i<g.w;i++){
+  const p=j*g.w+i,v=g.r[p],x=g.x+15*i,z=g.z+15*j;
+  pos.push(x,v-base,z);
+  const n=p*3;
+  c.setRGB(look.colors[n],look.colors[n+1],look.colors[n+2],T.SRGBColorSpace);
+  colors.push(c.r,c.g,c.b);
+  if(i<g.w-1&&j<g.h-1)idx.push(p,p+g.w,p+1,p+1,p+g.w,p+g.w+1);
+ }
+const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));geom.setIndex(idx);geom.computeVertexNormals();return new T.Mesh(geom,new T.MeshBasicMaterial({vertexColors:true}));}
 function stripe(g,coords,width,color,offset){const pos=[];for(let j=1;j<coords.length;j++){const [ax,az]=coords[j-1],[bx,bz]=coords[j],dx=bx-ax,dz=bz-az,dist=Math.hypot(dx,dz);if(!dist)continue;const mx=-dz/dist*width/2,mz=dx/dist*width/2,n=Math.ceil(dist/6);const p=(t,s)=>{const x=ax+t*dx+s*mx,z=az+t*dz+s*mz;return[x,ground(g,x,z)+offset,z]};for(let i=0;i<n;i++){const k=i/n,m=(i+1)/n;pos.push(...p(k,1),...p(k,-1),...p(m,1),...p(m,1),...p(k,-1),...p(m,-1))}}const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));return new T.Mesh(geom,new T.MeshBasicMaterial({color,side:T.DoubleSide}));}
 const sectionLines=new T.Group();
 function group(g,isNear){const group=new T.Group();group.add(surface(g));group.add(stripe(g,D.tell,isNear?3.1:12,0xa5573a,isNear?2.1:3.5));group.add(stripe(g,D.spring,isNear?2.5:8,0x168193,isNear?2.2:3.7));if(isNear){group.add(sectionLines);for(let x=west;x<east;x+=35)sectionLines.add(stripe(g,[[x,lineZ],[Math.min(east,x+17),lineZ]],1.9,0x36676a,2.9));}return group}
@@ -79,7 +93,7 @@ const tags=[tag('텔 에스술탄',...D.site,'tell'),tag('아인 에스술탄 �
 const views={regional:[-248,0,0,3.76,0.90,2450,'서쪽 산지에서 요단계곡 평야로 내려오는 지형과 텔의 위치를 봅니다.'],tell:[0,0,-3,3.53,0.94,550,'텔의 현황 외곽과 그 동쪽 샘 시설을 봅니다.'],spring:[D.springpos[0]-44,0,D.springpos[1]-40,3.82,0.9,435,'아인 에스술탄 샘은 텔의 동쪽 기슭에 있습니다. 파란 윤곽은 현재 샘 시설입니다.'],top:[0,0,-1,Math.PI,1.56,600,'북쪽을 위에 둔 현대 지면의 수직 평면입니다. 벽 높이나 시대별 경계가 아닙니다.']};
 let mode='regional',bearing,elev,span,zoom=1,G=reg,center=new T.Vector3(),pending=false;const v3=new T.Vector3();
 function schedule(){if(!pending){pending=true;requestAnimationFrame(draw)}}
-function draw(){pending=false;const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;const aspect=w/h,frame=span*Math.max(1,1.23/aspect)/zoom;const half=frame*.5;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();const radius=3600;camera.position.set(center.x+Math.sin(bearing)*Math.cos(elev)*radius,center.y+Math.sin(elev)*radius,center.z-Math.cos(bearing)*Math.cos(elev)*radius);camera.lookAt(center);camera.updateMatrixWorld();if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h||renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);sectionLines.visible=sectionToggle.visible;renderer.render(scene,camera);
+function draw(){pending=false;const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;const aspect=w/h,frame=span*Math.max(1,1.23/aspect)/zoom;const half=frame*.5;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();const radius=3600;camera.position.set(center.x+Math.sin(bearing)*Math.cos(elev)*radius,center.y+Math.sin(elev)*radius,center.z-Math.cos(bearing)*Math.cos(elev)*radius);camera.lookAt(center);camera.updateMatrixWorld();terrainLook.frame(elev);if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h||renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);sectionLines.visible=sectionToggle.visible;renderer.render(scene,camera);
 for(const o of tags){v3.set(o.x,ground(G,o.x,o.z)+5,o.z).project(camera);const visible=Math.abs(v3.x)<.91&&Math.abs(v3.y)<.88&&(!o.regional||mode==='regional')&&(o.e.className!=='tag spring'||mode!=='regional');o.e.hidden=!visible;if(visible){o.e.style.left=((v3.x+1)*w/2)+'px';o.e.style.top=((1-v3.y)*h/2)+'px';}}const n=new T.Vector3(center.x,center.y,center.z-120).project(camera);const c=new T.Vector3().copy(center).project(camera);const a=Math.round(Math.atan2(n.x-c.x,n.y-c.y)/(Math.PI/4));$('#north').textContent='북 '+['↑','↗','→','↘','↓','↙','←','↖'][(a+8)%8];document.body.dataset.ready='three'}
 const sectionToggle=AtlasSection.init(schedule);
 function choose(m){mode=m;sectionToggle.enter(true,m!=='regional');G=m==='regional'?reg:near;wide.visible=G===reg;close.visible=G===near;const [x,y,z,b,e,s,p]=views[m];center.set(x,ground(G,x,z)+y,z);bearing=b;elev=e;span=s;zoom=1;$('#mode').textContent=p;all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===m));document.body.dataset.view=m;schedule();}
