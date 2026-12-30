@@ -89,7 +89,7 @@ const sectionToggle=AtlasSection.init(()=>refreshMap());
 document.querySelectorAll('[data-slice]').forEach(el=>el.onclick=()=>{slice=slices[el.dataset.slice];document.querySelectorAll('[data-slice]').forEach(b=>b.classList.toggle('active',b===el));select(.65);zoomToSlice(el.dataset.slice);});
 drawProfile();
 
-const readKey={"gate": "청동기 말과 철기의 성문을 같은 건물로 보지 않습니다. 한 왕의 건축으로 단정하지 않습니다.", "temple": "이 표시는 발굴 평면에서 보이는 신전 유구의 구역입니다. 규모와 건물 형태는 시기마다 달랐습니다.", "stables": "‘마구간’은 원도판의 유구 표기입니다. 현재 보이는 윤곽이 전체 입면을 알려주는 것은 아닙니다.", "water": "텔 둘레의 물 시설입니다. 화면은 입구 부근만 표시합니다. 지하 통로를 현대 지표에 그리거나 임의 복원하지 않았습니다.", "nview": "이스라엘 국립공원 탐방 지도 기준 8번. 북쪽으로 이스르엘 평야를 조망하는 지점입니다.", "sview": "이스라엘 국립공원 탐방 지도 기준 12번. 남쪽에서 이론 골짜기 출구와 평야가 만나는 모습을 읽는 지점입니다."};
+const readKey={"gate": "청동기 말과 철기의 성문을 같은 건물로 보지 않습니다. 한 왕의 건축으로 단정하지 않습니다.", "temple": "이 표시는 발굴 평면에서 보이는 신전 유구의 구역입니다. 규모와 건물 형태는 시기마다 달랐습니다.", "stables": "‘마구간’은 원도판의 유구 표기이며, 창고·시장·병영으로 보는 견해도 있습니다. 현재 보이는 윤곽이 전체 입면을 알려주는 것은 아닙니다.", "water": "텔 둘레의 물 시설입니다. 화면은 입구 부근만 표시합니다. 지하 통로를 현대 지표에 그리거나 임의 복원하지 않았습니다.", "nview": "이스라엘 국립공원 탐방 지도 기준 8번. 북쪽으로 이스르엘 평야를 조망하는 지점입니다.", "sview": "이스라엘 국립공원 탐방 지도 기준 12번. 남쪽에서 이론 골짜기 출구와 평야가 만나는 모습을 읽는 지점입니다."};
 function getZone(k){
  for(const el of document.querySelectorAll('[data-zone]'))el.classList.toggle('picked',el.dataset.zone===k);
  for(const el of document.querySelectorAll('[data-key]')){const sel=el.dataset.key===k;el.classList.toggle('active',sel);el.setAttribute('aria-pressed',sel);}
