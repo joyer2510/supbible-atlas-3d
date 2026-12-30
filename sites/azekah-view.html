@@ -75,9 +75,11 @@ button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 /* 아세가에서 더한 것 */
 body{background:#d5dcd9}
-#view{background:linear-gradient(#6799bd,#a3c1d0 calc(var(--hz,40%)*.72),#c6d4d9 var(--hz,40%));transition:none}
+#view{background:linear-gradient(#86adc6,#b7cbd4 calc(var(--hz,40%)*.72),#d3dbdc var(--hz,40%));transition:none}
 .tag b{font-weight:700}.tag.guess{border-style:dashed}
 .tag.go{background:#efd092;color:#172a2d;border-color:#fff2db}.tag.go b,.tag.go small{color:#172a2d!important}
+#lines .tip{fill:#fff8e9;stroke:none}
+#eye{position:absolute;left:12px;top:-34px;padding:3px 9px;border-radius:4px;background:#172a2db8;color:var(--ink);font-size:13px;line-height:1.5;pointer-events:none}.high #eye{background:#efd092;color:#172a2d;font-weight:700}#dock{position:fixed}body[data-mode=duel] #eye,.story #eye{display:none}
 .tag.i{border-color:#51e1d2}.tag.f{border-color:#ff8963}
 #compass b{font-weight:700}#compass .ph{position:absolute;top:0;height:30px;background:#a8492ae0;color:#ffe9d6;font-size:12.5px;line-height:30px;text-align:center;white-space:nowrap;overflow:hidden;z-index:-1}
 #compass .ph~b{text-shadow:0 0 4px #172a2d}
@@ -91,7 +93,7 @@ body[data-mode=hill] .duelOnly,body[data-mode=duel] .hillOnly{display:none!impor
 #sets{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#sets label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}#sets input{width:20px;height:20px;accent-color:var(--gold);margin:0}
 #places button{min-height:44px;margin:0 6px 6px 0;padding:0 11px;border:1px solid var(--line);border-radius:5px;background:#22393d;font-size:15px}#places small{color:var(--dim);font-size:12.5px;margin-left:6px}
 #gate{background:linear-gradient(#172a2dc0,#172a2d73)}
-@media(max-width:600px){#card .wide{display:none}.story #tools #about,.story #tools .z{display:none}#tools button,#tools #about,#tools .z,#tools #tour{grid-column:span 4;width:auto}#tools button{font-size:14px}#tools .z{grid-column:span 3!important}#tools #about,#tools #tagsBtn{grid-column:span 3!important}#tools #tour{grid-column:span 4!important}#tools #down,#tools #camps{grid-column:span 4!important}#tools #up{grid-column:span 8!important}body[data-mode=duel] #tools #about,body[data-mode=duel] #tools .z{grid-column:span 4!important}}
+@media(max-width:600px){#card .wide{display:none}.story #tools #about,.story #tools .z{display:none}#tools button,#tools #about,#tools .z,#tools #tour{grid-column:span 4;width:auto}#tools button{font-size:14px}#tools .z{grid-column:span 3!important}#tools #about,#tools #tagsBtn{grid-column:span 3!important}#tools #tour{grid-column:span 4!important}#tools #down,#tools #camps{grid-column:span 4!important}#tools #up{grid-column:span 8!important}body[data-mode=hill] #tools .z{display:none}body[data-mode=hill] #tools :is(#high,#tagsBtn,#about){grid-column:span 4!important}body[data-mode=duel] #tools #about,body[data-mode=duel] #tools .z{grid-column:span 4!important}}
 </style>
 <script src="./terrain-look.js"></script>
 </head>
@@ -102,14 +104,15 @@ body[data-mode=hill] .duelOnly,body[data-mode=duel] .hillOnly{display:none!impor
 <header id="head"><a class="back" href="../index.html">← 3D 자료실</a><h1>아세가 전망대<small>삼상 17장 · 엘라 골짜기</small></h1>
 <nav id="spots" aria-label="다른 장면"><a href="./azekah.html">언덕과 요새</a></nav></header>
 <section id="card" aria-live="polite" hidden></section>
-<div id="dock"><div id="compass" aria-hidden="true"></div>
-<div id="tools"><button type="button" id="tour" aria-pressed="false">본문 따라 보기</button><button type="button" id="down" class="hillOnly">다윗과 골리앗</button><button type="button" id="camps" class="hillOnly" aria-pressed="false">두 진영</button><button type="button" id="up" class="duelOnly">언덕으로 돌아가기</button><span id="shots" class="duelOnly"></span><button type="button" id="tagsBtn" class="hillOnly">이름표</button><button type="button" id="about">안내</button><button type="button" id="out" class="z" aria-label="넓게 보기">−</button><button type="button" id="in" class="z" aria-label="가까이 보기">+</button></div></div>
-<section id="gate"><h2>아세가 전망대</h2><p>언덕 꼭대기에 서서 다윗과 골리앗이 맞선 엘라 골짜기를 내려다봅니다.</p><button type="button" id="start" disabled>지형을 불러오는 중…</button><p id="fail" hidden>이 화면을 보려면 WebGL을 지원하는 브라우저가 필요합니다.</p></section>
+<div id="dock"><div id="eye"></div><div id="compass" aria-hidden="true"></div>
+<div id="tools"><button type="button" id="tour" aria-pressed="false">본문 따라 보기</button><button type="button" id="down" class="hillOnly">다윗과 골리앗</button><button type="button" id="camps" class="hillOnly" aria-pressed="false">두 진영</button><button type="button" id="up" class="duelOnly">언덕으로 돌아가기</button><span id="shots" class="duelOnly"></span><button type="button" id="high" class="hillOnly" aria-pressed="false">높이서 보기</button><button type="button" id="tagsBtn" class="hillOnly">이름표</button><button type="button" id="about">안내</button><button type="button" id="out" class="z" aria-label="넓게 보기">−</button><button type="button" id="in" class="z" aria-label="가까이 보기">+</button></div></div>
+<section id="gate"><h2>아세가 전망대</h2><p>답사객이 서는 꼭대기 동쪽 가장자리에서, 다윗과 골리앗이 맞선 엘라 골짜기를 내려다봅니다.</p><button type="button" id="start" disabled>지형을 불러오는 중…</button><p id="fail" hidden>이 화면을 보려면 WebGL을 지원하는 브라우저가 필요합니다.</p></section>
 <dialog id="names" aria-labelledby="namesTitle"><button type="button" class="close">닫기</button><h2 id="namesTitle">이름표</h2><div id="sets"></div><div id="places"></div></dialog>
 <dialog id="info" aria-labelledby="infoTitle"><button type="button" class="close">닫기</button><h2 id="infoTitle">이 화면을 읽는 법</h2>
 <p><b>지금의 자료</b> 산과 골짜기는 오늘의 높이 자료로 그렸고 높이는 부풀리지 않았습니다. 성경 시대의 땅을 복원한 것이 아닙니다. 이름표는 좌표로 방향과 거리를 셈해 놓았고, 지구의 굽음까지 셈해 산에 가리는 곳은 점선으로 구분했습니다.</p>
-<p><b>추정</b> 두 군대의 자리와 싸운 자리, 에베스담밈은 추정입니다. 사아라임은 견해가 갈립니다. 블레셋 지역은 다섯 성읍을 둘러싼 대략의 범위입니다.</p>
-<p><b>표현</b> 군대의 수와 옷차림, 장막, 연기, 덤불과 나무는 이해를 돕는 그림입니다. 사람과 골리앗은 땅과 같은 비율이라 언덕에서는 작게 보입니다.</p>
+<p><b>서는 자리</b> 꼭대기의 평평한 흙길 동쪽 가장자리(약 31.7001, 34.9364, 해발 약 341 m)입니다. 답사기의 설명과 현장 사진의 산줄기를 높이 자료와 맞춰 정했고, 몇십 m쯤 어긋날 수 있습니다. ‘높이서 보기’는 그 자리에서 40 m 띄운 모습으로, 사람 눈에 보이는 풍경이 아닙니다.</p>
+<p><b>추정</b> 두 군대의 자리와 싸운 자리, 에베스담밈은 추정입니다. 키르벳 케이야파를 사아라임으로 보는 데는 견해가 갈립니다. 블레셋 지역은 다섯 성읍을 둘러싼 대략의 범위입니다.</p>
+<p><b>표현</b> 군대의 수와 옷차림, 장막, 연기는 이해를 돕는 그림입니다. 밭 조각, 솔숲, 덤불, 돌 의자는 오늘의 풍경을 본뜬 표현이라 실제 경계나 수와 다르고, 길과 마을은 그리지 않았습니다. 사람과 골리앗은 땅과 같은 비율이라 언덕에서는 작게 보입니다.</p>
 <p>골리앗의 키: 히브리어 본문은 여섯 규빗 한 뼘(약 2.9 m), 칠십인역과 사해사본은 네 규빗 한 뼘(약 2 m)입니다.</p>
 <p>Contains modified Copernicus DEM data 2026 (GLO-30). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 아세가 언덕 윗면은 Bliss·Macalister(1902)의 측량 표고로 다듬었습니다. 물길 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a>(ODbL). 지명 위치 <a href="https://www.openbible.info/geo/">OpenBible.info</a>(CC BY 4.0).</p></dialog>
 <script src="./landscape-three.js"></script>
@@ -146,9 +149,25 @@ const set={land:'shephelah',range:[170,440],interval:50,relief:2,floor:{slope:3.
 const look=TerrainLook.create(T,cv,{h,cols,rows,dx,dz},{...set,grain:260}),light=look.attribute();
 // 잔결: 가까운 땅에 풀과 흙의 알갱이를 더한다. 색은 공통 땅빛 그대로다.
 const detail=`vec3 c=atlasGround();{vec2 q=tlP.xz;float px=max(length(fwidth(q))*.7,.004),near=1.-smoothstep(300.,5200.,tlDepth);
-  float a=tlGrain(q,46.,px),b=tlGrain(q+7.,5.5,px),e=tlGrain(q+31.,.8,px);c*=1.+near*(a*.30+b*.26+e*.20);c=mix(c,c*vec3(.84,.90,.74),near*smoothstep(.02,.30,a+b*.5)*.6);float glow=max(0.,dot(c,vec3(.33))-.66);c*=1.-glow*.75;c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.90)*mix(vec3(1.),vec3(1.05,.975,.93),near);}`;
-const noLines=u=>{u.tlRange.value.z=1e6;return u};noLines(look.uniforms);const HAZE=new T.Vector3(.735,.800,.830);look.uniforms.tlHaze.value.copy(HAZE);
-const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:look.uniforms,vertexShader:look.vertexHead+`void main(){${look.vertexBody} gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:look.fragmentHead+`void main(){${detail} gl_FragColor=vec4(c,1.);}`});
+  float a=tlGrain(q,46.,px),b=tlGrain(q+7.,5.5,px),e=tlGrain(q+31.,.8,px);c*=1.+near*(a*.30+b*.26+e*.20);c=mix(c,c*vec3(.84,.90,.74),near*smoothstep(.02,.30,a+b*.5)*.6);float glow=max(0.,dot(c,vec3(.33))-.66);c*=1.-glow*.75;c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.90)*mix(vec3(1.),vec3(1.05,.975,.93),near);
+  if(plotOn>.5){float air=clamp((tlDepth-300.)/9000.,0.,1.);air=1.-.62*air,near=1.;float lit=.52+.44*tlL.x,sl=tlL.w,floorW=(1.-smoothstep(5.,7.5,sl))*(1.-smoothstep(258.,272.,tlP.y));
+   // 비탈: 마른 풀 위에 덤불
+   float g=tlGrain(q+90.,60.,px),dens=smoothstep(3.,9.,sl)*(.50+1.1*g+.35*tlL.z),dot1=tlNoise(mat2(.8,.6,-.6,.8)*q/4.6)*.55+tlNoise(q/2.1+4.)*.45,keep=.55*(1.-smoothstep(1.2,5.,px));
+   float bush=smoothstep(.58-.26*dens,.72-.26*dens,dot1);bush=mix(clamp(dens*.62,0.,.62),bush,keep);
+   vec3 dry=vec3(.74,.66,.46)*(1.+.22*a+.18*e),leaf=mix(vec3(.31,.37,.22),vec3(.43,.47,.28),tlNoise(q/19.));
+   vec3 hillC=mix(dry,leaf,clamp(bush,0.,1.)*smoothstep(2.5,7.,sl)*.92)*lit*1.12;c=mix(c,hillC,.80*air);
+   // 골짜기 바닥: 크기와 빛깔이 제각각인 밭
+   vec2 w=q+22.*vec2(tlNoise(q/170.)-.5,tlNoise(q/150.+7.)-.5);w=mat2(.89,-.45,.45,.89)*w/vec2(150.,92.);vec2 id=floor(w),f=fract(w);float d1=9.,d2=9.;vec2 best=id;
+   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),n=id+o,p=o+.5+.62*(vec2(tlHash(n+3.),tlHash(n+17.))-.5)-f;float d=max(abs(p.x),abs(p.y));if(d<d1){d2=d1;d1=d;best=n;}else if(d<d2)d2=d;}
+   float k=tlHash(best+41.),row=tlHash(best+5.)>.5?w.x*150.:w.y*92.;vec3 pc=k<.34?vec3(.85,.73,.51):k<.56?vec3(.78,.65,.44):k<.72?vec3(.66,.49,.35):k<.88?vec3(.38,.48,.25):vec3(.52,.59,.32);
+   pc*=1.+(k>.72?.30:.07)*sin(row*(k>.72?1.05:.8))*(1.-smoothstep(.5,2.4,px))+.16*a+.10*e+.10*(tlHash(best+9.)-.5);
+   pc=mix(vec3(.50,.50,.31),pc,smoothstep(.0,.035+px*.006,d2-d1));c=mix(c,pc*(.72+.28*tlL.x),floorW*.90*air);
+   // 꼭대기: 흙과 잔돌, 가장자리는 마른 풀
+   vec2 t=q-vec2(-2238.,-570.);float top=smoothstep(334.,337.,tlP.y),path=top*smoothstep(3.5,-1.5,t.x+3.*(tlNoise(q/5.)-.5))*(1.-smoothstep(26.,52.,length(t)+16.*(tlNoise(q/14.)-.5)));
+   float peb=tlGrain(q+3.,.35,px);vec3 straw=vec3(.80,.68,.44)*(1.+.16*e+.30*peb+.30*tlGrain(q,.09,px)),dirt=vec3(.72,.66,.57)*(1.+.10*e+.26*peb+.34*tlGrain(q+5.,.08,px));
+   c=mix(c,mix(straw,dirt,path),top*(1.-smoothstep(60.,170.,length(t)))*.95);}}`;
+const noLines=u=>{u.tlRange.value.z=1e6;return u};noLines(look.uniforms);const HAZE=new T.Vector3(.760,.808,.830);look.uniforms.tlHaze.value.copy(HAZE);
+const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:Object.assign(look.uniforms,{plotOn:{value:1}}),vertexShader:look.vertexHead+`void main(){${look.vertexBody} gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:look.fragmentHead+`uniform float plotOn;void main(){${detail} gl_FragColor=vec4(c,1.);}`});
 const mesh=plane(cols,rows,dx,dz,h,-216*dx,-126*dz);mesh.setAttribute('tlLight',light);
 {const c1=P.c0+(P.cols-1)/P.s,r1=P.r0+(P.rows-1)/P.s,src=mesh.index.array,keep=[];for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){if(i>=P.c0&&i<c1&&j>=P.r0&&j<r1)continue;const k=(j*(cols-1)+i)*6;for(let n=0;n<6;n++)keep.push(src[k+n])}mesh.setIndex(keep)}
 scene.add(new T.Mesh(mesh,mat));
@@ -158,7 +177,7 @@ const hill=plane(P.cols,P.rows,fx,fz,fine,(P.c0-216)*dx,(P.r0-126)*dz);
 scene.add(new T.Mesh(hill,mat));
 
 /* ── 먼 땅: 바닷가에서 산지 등마루까지 ── */
-const E=new T.Vector3(FAR.eye[0],FAR.eye[2],FAR.eye[1]),bend=d=>d*d/14645977; // 지구의 둥긂, 굴절 0.13
+const E=new T.Vector3(-2238,0,-570),EYES=[1.7,40];let hi=0;const GY=ground(E.x,E.z);E.y=GY+EYES[0];const bend=d=>d*d/14645977; // 지구의 둥긂, 굴절 0.13
 let farMat;
 {
  const {cols:c,rows:r,q}=FAR,A=dm(FARH,1),sx=dx*q,sz=dz*q,X1=216*dx,Z1=126*dz;
@@ -176,7 +195,7 @@ let farMat;
  farMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...noLines(L.uniforms),tlHaze:{value:HAZE},eye:{value:E},philOn:{value:1}},
   vertexShader:L.vertexHead+`attribute float phil;varying float vPhil;uniform vec3 eye;void main(){${L.vertexBody} vPhil=phil;vec3 p=position;vec2 d=p.xz-eye.xz;p.y-=dot(d,d)/14645977.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
   fragmentShader:L.fragmentHead+`varying float vPhil;uniform float philOn;void main(){vec3 c=atlasGround();float plain=1.-smoothstep(95.,190.,tlP.y);if(tlP.y>.4)c*=mix(vec3(1.),vec3(1.09,1.02,.80),plain);
-   c=mix(c,vec3(.85,.42,.25),philOn*.38*smoothstep(.2,.8,vPhil));gl_FragColor=vec4(c,1.);}`});
+   c=mix(c,vec3(.50,.55,.50)*(.72+.42*tlL.x),.42*smoothstep(150.,330.,tlP.y));c=mix(c,vec3(.70,.76,.80),.42*smoothstep(9000.,30000.,tlDepth)*smoothstep(150.,330.,tlP.y));c=mix(c,vec3(.85,.42,.25),philOn*.38*smoothstep(.2,.8,vPhil));gl_FragColor=vec4(c,1.);}`});
  const m=new T.Mesh(g,farMat);m.frustumCulled=false;scene.add(m);
 }
 
@@ -266,7 +285,7 @@ const sling=new T.Group();{const k=kit();for(const s of [-.02,.02])k.limb([0,0,0
 
 /* ── 군대, 장막, 덤불, 돌 ── */
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-let grass;const o3=new T.Object3D(),tint=new T.Color();
+let grass,pines,rim,bushes;const o3=new T.Object3D(),tint=new T.Color();
 const army=new T.Group();army.visible=false;scene.add(army);
 function many(g,m,list,shade,into){const n=new T.InstancedMesh(g,m,list.length);list.forEach(([x,z,r,s,sy],i)=>{o3.position.set(x,ground(x,z)-.03,z);o3.rotation.set(0,r,0);o3.scale.set(s,sy||s,s);o3.updateMatrix();n.setMatrixAt(i,o3.matrix);if(shade)n.setColorAt(i,shade(tint,i))});n.frustumCulled=false;(into||scene).add(n);return n}
 function soldier(c){const k=kit(),S=SK;for(const s of [-1,1])k.limb([s*.05,.48,0],[s*.065,.02,s*.05],.045,.028,c.leg||S,5);k.lathe([[.085,.24],[.12,.18],[.10,.0],[.135,-.22]],[0,.55,0],[1,1,.8],c.cloth,8);if(c.mail)k.lathe([[.095,0],[.125,.20],[.05,.29]],[0,.55,0],[1,1,.8],c.mail,8);k.ball([0,.93,.01],[.045,.058,.05],S,7);k.ball([0,.955,-.004],[.053,.050,.056],c.head,7);if(c.crest)k.lathe([[.046,0],[.068,.062]],[0,.98,0],[1,1,1],c.crest,9);
@@ -285,14 +304,29 @@ const zones=new T.Group();army.add(zones);for(const [f,c] of [[-88,'#1fb8a8'],[1
  const shrub=lite=>{const k=kit();for(const [x,y,z,r] of [[0,.55,0,.62],[.42,.42,.12,.42],[-.38,.44,-.14,.46],[.05,.40,-.42,.40],[-.05,.38,.42,.38],[.1,.85,.02,.36]]){if(lite&&(x<-.3||y===.38||y===.40))continue;const g=new T.IcosahedronGeometry(r*(lite?1.15:1),lite?0:1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),w=1+.16*Math.sin(a*19+b*13)*Math.cos(c*17+a*7);p.setXYZ(i,a*w,b*w*.86,c*w);const N=g.attributes.normal,L=Math.hypot(a,b,c);N.setXYZ(i,a/L,b/L,c/L)};k.add(g,k.mx([x,y,z]),y>.7?'#8b985e':'#73834b')}return k.done()};
  const list=[];seed=23;for(let n=0;n<60000&&list.length<7600;n++){
   const nearHill=n%7===0,c=nearHill?[E.x,E.z]:[-1250,150],R=nearHill?420:2700,a=rnd()*6.283,q=R*Math.sqrt(rnd()),x=c[0]+Math.cos(a)*q,z=c[1]+Math.sin(a)*q;
-  if(Math.abs(x)>5500||Math.abs(z)>3700||Math.hypot(x-E.x,z-E.z)<75)continue;
+  if(Math.abs(x)>5500||Math.abs(z)>3700||Math.hypot(x-E.x,z-E.z)<60)continue;
   const s=Math.hypot(ground(x+12,z)-ground(x-12,z),ground(x,z+12)-ground(x,z-12))/24,f=(x-near[0])*ax[0]+(z-near[1])*ax[1],t=(x-near[0])*side[0]+(z-near[1])*side[1];
   if(Math.abs(t)<190&&f>-130&&f<150)continue;
   if(rnd()>.05+smooth(.06,.32,s)*(.55+.45*Math.sin(x*.011)*Math.cos(z*.013)))continue;
   const big=rnd()<.13&&Math.hypot(x-E.x,z-E.z)>420;list.push([x,z,rnd()*6,big?2.6+rnd()*1.6:.9+rnd()*1.1]);
  }
- const gn=t=>t.setHSL(.17+.05*rnd(),.22,.66+.30*rnd()),close=p=>Math.hypot(p[0]-E.x,p[1]-E.z)<330||Math.hypot(p[0]-near[0],p[1]-near[1])<330;many(shrub(false),body,list.filter(close),gn);many(shrub(true),body,list.filter(p=>!close(p)),gn);
- // 골짜기 바닥의 상수리나무 몇 그루와 시내의 돌
+ const gn=t=>t.setHSL(.17+.05*rnd(),.22,.66+.30*rnd()),close=p=>Math.hypot(p[0]-E.x,p[1]-E.z)<130||Math.hypot(p[0]-near[0],p[1]-near[1])<330;many(shrub(false),body,list.filter(close),gn);many(shrub(true),body,list.filter(p=>!close(p)),gn);
+// 솔숲: 오늘 아세가 비탈과 골짜기 남쪽 산을 덮은 숲을 본뜬 표현이다.
+ seed=77;const wood=[],inWood=(x,z)=>{const X=x-E.x,Z=z-E.z,d=Math.hypot(X,Z),b=(Math.atan2(X,-Z)/D+360)%360,g=ground(x,z),s=Math.hypot(ground(x+15,z)-ground(x-15,z),ground(x,z+15)-ground(x,z-15))/30,w=Math.sin(x*.013+2)*Math.cos(z*.011)+Math.sin(x*.004-z*.005);
+  if(d<760)return g>244&&d>42&&((b>158&&b<245&&d>50)||(b>20&&b<74&&d>36&&d<520&&w<.9))&&g<338;
+  return s>.05&&b>126&&b<215&&d<4200&&g>250&&w>-.75||s>.06&&b>20&&b<52&&d>1100&&d<2300&&w>-.2};
+ for(let n=0;n<90000&&wood.length<6400;n++){const near=n%2,R=near?760:4200,a=rnd()*6.283,q=R*Math.sqrt(rnd()),x=E.x+Math.cos(a)*q,z=E.z+Math.sin(a)*q;if(Math.abs(x)>5500||Math.abs(z)>3700||(!near&&q<760)||!inWood(x,z)||near&&rnd()<.08)continue;const k=q<760?6+rnd()*4.5:9+rnd()*6;wood.push([x,z,rnd()*6,k*(.9+.2*rnd()),k])}
+ const pine=lite=>{const k=kit(),n=lite?0:1;if(!lite)k.limb([0,0,0],[.01,.5,0],.022,.014,'#6b5a48',5);for(const [x,y,z,r,u] of lite?[[0,.42,0,.27,1.5],[.05,.74,.02,.18,1.5]]:Array.from({length:20},(_,i)=>{const t=i/19,a=i*2.4,R=.17*Math.sqrt(1-t*.93)*(i%3?1:.45);return [Math.cos(a)*R,.24+.68*t,Math.sin(a)*R,.115*(1-t*.55),1.05]})){const g=new T.IcosahedronGeometry(r,n),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),w=1+.34*Math.sin(a*97+b*71+x*40)*Math.cos(c*83+a*31+y*30);p.setXYZ(i,a*w,b*w*u,c*w);const N=g.attributes.normal,L=Math.hypot(a,b,c);N.setXYZ(i,a/L,b/L+.25,c/L)}k.add(g,k.mx([x,y,z]),y>.62?'#6d7f4e':r>.1&&x>0?'#5b6f43':'#4c5f39')}return k.done()};
+ {const l=[];for(let n=0;n<40000&&l.length<7500;n++){const b=(58+rnd()*82)*D,q=560+1900*Math.sqrt(rnd()),x=E.x+Math.sin(b)*q,z=E.z-Math.cos(b)*q,s=Math.hypot(ground(x+15,z)-ground(x-15,z),ground(x,z+15)-ground(x,z-15))/30;if(s<.085||ground(x,z)<244||Math.sin(x*.012+z*.006)*Math.cos(z*.014)<-.35-rnd()*.6)continue;l.push([x,z,rnd()*6,1.9+rnd()*2.3])}bushes=many(shrub(true),body,l,gn)}
+ const pn=t=>t.setHSL(.20+.06*rnd(),.18,.62+.30*rnd()),dn=p=>Math.hypot(p[0]-E.x,p[1]-E.z);pines=new T.Group();scene.add(pines);many(pine(false),body,wood.filter(p=>dn(p)<190),pn,pines);many(pine(true),body,wood.filter(p=>dn(p)>=190),pn,pines);
+ // 선 자리 둘레: 가장자리의 마른 풀, 큰 나무, 돌 의자가 놓인 단
+ rim=new T.Group();scene.add(rim);
+ {const gk=kit();for(let i=0;i<7;i++){const a=i*.9,r=.03+.03*(i%3);gk.limb([Math.cos(a)*r,0,Math.sin(a)*r],[Math.cos(a)*(r+.16),.62+.24*(i%3),Math.sin(a)*(r+.16)],.008,.002,i%2?'#d9bd7c':'#c3a566',3)}
+  const l=[];for(let i=0;i<6500;i++){const a=rnd()*6.283,q=2.6+30*Math.pow(rnd(),.8),x=E.x+Math.cos(a)*q,z=E.z+Math.sin(a)*q;if(x-E.x<2.4+1.6*Math.sin(z*.5)&&rnd()>.03)continue;l.push([x,z,rnd()*6,(q<9?.22:.34)+rnd()*.26])}many(gk.done(),body,l,vary,rim);
+  const tk=kit();tk.limb([0,0,0],[.1,2.2,0],.26,.17,'#6b5237',8);for(let i=0;i<34;i++){const a=i*2.4,q=i<24?1.0+(i%3)*.5:.6,y=2.3+(i%6)*.46+(i>23?.9:0),g=new T.IcosahedronGeometry(.72,1),p=g.attributes.position;for(let j=0;j<p.count;j++){const a=p.getX(j),b=p.getY(j),c=p.getZ(j),w=1+.16*Math.sin(a*11+b*9+i)*Math.cos(c*10+a*5);p.setXYZ(j,a*w,b*w*.85,c*w);const N=g.attributes.normal,L=Math.hypot(a,b,c);N.setXYZ(j,a/L,b/L,c/L)}tk.add(g,tk.mx([Math.cos(a)*q,y,Math.sin(a)*q]),i%3?'#5d7040':'#728749')}
+  const pt=(b,d)=>[E.x+Math.sin(b*D)*d,E.z-Math.cos(b*D)*d];many(tk.done(),body,[[...pt(207,17),1,1.25],[...pt(250,44),3,.9],[...pt(262,50),5,1],[...pt(284,49),2,.95],[...pt(296,46),4,.85]],null,rim);
+  const sk=kit(),box=(x,y,z,a,b,c,o)=>sk.add(new T.BoxGeometry(a,b,c),sk.mx([x,y,z]),o);box(0,.12,0,9,.5,4.4,'#c9c0ae');for(const z of [-1.3,0,1.3])box(0,.55,z,7.4,.42,.55,'#ddd4c0');const q=pt(272,38);many(sk.done(),body,[[...q,1.5,1]],null,rim)}
+  // 골짜기 바닥의 상수리나무 몇 그루와 시내의 돌
  const tr=kit();tr.limb([0,0,0],[.05,1.5,0],.20,.13,'#6b5237',7);for(const [x,y,z,r] of [[0,2.7,0,1.35],[1.1,2.3,.2,.95],[-1,2.35,-.3,1],[.1,2.3,1,.9],[0,2.4,-1.1,.9],[.3,3.5,.1,.85]]){const g=new T.IcosahedronGeometry(r,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),w=1+.13*Math.sin(a*9+b*7)*Math.cos(c*8+a*3);p.setXYZ(i,a*w,b*w*.82,c*w);const N=g.attributes.normal,L=Math.hypot(a,b,c);N.setXYZ(i,a/L,b/L,c/L)};tr.add(g,tr.mx([x,y,z]),y>3?'#75884a':'#5d7040')}
  const tl=[];for(const [f,s,q] of [[-14,-46,1.5],[-22,38,1.25],[6,70,1.7],[24,-74,1.4],[48,58,1.6],[-40,-88,1.6],[30,96,1.3]]){tl.push([...spot(f,s),rnd()*6,q])}const tm=many(tr.done(),body,tl);
  const st=new T.IcosahedronGeometry(1,1),sl=[];st.scale(1,.55,.8);for(const p of river){const d=Math.hypot(p[0]-near[0],p[1]-near[1]);if(d<110)for(let i=0;i<13;i++){const a=(rnd()+rnd()-1)*6;sl.push([p[0]+(rnd()-.5)*9+a*.4,p[1]+(rnd()-.5)*9+a*.4,rnd()*6,.05+rnd()*rnd()*.30])}}
@@ -306,24 +340,26 @@ const zones=new T.Group();army.add(zones);for(const [f,c] of [[-88,'#1fb8a8'],[1
  const m=new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false});for(const [p,a,b] of [[campI,20,-10],[campI,-60,30],[campP,-30,10],[campP,50,-25],[campP,5,50]]){const s=new T.Sprite(m);s.center.set(.5,0);s.scale.set(22,80,1);s.position.copy(at(p[0]+a,p[1]+b,1));army.add(s)}}
 
 /* ── 이름표 ── */
-// [묶음, 이름, 경도, 위도, 땅 높이 m, 보임(1 보임, 2 겨우, 0 가림), 능선 각도, 작은 글, 설명, 구절]  원본 30 m 격자로 셈했다.
+// [묶음, 이름, 경도, 위도, 땅 높이 m, [눈높이에서 보임, 능선 각도, 높이서 보임, 능선 각도](1 보임, 2 겨우, 0 산에 가림, 3 아세가 꼭대기에 가림), 작은 글, 설명, 구절]  원본 30 m 격자로 셈했다.
 const N=[
-['t','소고',34.97381,31.68249,344,1,0,'','유다에 속한 성읍입니다. 블레셋이 군대를 모은 곳으로, 골짜기를 따라 산지로 들어가는 길목입니다.','삼상 17:1'],
-['t','에베스담밈',34.946,31.6865,277,1,0,'추정','블레셋이 진을 친 곳입니다. 본문은 소고와 아세가 사이라고만 하고, 정확한 자리는 모릅니다.','삼상 17:1',1],
-['t','엘라 골짜기',34.942,31.6952,233,1,0,'','두 군대가 이 골짜기를 사이에 두고 양쪽 산에 섰습니다. 아세가 아래에서 북쪽으로 꺾입니다.','삼상 17:2–3'],
-['t','사아라임',34.95736,31.69643,327,1,0,'키르벳 케이야파 · 견해 갈림','블레셋 사람들이 쓰러진 길의 이름에 나옵니다. 발굴단은 성문이 둘인 키르벳 케이야파로 봅니다(이름은 "두 문"이라는 뜻). 다른 곳으로 보는 학자도 있습니다.','삼상 17:52 · 수 15:36',1],
-['t','가드',34.8469,31.6997,172,1,0,'텔 에스사피','골리앗의 고향이고, 블레셋이 달아난 쪽입니다.','삼상 17:4, 52'],
-['t','에그론',34.85,31.7789,102,2,0,'텔 미크네','이스라엘이 블레셋을 성문까지 뒤쫓은 성읍입니다.','삼상 17:52'],
-['h','베들레헴',35.2075,31.7043,769,0,1.58,'','다윗의 집입니다. 이새가 다윗에게 볶은 곡식과 떡을 들려 형들의 진영으로 보냈습니다.','삼상 17:12–20'],
-['h','예루살렘',35.2354,31.778,749,0,1.48,'','다윗이 골리앗의 머리를 가져간 곳입니다.','삼상 17:54'],
-['p','아스돗',34.655,31.754,30,2,0,'텔 아스돗','블레셋 다섯 성읍의 하나입니다.','수 13:3 · 삼상 5:1'],
-['p','아스글론',34.545,31.662,21,0,-.6,'','바닷가에 있는 블레셋 다섯 성읍의 하나입니다.','수 13:3 · 삼하 1:20'],
-['p','가사',34.46,31.505,34,0,-.53,'','블레셋 다섯 성읍의 하나이며 가장 남쪽입니다.','수 13:3'],
-['n','라기스',34.8486,31.565,264,1,0,'텔 라기스','바벨론이 쳐들어왔을 때 아세가와 함께 끝까지 남은 유다의 견고한 성읍입니다.','렘 34:7'],
-['n','벧세메스',34.9753,31.7509,235,0,.17,'','블레셋이 돌려보낸 여호와의 궤가 이른 곳입니다.','삼상 6:12'],
-['n','아둘람',35.0028,31.65,437,0,1.04,'','다윗이 사울을 피해 숨은 굴이 있던 곳입니다.','삼상 22:1'],
-['n','헤브론',35.1027,31.5243,928,0,1.57,'','다윗이 유다의 왕이 된 성읍입니다.','삼하 2:1–4']
-].map(([g,name,lo,la,hh,seen,skyA,sub,text,ref,guess])=>{const [x,z]=xz(lo,la),X=x-E.x,Z=z-E.z,d=Math.hypot(X,Z);return {g,name,seen,sub,text,ref,guess,d,b:Math.atan2(X,-Z),p:seen?new T.Vector3(x,hh+2-bend(d),z):new T.Vector3(E.x+X/d*9000,E.y+9000*Math.tan(skyA*D),E.z+Z/d*9000)}});
+['t','소고',34.97381,31.68249,344,[1, 0, 1, 0],'','유다에 속한 성읍입니다. 블레셋이 군대를 모은 곳으로, 골짜기를 따라 산지로 들어가는 길목입니다.','삼상 17:1'],
+['t','에베스담밈',34.946,31.6865,277,[1, 0, 1, 0],'추정','블레셋이 진을 친 곳입니다. 본문은 소고와 아세가 사이라고만 하고, 정확한 자리는 모릅니다.','삼상 17:1',1],
+['t','엘라 골짜기',34.942,31.6952,233,[1, 0, 1, 0],'','두 군대가 이 골짜기를 사이에 두고 양쪽 산에 섰습니다. 아세가 아래에서 북쪽으로 꺾입니다.','삼상 17:2–3'],
+['t','키르벳 케이야파',34.95736,31.69643,327,[1, 0, 1, 0],'사아라임으로 보기도 함','엘라 골짜기 북쪽 언덕의 옛 성읍입니다. 발굴단은 성문이 둘이라 "두 문"이라는 뜻의 사아라임으로 봅니다. 블레셋 사람들이 쓰러진 길의 이름에 사아라임이 나옵니다. 다른 곳으로 보는 학자도 있습니다.','삼상 17:52 · 수 15:36',0],
+['t','야르뭇',34.9747,31.7089,394,[1,0,1,0],'키르벳 엘야르묵','아모리 다섯 왕의 하나인 비람이 다스린 성읍입니다. 다섯 왕의 군대는 아세가까지 쫓기다 무너졌습니다.','수 10:3–11 · 15:35'],
+['t','가드',34.8469,31.6997,172,[3, 4.61, 1, 0],'텔 에스사피','골리앗의 고향이고, 블레셋이 달아난 쪽입니다.','삼상 17:4, 52'],
+['t','에그론',34.85,31.7789,102,[2, 0, 1, 0],'텔 미크네','이스라엘이 블레셋을 성문까지 뒤쫓은 성읍입니다.','삼상 17:52'],
+['h','베들레헴',35.2075,31.7043,769,[0, 1.61, 0, 1.5],'','다윗의 집입니다. 이새가 다윗에게 볶은 곡식과 떡을 들려 형들의 진영으로 보냈습니다.','삼상 17:12–20'],
+['h','예루살렘',35.2354,31.778,749,[0, 1.52, 0, 1.35],'','다윗이 골리앗의 머리를 가져간 곳입니다.','삼상 17:54'],
+['p','아스돗',34.655,31.754,30,[3, 3.05, 2, 0],'텔 아스돗','블레셋 다섯 성읍의 하나입니다.','수 13:3 · 삼상 5:1'],
+['p','아스글론',34.545,31.662,21,[3, 4.75, 0, -0.65],'','바닷가에 있는 블레셋 다섯 성읍의 하나입니다.','수 13:3 · 삼하 1:20'],
+['p','가사',34.46,31.505,34,[3, 4.07, 0, -0.57],'','블레셋 다섯 성읍의 하나이며 가장 남쪽입니다.','수 13:3'],
+['n','라기스',34.8486,31.565,264,[1, 0, 1, 0],'텔 라기스','바벨론이 쳐들어왔을 때 아세가와 함께 끝까지 남은 유다의 견고한 성읍입니다.','렘 34:7'],
+['t','벧세메스',34.9753,31.7509,235,[0, 0.32, 0, -0.5],'','산 너머에 있습니다. 블레셋이 돌려보낸 여호와의 궤가 이른 곳입니다.','삼상 6:12'],
+['n','아둘람',35.0028,31.65,437,[0, 1.14, 0, 0.64],'','다윗이 사울을 피해 숨은 굴이 있던 곳입니다.','삼상 22:1'],
+['n','헤브론',35.1027,31.5243,928,[0, 1.59, 0, 1.49],'','다윗이 유다의 왕이 된 성읍입니다.','삼하 2:1–4']
+].map(([g,name,lo,la,hh,see,sub,text,ref,guess])=>{const [x,z]=xz(lo,la),d=Math.hypot(x-E.x,z-E.z);return {g,name,see,sub,text,ref,guess,d,x,z,hh,b:Math.atan2(x-E.x,E.z-z)}});
+const level=k=>{hi=k;E.y=GY+EYES[k];for(const p of N){const v=p.see[k*2];p.why=v;p.seen=v===1||v===2?v:0;p.p=p.seen?new T.Vector3(p.x,p.hh+2-bend(p.d),p.z):new T.Vector3(E.x+(p.x-E.x)/p.d*9000,E.y+9000*Math.tan(p.see[k*2+1]*D),E.z+(p.z-E.z)/p.d*9000)}};level(0);
 const lineI=spot(-80,0),lineP=spot(96,0);
 const CAST=[['이스라엘 군대',at(...lineI,3),'i'],['블레셋 군대',at(...lineP,3),'f']].map(([name,p,who])=>({cast:1,name,p,who}));
 const DUEL=[['다윗',at(...dav,1.95),'i'],['골리앗',at(...gol,3.25),'f'],['방패 든 자',at(...brg,2.0),'f']].map(([name,p,who])=>({duel:1,name,p,who}));
@@ -333,11 +369,14 @@ const WIND=['북','북북동','북동','동북동','동','동남동','남동','�
 const norm=a=>(a%(2*Math.PI)+2*Math.PI)%(2*Math.PI),wrap=a=>{a=norm(a);return a>Math.PI?a-2*Math.PI:a},wind=b=>WIND[Math.round(norm(b)/(Math.PI/8))%16],km=d=>d<9950?(d/1000).toFixed(1)+' km':Math.round(d/1000)+' km';
 const box=$('#tags'),lines=$('#lines');
 const marks=[GO,...N,...CAST,...DUEL].map(p=>{const el=document.createElement('button');el.type='button';el.className='tag'+(p.d&&!p.seen?' hid':'')+(p.guess?' guess':'')+(p.go?' go':'')+(p.who?' '+p.who:'');
- el.innerHTML='<b>'+p.name+'</b>'+(p.d?'<small>'+(p.seen?'':'산 너머 · ')+km(p.d)+(p.guess?' · 추정':'')+'</small>':p.cast?'<small>자리 추정</small>':p.go?'<small>눌러서 가까이 보기</small>':'');el.hidden=true;box.append(el);el.onclick=()=>p.d?choose(p):p.cast||p.go?enter():0;return {el,p}});
+ el.innerHTML='<b>'+p.name+'</b>'+(p.d?'<small></small>':p.cast?'<small>자리 추정</small>':p.go?'<small>눌러서 가까이 보기</small>':'');el.hidden=true;box.append(el);p.sm=el.querySelector('small');el.onclick=()=>p.d?choose(p):p.cast||p.go?enter():0;return {el,p}});
+
+const note=()=>{for(const {el,p} of marks)if(p.d){el.classList.toggle('hid',!p.seen);p.sm.textContent=(p.seen?'':p.why===3?'언덕 뒤 · ':'산 너머 · ')+km(p.d)+(p.guess?' · 추정':'')}document.body.classList.toggle('high',hi===1);$('#high').setAttribute('aria-pressed',String(hi===1));$('#eye').innerHTML=hi?`전망 자리보다 ${EYES[1]} m 높이 띄운 모습`:`실제 눈높이 · 해발 약 ${Math.round(E.y)} m`};
+const rise=k=>{if(k===hi)return;level(k);note()};
 
 /* ── 시점 ── */
-const HOME={yaw:131*D,pitch:-6.5*D};let mode='hill',yaw=HOME.yaw,pitch=HOME.pitch,fov=0,picked=null,step=-1,anim=0,spin=0,orb={a:0,e:0,r:0,t:new T.Vector3()},drawn=0;
-const tall=()=>W/H<.8,base=()=>tall()?66:W/H<1.2?52:42;
+const HOME={yaw:112*D,pitch:-4.5*D};let mode='hill',yaw=HOME.yaw=(innerWidth/innerHeight<.8?119:112)*D,pitch=HOME.pitch,fov=0,picked=null,step=-1,anim=0,spin=0,orb={a:0,e:0,r:0,t:new T.Vector3()},drawn=0;
+const tall=()=>W/H<.8,base=()=>tall()?72:W/H<1.2?60:54;
 const ROW=[ // 대결 자리에서 보는 세 시점: [바라보는 축에서 돈 각, 올려 본 각, 거리, 바라보는 점 앞뒤, 높이]
  {n:'다윗 뒤에서',a:[197,197],e:4.5,r:[17,18],f:15,y:1.9},{n:'골리앗 뒤에서',a:[17,9],e:5.5,r:[19,21],f:18,y:1.9},{n:'옆에서',a:[98,40],e:6,r:[25,37],f:18,y:1.7}];
 let show=false;
@@ -347,8 +386,8 @@ const pose=()=>{const c=new T.Object3D();c.isCamera=true;if(mode==='hill'){c.pos
 const aim=(c,y,p)=>{const m=new T.Matrix4().lookAt(new T.Vector3(),new T.Vector3(Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p)),new T.Vector3(0,1,0));c.quaternion.setFromRotationMatrix(m)};
 function render(v){
  v=v||pose();cam.position.copy(v.p);cam.quaternion.copy(v.q);cam.fov=v.f;cam.aspect=W/H;
- const low=v.p.distanceTo(duelMid)<400;cam.near=low?.3:3;if(mode==='duel'&&!flying&&!$('#card').hidden&&(tall()||W>900))cam.setViewOffset(W,H,tall()?0:-W*.09,tall()?H*.17:0,W,H);else cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld();
- duel.visible=army.visible=show;bed.visible=stream.visible=grass.visible=low;line.visible=zones.visible=!low;
+ const low=v.p.distanceTo(duelMid)<400;cam.near=low?.3:1.1;if(mode==='duel'&&!flying&&!$('#card').hidden&&(tall()||W>900))cam.setViewOffset(W,H,tall()?0:-W*.09,tall()?H*.17:0,W,H);else cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ duel.visible=army.visible=show;bed.visible=stream.visible=grass.visible=low;line.visible=zones.visible=pines.visible=bushes.visible=!low;look.uniforms.plotOn.value=low?0:1;rim.visible=mode==='hill'||flying;
  for(const [u,g] of [[look.uniforms,look.uniforms.tlView.value.w],[farMat.uniforms,900]])u.tlView.value.set(300,36000,.90,g);
  farMat.uniforms.philOn.value=on.p?1:0;
  const f=new T.Vector3(0,0,-1).applyQuaternion(v.q),hz=clip(.5+Math.tan(Math.asin(f.y))/(2*Math.tan(v.f*D/2)),-.5,1.5);document.body.style.setProperty('--hz',(hz*100).toFixed(1)+'%');
@@ -364,12 +403,16 @@ function labels(v,f){
   m.el.hidden=!s;m.el.classList.toggle('on',p===picked||step>=0&&STEPS[step].p.includes(p.name));if(s)list.push(m)}
  list.sort((a,b)=>(!!b.p.go-!!a.p.go)||(b.el.classList.contains('on')-a.el.classList.contains('on'))||a.x-b.x);
  const size=list.map(m=>[m.el.offsetWidth,m.el.offsetHeight]);let s='';
- list.forEach((m,i)=>{const [w,k]=size[i],x=clip(m.x-w/2,4,W-w-4),gap=m.p.duel?14:26;let y=m.y-gap-k,ok=false;
-  for(let n=0;n<14&&!ok;n++){ok=y>=top&&!busy.some(b=>x<b[2]+4&&x+w>b[0]-4&&y<b[3]+4&&y+k>b[1]-4);if(!ok)y-=10}
-  if(!ok){y=m.y+18;for(let n=0;n<14&&!ok;n++){ok=y+k<=bottom&&!busy.some(b=>x<b[2]+4&&x+w>b[0]-4&&y<b[3]+4&&y+k>b[1]-4);if(!ok)y+=10}}
+ // 언덕에서는 이름을 하늘 쪽에 모으고 화살표로 땅을 가리킨다.
+ const shafts=[],sky=mode==='hill';
+ list.forEach((m,i)=>{const [w,k]=size[i],gap=m.p.duel?14:26;let x=clip(m.x-w/2,4,W-w-4),y=m.y-gap-k,ok=false;
+  const free=()=>!busy.some(b=>x<b[2]+5&&x+w>b[0]-5&&y<b[3]+5&&y+k>b[1]-5),clear=()=>free()&&!shafts.some(a=>a[0]>x-5&&a[0]<x+w+5&&a[2]>y-3&&a[1]<y+k+3)&&!busy.some(b=>m.x>b[0]-5&&m.x<b[2]+5&&b[1]>y&&b[1]<m.y);
+  if(sky)for(let n=0;n<7&&!ok;n++)for(const sh of [0,-.32,.32]){y=top+6+n*(k+7);x=clip(m.x-w*(.5+sh),4,W-w-4);if(y+k>m.y-16)break;if(clear()){ok=true;break}}
+  if(!ok){x=clip(m.x-w/2,4,W-w-4);y=m.y-gap-k;for(let n=0;n<14&&!ok;n++){ok=y>=top&&(sky?clear():free());if(!ok)y-=10}}
+  if(!ok){y=m.y+18;for(let n=0;n<14&&!ok;n++){ok=y+k<=bottom&&free();if(!ok)y+=10}}
   if(!ok){m.el.hidden=true;return}
-  busy.push([x,y,x+w,y+k]);m.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-  const c=m.p.d&&!m.p.seen?'hid':'',y2=y<m.y?y+k:y;s+=`<path class="${c}" d="M${m.x} ${m.y}V${y2}"/>`+(m.p.duel?'':`<circle class="${c}" cx="${m.x}" cy="${m.y}" r="3.2"/>`)});
+  busy.push([x,y,x+w,y+k]);if(y<m.y)shafts.push([m.x,y+k,m.y]);m.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  const c=m.p.d&&!m.p.seen?'hid':'',y2=y<m.y?y+k:y;s+=`<path class="${c}" d="M${m.x} ${m.y}V${y2}"/>`+(m.p.duel?'':c||y>m.y?`<circle class="${c}" cx="${m.x}" cy="${m.y}" r="3.2"/>`:`<path class="tip" d="M${m.x} ${m.y}l-4.5 -9h9z"/>`)});
  lines.innerHTML=s;
  // 방향 띠
  const b=Math.atan2(f.x,-f.z),hf=2*Math.atan(Math.tan(v.f*D/2)*W/H),px=W/hf;let r='';const X=a=>W/2+wrap(a-b)*px;
@@ -387,30 +430,31 @@ function enter(i=0){show=true;const was=mode;mode='duel';picked=null;orb=orbit(i
 function leave(y=HOME.yaw,p=HOME.pitch){if(tall()&&(step>=0||picked))p-=base()*.15*D;mode='hill';yaw=y;pitch=p;fov=base();document.body.dataset.mode='hill';panel();fly(pose(),2300,true)}
 
 /* ── 본문 따라 보기와 설명 칸 ── */
-const CAMPVIEW=()=>[141*D,-5.2*D,tall()?31:15];
+const CAMPVIEW=()=>[142*D,(hi?-7:-5)*D,tall()?31:15];
 const STEPS=[
 {r:'17:1',t:'블레셋이 모이다',s:'블레셋이 유다에 속한 소고에 모여, 소고와 아세가 사이 에베스담밈에 진을 칩니다. 지금 서 있는 아세가가 그 한쪽 끝입니다.',p:['소고','에베스담밈'],b:135,v:-4,on:1},
 {r:'17:2–3',t:'골짜기를 사이에 두고',s:'사울과 이스라엘은 엘라 골짜기에 진을 칩니다. 블레셋은 이쪽 산, 이스라엘은 저쪽 산에 서고 그 사이가 골짜기입니다.',p:['엘라 골짜기','이스라엘 군대','블레셋 군대'],b:137,v:-5.4,z:.55,on:1},
-{r:'17:4',t:'가드 사람 골리앗',s:'싸움을 돋우는 골리앗은 가드 사람입니다. 뒤로 돌아서면 서쪽에 가드가 보입니다.',p:['가드'],b:270,v:-2},
-{r:'17:12–20',t:'베들레헴에서 온 다윗',s:'다윗은 산지의 베들레헴에서 아침 일찍 떠나 진영에 이릅니다. 베들레헴은 산 너머라 여기서는 방향만 알 수 있습니다.',p:['베들레헴'],b:89,v:-1},
+{r:'17:4',t:'가드 사람 골리앗',s:'싸움을 돋우는 골리앗은 가드 사람입니다. 가드는 뒤쪽 서편인데 아세가 꼭대기에 가려, 조금 띄워 올려 보여 줍니다.',p:['가드'],b:270,v:-4,up:1},
+{r:'17:12–20',t:'베들레헴에서 온 다윗',s:'다윗은 산지의 베들레헴에서 아침 일찍 떠나 진영에 이릅니다. 베들레헴은 산 너머라 여기서는 방향만 알 수 있습니다.',p:['베들레헴'],b:89,v:-3},
 {r:'17:40–49',t:'다윗과 골리앗',s:'다윗은 막대기를 들고, 시내에서 고른 매끄러운 돌 다섯을 주머니에 넣고, 물매를 가지고 나아갑니다. 골리앗 앞에는 방패 든 자가 섭니다.',p:[],duel:1},
-{r:'17:52',t:'달아나는 블레셋',s:'이스라엘은 블레셋을 가드와 에그론까지 뒤쫓습니다. 골짜기에서 서쪽 평야로 내려가는 길입니다.',p:['가드','에그론'],b:293,v:-2},
-{r:'17:54',t:'예루살렘으로',s:'다윗은 골리앗의 머리를 예루살렘으로 가져갑니다. 예루살렘도 산 너머입니다.',p:['예루살렘'],b:73,v:-1}];
+{r:'17:52',t:'달아나는 블레셋',s:'이스라엘은 블레셋을 가드와 에그론까지 뒤쫓습니다. 골짜기에서 서쪽 평야로 내려가는 길입니다.',p:['가드','에그론'],b:293,v:-4,up:1},
+{r:'17:54',t:'예루살렘으로',s:'다윗은 골리앗의 머리를 예루살렘으로 가져갑니다. 예루살렘도 산 너머입니다.',p:['예루살렘'],b:73,v:-3}];
 const card=$('#card');
 function panel(){
  $('#tour').setAttribute('aria-pressed',String(step>=0));let s='';
  if(step>=0){const q=STEPS[step];s=`<button type="button" class="close" data-x>닫기</button><div class="refs"><span>삼상 ${q.r}</span></div><h2>${q.t}</h2><p>${q.s}</p>${q.duel?'<p class="meta wide">싸운 자리와 군대의 수는 추정입니다. 골리앗의 키는 여섯 규빗 한 뼘(약 2.9 m)으로 그렸습니다. 칠십인역 등에는 네 규빗 한 뼘(약 2 m)입니다.</p>':''}<div class="move"><button type="button" data-s="-1"${step?'':' disabled'}>이전</button><span>${step+1} / ${STEPS.length}</span><button type="button" data-s="1">${step<STEPS.length-1?'다음':'마치기'}</button></div>`}
- else if(picked){const p=picked;s=`<button type="button" class="close" data-x>닫기</button><div class="refs"><span>${p.ref}</span></div><h2>${p.name}${p.sub?` <small>${p.sub}</small>`:''}</h2><p class="meta">${wind(p.b)}쪽 · ${km(p.d)} · <span class="${p.seen===1?'':'hid'}">${p.seen===1?'보임':p.seen?'지평선에 겨우 걸림':'산에 가려 안 보임'}</span></p><p>${p.text}</p>`}
+ else if(picked){const p=picked;s=`<button type="button" class="close" data-x>닫기</button><div class="refs"><span>${p.ref}</span></div><h2>${p.name}${p.sub?` <small>${p.sub}</small>`:''}</h2><p class="meta">${wind(p.b)}쪽 · ${km(p.d)} · <span class="${p.seen===1?'':'hid'}">${p.seen===1?'보임':p.seen?'지평선에 겨우 걸림':p.why===3?'아세가 꼭대기에 가려 안 보임'+(p.see[2]?' · 높이서 보기에서는 보임':''):'산에 가려 안 보임'}</span></p><p>${p.text}</p>`}
  card.innerHTML=s;card.hidden=!s;document.body.classList.toggle('story',step>=0);
 }
 card.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset){step=-1;picked=null;panel();if(!anim)render();return}walk(step+Number(b.dataset.s))};
 function walk(i){picked=null;step=i>=STEPS.length?-1:i;const q=STEPS[step];
- if(!q){panel();show=false;mode==='duel'?leave():turnTo(HOME.yaw,HOME.pitch,base());return}
- if(q.on)show=true;if(q.duel){enter();return}
+ if(!q){rise(0);panel();show=false;mode==='duel'?leave():turnTo(HOME.yaw,HOME.pitch,base());return}
+ rise(q.up?1:0);if(q.on)show=true;if(q.duel){enter();return}
  if(mode==='duel'){leave(q.b*D,q.v*D);return}panel();turnTo(q.b*D,q.v*D,base()*(q.z||1))}
 function choose(p,turn){picked=p;step=-1;panel();if(mode==='duel')leave(p.b,-2*D);else if(turn)turnTo(p.b,p.d<3000?-5*D:-1.5*D,base());else render()}
 $('#tour').onclick=()=>{if(step>=0){walk(STEPS.length)}else walk(0)};
 $('#down').onclick=()=>{step=-1;enter()};$('#up').onclick=()=>{step=-1;leave()};
+$('#high').onclick=()=>{rise(1-hi);panel();pitch=clip(pitch+(hi?-3:3)*D,-60*D,30*D);fly(pose(),1100)};
 $('#camps').onclick=()=>{show=!show;step=-1;picked=null;panel();if(show)turnTo(...CAMPVIEW());else render()};
 $('#shots').innerHTML=ROW.map((s,i)=>`<button type="button" data-i="${i}">${s.n}</button>`).join('');$('#shots').onclick=e=>{const b=e.target.closest('button');if(b)enter(Number(b.dataset.i))};
 // 이름표 묶음과 지명 목록
@@ -430,10 +474,10 @@ for(const t of ['pointerup','pointercancel','lostpointercapture'])cv.addEventLis
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0012))},{passive:false});
 cv.addEventListener('keydown',e=>{const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,50],ArrowDown:[0,-50]}[e.key];if(m)turn(...m);else if('+='.includes(e.key))zoom(1.2);else if(e.key==='-')zoom(1/1.2);else return;e.preventDefault()});
 function size(){W=innerWidth;H=innerHeight;const old=fov;renderer.setSize(W,H,false);if(!old||!picked&&step<0&&mode==='hill')fov=base();if(!anim)render()}
-document.body.dataset.mode='hill';size();addEventListener('resize',size);
+document.body.dataset.mode='hill';note();size();addEventListener('resize',size);
 const b=$('#start');b.disabled=false;b.textContent='전망대에 서기';
 if(location.hash==='#duel'){document.body.classList.add('stood');mode='duel';orb=orbit(0);document.body.dataset.mode='duel';panel();render();whirl()}
-window.azekahView={enter,leave,walk,turnTo:(b,p,f)=>turnTo(b*D,p*D,f),info:()=>({mode,yaw:yaw/D,pitch:pitch/D,fov,tri:renderer.info.render.triangles})};
+window.azekahView={enter,leave,walk,turnTo:(b,p,f)=>turnTo(b*D,p*D,f),rise:k=>{rise(k);render()},info:()=>({mode,hi,yaw:yaw/D,pitch:pitch/D,fov,tri:renderer.info.render.triangles})};
 })();
 </script>
 </body>
