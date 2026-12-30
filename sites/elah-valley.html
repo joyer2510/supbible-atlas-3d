@@ -124,6 +124,7 @@ footer a{color:#ecd095;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="./figures.css">
 <script src="./figures.js"></script>
+<script src="./figures-focus.js"></script>
 <link rel="stylesheet" href="./terrain-look.css">
 <script src="./terrain-look.js"></script>
 <script src="./section-toggle.js"></script>
@@ -404,6 +405,13 @@ function layoutCastLabels(busy){
  }
  return leaders;
 }
+// 인물 단추를 켜면 그 자리로 다가간다.
+let focused=false;const eyeNow=()=>[ang,elev,dist,cam.fov,...target.toArray()],eyeSet=v=>{focused=true;[ang,elev,dist]=v;cam.fov=v[3];target.set(v[4],v[5],v[6]);cam.updateProjectionMatrix();draw()};
+for(const [i,input] of castInputs.entries())input.addEventListener('change',()=>{
+ const narrow=W/H<1.12,both=i===0,on=castInputs.filter(c=>c.checked);if(!on.length)return;
+ const near=both||!input.checked&&castInputs[0].checked?[0,1]:[2,3],c=cast[near[0]][3].clone().add(cast[near[1]][3]).multiplyScalar(.5);
+ atlasFocus.fly(eyeNow,eyeSet,near[0]===0?[-1.05,.36,narrow?2300:1750,narrow?44:36,c.x,c.y,c.z]:[-.62,.30,narrow?170:140,narrow?40:32,c.x,c.y+6,c.z]);
+});
 const sectionToggle=AtlasSection.init(()=>draw());
 function overlay(){
  let svg='';
@@ -471,7 +479,7 @@ function draw(){
  cam.position.y=Math.max(cam.position.y,(ground-base)*mult+5);
  cam.lookAt(center);look.frame(dist,2*dist*Math.tan(cam.fov*Math.PI/360),elev);renderer.render(scene,cam);overlay();
 }
-function reset(){
+function reset(){focused=false;
  frame=W/H<1.12?{...sceneViews[view],...sceneViews[view].portrait}:sceneViews[view];
  target.fromArray(frame.t);ang=frame.a;elev=frame.p;dist=frame.d;
  cam.aspect=W/H;cam.fov=frame.fov||(W/H<1.12?51:42);
@@ -495,7 +503,7 @@ function size(){
  // A detail iframe can be hidden before its document is unloaded.
  if(!host.clientWidth||!host.clientHeight)return;
  W=host.clientWidth;H=host.clientHeight;renderer.setSize(W,H,false);
- if(view)reset();
+ if(view&&focused){cam.aspect=W/H;cam.updateProjectionMatrix();draw()}else if(view)reset();
 }
 $('#exaggerate').onchange=e=>{mult=e.target.checked?2:1;draw()};
 $('#reset').onclick=reset;
