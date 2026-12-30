@@ -415,7 +415,7 @@ const RANK={'엘라 골짜기':2,'소고':3,'에베스담밈':4,'키르벳 케�
 const marks=[GO,...N,...CAST,...DUEL].map((p,id)=>({id,p,rank:p.go||p.duel?0:p.cast?p.to?p.who?8:.5:1:RANK[p.name]||6}));
 const press=id=>{const p=marks[id].p;if(p.d)choose(p);else if(p.go||p.cast&&mode==='hill')enter()};
 const names=SkyNames(box,marks.map(m=>({id:m.id,name:m.p.name,big:!!m.p.go||m.p.name==='엘라 골짜기',rank:m.rank})),press);
-[...box.querySelectorAll('.sky')].forEach((b,i)=>{const p=marks[i].p,c=p.go?'#ffe3a6':p.who==='i'?'#b9fff5':p.who==='f'?'#ffcdb8':'';if(c)b.style.color=c});
+[...box.querySelectorAll('.sky')].forEach((b,i)=>{const p=marks[i].p,c=p.who==='i'?'#35e0cb':p.who==='f'?'#ff7448':'';if(p.go)b.style.color='#ffe3a6';if(c){b.style.opacity=1;b.firstChild.style.cssText=`font-weight:700;text-decoration:underline 3px ${c};text-underline-offset:4px;text-decoration-skip-ink:none;padding-bottom:3px`;const d=b.previousSibling.style;d.background=c;d.boxShadow='0 0 0 1.5px #fff,0 0 5px 2px #10262b99'}});
 document.fonts&&document.fonts.ready.then(()=>{names.reset();if(!anim)render()});
 const note=()=>{document.body.classList.toggle('high',hi===1);$('#high').textContent=hi?'실제 눈높이로':'높이서 보기';$('#eye').textContent=hi?`전망 자리보다 ${EYES[1]} m 위에서 본 모습 · 실제 눈높이 아님`:`실제 눈높이 · 해발 약 ${Math.round(E.y)} m`};
 const rise=k=>{if(k===hi)return;level(k);setHome();note()};
