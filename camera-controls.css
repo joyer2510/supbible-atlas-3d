@@ -144,6 +144,19 @@
   main > .atlas-camera:not(.atlas-camera-inline):not([open]) .atlas-camera-label {
     display: none;
   }
+  /* 화면마다 있는 '.controls span' 규칙이 회전 아이콘을 숨기거나 흐리게 하지 않도록 */
+  .atlas-camera > summary > span[aria-hidden] {
+    display: inline;
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .atlas-camera[open] > summary > .atlas-camera-label {
+    display: inline;
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+  }
   main > .atlas-camera:not(.atlas-camera-inline) {
     position: relative;
     inset: auto;

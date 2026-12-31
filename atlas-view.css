@@ -110,3 +110,22 @@ figcaption:has([data-section-status]) {
   flex-wrap: wrap;
   column-gap: .55em;
 }
+/* 폰에서만: 지도 지명, 단면 눈금, 누르는 자리 */
+@media (max-width: 600px) {
+  .map .tag { font-size: 11px; }
+  /* 보이는 이름표는 그대로 두고 손가락이 닿는 자리만 넓힌다. */
+  .map .tag.pin-open::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+  /* 820칸 너비의 단면도가 폰에서 0.4배로 줄어 눈금이 읽히지 않는다. 한 칸 걸러 크게 적는다. */
+  #section[viewBox="0 0 820 160"] { overflow: visible; }
+  #section[viewBox="0 0 820 160"] > text {
+    font-size: 23px;
+    transform: translate(-30px, 4px);
+  }
+  #section[viewBox="0 0 820 160"] > text:nth-of-type(even) { display: none; }
+  #section[viewBox="0 0 820 160"] > g { font-size: 23px; }
+  #section[viewBox="0 0 820 160"] > g > text { transform: translateY(7px); }
+}
