@@ -17,6 +17,14 @@
 *{box-sizing:border-box}body{margin:0;background:#101d22;color:#f7f0e1;font:15px/1.55 "Noto Sans CJK KR",system-ui,sans-serif}main{width:min(1460px,100%);margin:auto;padding:clamp(14px,3vw,38px)}h1{margin:3px 0 6px;font-size:clamp(27px,4.3vw,52px);letter-spacing:-.055em}.eyebrow{letter-spacing:.17em;color:#efd092;font-size:12px;font-weight:850}header p{margin:0;color:#bdccc8}.controls{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}button{cursor:pointer;border-radius:9px;border:1px solid #516c6d;background:#23383c;color:#fff2db;padding:9px 12px;font:inherit}button[aria-pressed=true]{background:#ead09b;color:#273331;border-color:#ead09b;font-weight:750}button:focus-visible,a:focus-visible{outline:2px solid #fff}.layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(235px,1fr);gap:12px}.panel{border:1px solid #435e60;border-radius:15px;background:#192b31;overflow:hidden}.viewport{height:clamp(390px,53vw,750px);position:relative;background:radial-gradient(ellipse at 60% 28%,#4a6262,#203436 70%);overflow:hidden}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.vlabel{position:absolute;white-space:nowrap;pointer-events:none;color:#fff2db;font-size:12px;border:1px solid #afc8c38a;border-radius:5px;padding:3px 6px;background:#1a3033da;transform:translate(-50%,-50%)}.tag{position:absolute;top:12px;left:12px;padding:4px 8px;border-radius:30px;background:#172a2deb;color:#e4cc9e;font-size:12px}.direc{position:absolute;right:12px;bottom:12px;font-size:11px;color:#e5e9df;background:#172a2de0;border-radius:4px;padding:6px 8px}.pad{padding:16px}.lead{color:#f3d29a;font-weight:760}.muted,footer{color:#bdccc8}h2{font-size:23px;line-height:1.22;margin:.3em 0 .55em}ol{padding-left:18px}.legend p{margin:.5em 0;font-size:13px}.legend{border-top:1px solid #41595b;margin-top:20px;padding-top:9px}.chip{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.layer{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:10px;color:#deca9c}footer{font-size:12px;margin:14px 0 0}a{color:#ecd095}.fallback{position:absolute;inset:0;display:grid;place-items:center;padding:1em;text-align:center}.fallback[hidden]{display:none}@media(max-width:800px){.layout{grid-template-columns:1fr}.viewport{height:clamp(350px,103vw,530px)}button{font-size:13px;padding:7px 9px}.vlabel{font-size:10px}.pad{padding:12px}}
 .layer[hidden], .layer [hidden], #valleyOption[hidden], #exaggerateOption[hidden], .legend[hidden], .map-north[hidden], .geo-legend[hidden], .geo-legend [hidden], #terrainOptions [hidden] { display:none }
 #terrainOptions { align-items:center; gap:6px 12px }
+#eraOptions { align-items:center; gap:6px }
+#eraOptions button { min-height:36px; padding:5px 10px }
+#eraOptions button[aria-pressed="true"] { background:#e8cb95; color:#1c2b2c; border-color:#e8cb95; font-weight:750 }
+@media (max-width:600px) { #eraOptions button { min-height:44px } }
+.geo-vlabel.golgotha { z-index:3; border:2px solid #ff9d6b; background:#3a1c12f2; color:#fff0e2 }
+.geo-vlabel.golgotha::after { background:#ff9d6b }
+.geo-vlabel.wall-label { border-color:#d8ab86; color:#ffe6cf }
+#desc a { color:#f0d8a4 }
 #viewOptions { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-bottom:10px }
 #viewOptions .layer { margin-bottom:0 }
 #valleyOption, #exaggerateOption { display:inline-flex; align-items:center; gap:5px; min-height:36px; font-size:13px; color:#deca9c; white-space:nowrap }
@@ -85,10 +93,10 @@ body[data-detail="true"] .map-north { opacity:.86 }
 <script src="./jerusalem-early-models.js?v=3"></script>
 
 <main><header><div class="eyebrow">섭바이블 · 건축으로 읽는 성경</div><h1>예루살렘 3D</h1><p>같은 지형 위에서 다윗 시대의 성읍, 솔로몬 시대의 북쪽 확장, 후기 제2성전기 도시를 비교해 보세요.</p></header>
-<nav class="controls" aria-label="모형 보기"><button type="button" data-view="terrain" aria-pressed="false">시대별 도시 · 지형</button><button type="button" data-view="site" aria-pressed="true">① 도시 전체</button><button type="button" data-view="court" aria-pressed="false">② 성전산 가까이</button><button type="button" data-view="section" aria-pressed="false">③ 성전 본체 절개</button><button type="button" id="plan" aria-pressed="false">위에서 보기</button><button type="button" id="reset">시점 초기화</button></nav>
-<div id="viewOptions"><div class="layer" id="cityOptions" aria-label="비교 레이어"><label><input type="checkbox" id="cityLayer" checked> 성벽·도시 구조</label> <label><input type="checkbox" id="houses" checked> 주거 구역 예시</label> <label><input type="checkbox" id="contrast" checked> 성전 건축</label></div><div class="layer" id="terrainOptions" aria-label="시대별 도시 보기 옵션" hidden><label>시대 <select id="terrainPeriod"><option value="land">지형과 물터만</option><option value="david">다윗 시대 예루살렘</option><option value="solomon">솔로몬 시대 예루살렘</option><option value="herod">후기 제2성전기</option></select></label><button id="earlyFocus" type="button" aria-pressed="false" hidden>가까이 보기</button><label id="solomonCutControl" hidden><input type="checkbox" id="solomonCut"> 성전 절개</label></div><label id="valleyOption" for="showValleys"><input type="checkbox" id="showValleys" checked> 골짜기 음영</label><label id="exaggerateOption" for="exaggerate" hidden><input type="checkbox" id="exaggerate"> 높이 2배</label></div><div class="layout"><section class="panel"><div class="viewport" id="scene"><div class="tag" id="modelTag">서기 66년 무렵 · 도시 배치안</div><div class="map-north" id="mapNorth" aria-label="화살표가 북쪽을 가리킵니다" role="img" hidden><span>↑</span></div><div class="direc"><span class="atlas-hint-pc">끌어서 회전 · Shift+끌기 이동 · 휠 확대</span><span class="atlas-hint-touch">한 손가락 회전 · 두 손가락 확대·비틀기</span></div><div class="fallback" hidden id="fallback">이 브라우저에서 WebGL 3D를 열 수 없어요. 다른 브라우저에서 파일을 열어 주세요.</div></div></section>
+<nav class="controls" aria-label="모형 보기"><button type="button" data-view="terrain" aria-pressed="false">시대별 도시 · 지형</button><button type="button" data-view="site" aria-pressed="true">① 도시 전체</button><button type="button" data-view="court" aria-pressed="false">② 성전산 가까이</button><button type="button" data-view="section" aria-pressed="false">③ 성전 본체 절개</button><button type="button" data-view="golgotha" aria-pressed="false">④ 골고다 · 성 밖</button><button type="button" id="plan" aria-pressed="false">위에서 보기</button><button type="button" id="reset">시점 초기화</button></nav>
+<div id="viewOptions"><div class="layer" id="eraOptions" role="group" aria-label="성벽 시기"><button type="button" data-era="jesus" aria-pressed="false">예수님 때</button><button type="button" data-era="late" aria-pressed="true">서기 66년 무렵</button><button type="button" data-era="today" aria-pressed="false">오늘</button></div><div class="layer" id="cityOptions" aria-label="비교 레이어"><label><input type="checkbox" id="cityLayer" checked> 성벽·도시 구조</label> <label><input type="checkbox" id="houses" checked> 주거 구역 예시</label> <label><input type="checkbox" id="contrast" checked> 성전 건축</label></div><div class="layer" id="terrainOptions" aria-label="시대별 도시 보기 옵션" hidden><label>시대 <select id="terrainPeriod"><option value="land">지형과 물터만</option><option value="david">다윗 시대 예루살렘</option><option value="solomon">솔로몬 시대 예루살렘</option><option value="herod">후기 제2성전기</option></select></label><button id="earlyFocus" type="button" aria-pressed="false" hidden>가까이 보기</button><label id="solomonCutControl" hidden><input type="checkbox" id="solomonCut"> 성전 절개</label></div><label id="valleyOption" for="showValleys"><input type="checkbox" id="showValleys" checked> 골짜기 음영</label><label id="exaggerateOption" for="exaggerate" hidden><input type="checkbox" id="exaggerate"> 높이 2배</label></div><div class="layout"><section class="panel"><div class="viewport" id="scene"><div class="tag" id="modelTag">서기 66년 무렵 · 도시 배치안</div><div class="map-north" id="mapNorth" aria-label="화살표가 북쪽을 가리킵니다" role="img" hidden><span>↑</span></div><div class="direc"><span class="atlas-hint-pc">끌어서 회전 · Shift+끌기 이동 · 휠 확대</span><span class="atlas-hint-touch">한 손가락 회전 · 두 손가락 확대·비틀기</span></div><div class="fallback" hidden id="fallback">이 브라우저에서 WebGL 3D를 열 수 없어요. 다른 브라우저에서 파일을 열어 주세요.</div></div></section>
 <aside class="panel pad"><div class="eyebrow">어디를 보고 있나요?</div><div id="desc" aria-live="polite"></div><dl class="temple-dimensions" id="templeDimensions" hidden><div><dt>현관</dt><dd>깊이 10규빗</dd></div><div><dt>성소</dt><dd>길이 40규빗</dd></div><div><dt>지성소</dt><dd>각 변 20규빗</dd></div></dl><div id="earlyLegend" class="legend" hidden><p><span class="chip" style="background:#e1c9a8"></span>성벽·주거·길의 추정 배치</p><p><span class="chip" style="background:#89d0da"></span>기존 섭바이블의 물터 위치</p></div><details class="model-reference" id="areaGPhoto" hidden><summary>발굴 현장 사진</summary><figure><a href="https://commons.wikimedia.org/wiki/File:JRSLM_210416_City_of_David_Area_G_01.jpg"><img src="./media/jerusalem-area-g-oren-rozen.jpg" width="500" height="750" loading="lazy" alt="다윗성 G구역의 동쪽 사면에 남은 계단식 석조 옹벽과 주변 벽체"></a><figcaption>Oren Rozen · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 미리보기 일부 표시</figcaption></figure></details><div class="geo-legend" id="terrainSources" hidden><a id="earlyTopography" href="https://jjar.huji.ac.il/jjar/publications/incense-sheba-jerusalem-temple" hidden>초기 예루살렘 지형도</a><a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=18">세 골짜기와 수원 도판</a><a href="https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=27736">기혼 샘 주변 발굴</a><a href="https://www.academia.edu/70230759/The_Bir_Ayyub_Well_En_Rogel_at_Jerusalem_a_New_Plan_and_Discussion_Based_on_Maps_and_Historic_Photographs">비르 아유브 우물 도면</a><a href="https://www.biblegateway.com/passage/?search=1+Kings+1%3A9%2C33-39&amp;version=NET">열왕기상 1장</a><a id="areaGSource" href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=35" hidden>다윗성 G구역 발굴도</a><a id="solomonSource" href="https://www.mdpi.com/2077-1444/10/3/198#fig7" hidden>제1성전 복원 도안</a><a id="solomonText" href="https://www.biblegateway.com/passage/?search=1+Kings+6-7&amp;version=NET" hidden>열왕기상 6–7장</a></div><div class="legend" id="cityLegend"><p><span class="chip" style="background:#74958e"></span><b>외곽 기준</b> · 현존 성전산 옹벽을 참고한 대략 범위</p><p><span class="chip" style="background:#eedbc0"></span><b>건축 복원</b> · 문헌과 비교 복원안에 따른 배치</p><p><span class="chip" style="background:#b49361"></span><b>표현상 보충</b> · 주거 덩어리는 밀도와 구역 관계만 설명하는 예시. 개별 건물 위치·수량·크기가 아님</p></div></aside></div>
-<footer><b>자료 구분</b>　기반: <a href="https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1">Google Research GEM-15 v1.1</a> 현대 지면 표본(CC BY 4.0, Google 제작; 절단·재투영). 원본 지도의 빈 영역 4개 표본은 Copernicus로 보완. 성전산의 상면 접합은 모형 시각화 처리입니다. 성벽선 배치: <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=7">Loffreda 후기 제2성전기 최대 범위안</a> · <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=54">제3성벽 견해 비교</a>, 주민 구역 비교: <a href="https://www.gov.il/en/pages/jerusalem-the-upper-city-during-the-second-temple-period">상부 도시 발굴 소개</a>, <a href="https://hadashot.iaa.org.il/report_detail_eng.aspx?id=26183">IAA 실로암 계단길</a>. 골짜기 음영의 폭은 지형을 읽기 쉽게 조정했습니다. 고대 지면 자체를 실측 복원한 모형이 아닙니다.<br>　시각 참조: <a href="https://www.imj.org.il/en/node/6594684">이스라엘박물관 Holyland 모형</a> (Avi‑Yonah 계열, 스캔·복제 아님) · 배치 참조: <a href="https://www.cambridge.org/core/books/class-and-power-in-roman-palestine/economy-of-the-sacred/2DAAD99576327AD2549273828B9699D5">Ritmeyer 평면, Cambridge Fig. 4.1</a> · 문헌: <a href="https://lexundria.com/j_bj/5.184-5.227/wst">요세푸스 《유대 전쟁사》 5.184–227</a>, <a href="https://www.sefaria.org/Mishnah_Middot.2.1">《미슈나 미도트》 2장</a>, <a href="https://www.sefaria.org/Mishnah_Middot.4.6-7">4:6–7</a>, <a href="https://www.sefaria.org/Mishnah_Middot.5.1">5:1</a>. 문헌은 서로 다른 전승과 치수를 포함합니다. 여기는 부위별 관계를 설명하는 한 가지 복원안입니다.<br>Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</footer></main>
+<footer><b>자료 구분</b>　기반: <a href="https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1">Google Research GEM-15 v1.1</a> 현대 지면 표본(CC BY 4.0, Google 제작; 절단·재투영). 원본 지도의 빈 영역 4개 표본은 Copernicus로 보완. 성전산의 상면 접합은 모형 시각화 처리입니다. 성벽선 배치: <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=7">Loffreda 후기 제2성전기 최대 범위안</a> · <a href="https://sbf.custodia.org/sites/default/files/2024-10/Loffreda%20-%20Topografia%20Gerusalemme.pdf#page=54">제3성벽 견해 비교</a>, 주민 구역 비교: <a href="https://www.gov.il/en/pages/jerusalem-the-upper-city-during-the-second-temple-period">상부 도시 발굴 소개</a>, <a href="https://hadashot.iaa.org.il/report_detail_eng.aspx?id=26183">IAA 실로암 계단길</a>. 골짜기 음영의 폭은 지형을 읽기 쉽게 조정했습니다. 고대 지면 자체를 실측 복원한 모형이 아닙니다.<br>　골고다: 오늘의 성묘교회 자리로, 전승을 따른 위치입니다. 제2성벽의 선과 십자가가 선 정확한 지점에는 다른 견해가 있습니다(<a href="https://www.cambridge.org/core/journals/new-testament-studies/article/abs/golgotha-a-reconsideration-of-the-evidence-for-the-sites-of-jesus-crucifixion-and-burial/EBF49AC4C712692B1834307624C143F9">Taylor, NTS</a>). 세 성벽: <a href="https://penelope.uchicago.edu/josephus/war-5.html">요세푸스 《유대 전쟁사》 5권 4장</a>. 제1성벽의 북쪽 선은 이 기록(히피쿠스 망대에서 성전 서쪽까지)에 따라 개략으로 이었습니다. 오늘의 성벽과 건물 윤곽: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a>, 높이는 예시입니다.<br>　시각 참조: <a href="https://www.imj.org.il/en/node/6594684">이스라엘박물관 Holyland 모형</a> (Avi‑Yonah 계열, 스캔·복제 아님) · 배치 참조: <a href="https://www.cambridge.org/core/books/class-and-power-in-roman-palestine/economy-of-the-sacred/2DAAD99576327AD2549273828B9699D5">Ritmeyer 평면, Cambridge Fig. 4.1</a> · 문헌: <a href="https://lexundria.com/j_bj/5.184-5.227/wst">요세푸스 《유대 전쟁사》 5.184–227</a>, <a href="https://www.sefaria.org/Mishnah_Middot.2.1">《미슈나 미도트》 2장</a>, <a href="https://www.sefaria.org/Mishnah_Middot.4.6-7">4:6–7</a>, <a href="https://www.sefaria.org/Mishnah_Middot.5.1">5:1</a>. 문헌은 서로 다른 전승과 치수를 포함합니다. 여기는 부위별 관계를 설명하는 한 가지 복원안입니다.<br>Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</footer></main>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -321,17 +329,28 @@ function terrainContours(mesh){
 }
 const contours=terrainContours(sharedTerrain);
 scene.add(contours);
+const thirdWall=new T.Group(), lateHouses=new T.Group(), todayCity=new T.Group();
+cityGate.add(thirdWall);houseLayer.add(lateHouses);scene.add(todayCity);
 const wallPalette=[0xcb9c77,0xc79583,0xa77f78];
-for(let j=0;j<CITY.walls.length;j++){const [n,pts]=CITY.walls[j];const c=wallPalette[Math.min(j,2)];for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],[a,b]=xz(...p),[d,e]=xz(...q);
- const y0=elevAt(...p),y1=elevAt(...q),y=(y0+y1)*.5;const zwall=5.3+Math.abs(y0-y1)*.8;beam(a,b,d,e,y+2.25,4.4,zwall,c,cityGate);
- if(i%6===0)box(7.5,7.8,7.5,a,y0+3.4,b,c,cityGate)}}
-function zone(raw,seed, spacing){const p=raw.map(q=>xz(...q));const X=p.map(q=>q[0]),Z=p.map(q=>q[1]);let n=seed;const u=()=>{n=(1664525*n+1013904223)>>>0;return n/4294967296};
- for(let i=Math.min(...X);i<Math.max(...X);i+=spacing)for(let j=Math.min(...Z);j<Math.max(...Z);j+=spacing){let x=i+(u()-.5)*14,z=j+(u()-.5)*14;if(!inPoly(x,z,p)||u()<.11||inPoly(x,z,per))continue;const h=3.5+u()*4,w=7+u()*8,d=7+u()*7;const y=elevAt(...ll(x,z));const col=u()>.7?0x9e8c75:0xa49a82;
- box(w,h,d,x,y+h*.5,z,col,houseLayer).rotation.y=.10;box(w+.42,.45,d+.42,x,y+h+.2,z,0xb1a489,houseLayer).rotation.y=.10;
+for(let j=0;j<CITY.walls.length;j++){const [n,pts]=CITY.walls[j];const c=wallPalette[Math.min(j,2)],wallLayer=j>1?thirdWall:cityGate;for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],[a,b]=xz(...p),[d,e]=xz(...q);
+ const y0=elevAt(...p),y1=elevAt(...q),y=(y0+y1)*.5;const zwall=5.3+Math.abs(y0-y1)*.8;beam(a,b,d,e,y+2.25,4.4,zwall,c,wallLayer);
+ if(i%6===0)box(7.5,7.8,7.5,a,y0+3.4,b,c,wallLayer)}}
+// North line of the First Wall (Josephus, War 5.4.2: from Hippicus to the west side of the Temple).
+// A schematic link, absent from the source outline, so the older city reads as enclosed.
+const northLine=[CITY.walls[0][1][0],[35.22975,31.77672],[35.2320,31.77668],[35.2342,31.7768]].map(p=>xz(...p));
+for(let i=1;i<northLine.length;i++){const [a,b]=northLine[i-1],[d,e]=northLine[i],n=Math.ceil(Math.hypot(d-a,e-b)/14);
+ for(let k=0;k<n;k++){const x0=a+(d-a)*k/n,z0=b+(e-b)*k/n,x1=a+(d-a)*(k+1)/n,z1=b+(e-b)*(k+1)/n;
+  const y0=elevAt(...ll(x0,z0)),y1=elevAt(...ll(x1,z1));beam(x0,z0,x1,z1,(y0+y1)/2+2.25,4.4,5.3+Math.abs(y0-y1)*.8,wallPalette[0],cityGate);
+  if(k%5===0)box(7.5,7.8,7.5,x0,y0+3.4,z0,wallPalette[0],cityGate)}}
+// The area the second wall took in, closed through the first wall and the Temple Mount.
+const secondCity=[...CITY.walls[1][1],[35.2336,31.7800],[35.2345,31.7757],[35.2297,31.7757]].map(p=>xz(...p));
+function zone(raw,seed, spacing, outsideSecond=false){const p=raw.map(q=>xz(...q));const X=p.map(q=>q[0]),Z=p.map(q=>q[1]);let n=seed;const u=()=>{n=(1664525*n+1013904223)>>>0;return n/4294967296};
+ for(let i=Math.min(...X);i<Math.max(...X);i+=spacing)for(let j=Math.min(...Z);j<Math.max(...Z);j+=spacing){let x=i+(u()-.5)*14,z=j+(u()-.5)*14;if(!inPoly(x,z,p)||u()<.11||inPoly(x,z,per))continue;const layer=outsideSecond&&!inPoly(x,z,secondCity)?lateHouses:houseLayer;const h=3.5+u()*4,w=7+u()*8,d=7+u()*7;const y=elevAt(...ll(x,z));const col=u()>.7?0x9e8c75:0xa49a82;
+ box(w,h,d,x,y+h*.5,z,col,layer).rotation.y=.10;box(w+.42,.45,d+.42,x,y+h+.2,z,0xb1a489,layer).rotation.y=.10;
  }}
 zone([[35.2286,31.7765],[35.2315,31.7764],[35.2325,31.7743],[35.2311,31.7711],[35.2285,31.7725],[35.2279,31.7744]],19,25);
 zone([[35.2345,31.7754],[35.2364,31.7752],[35.2368,31.7722],[35.2350,31.7703],[35.2340,31.7721]],33,26);
-zone([[35.2299,31.7799],[35.2331,31.7823],[35.2350,31.7812],[35.2334,31.7799],[35.2331,31.7779],[35.2304,31.7776]],81,28);
+zone([[35.2299,31.7799],[35.2331,31.7823],[35.2350,31.7812],[35.2334,31.7799],[35.2331,31.7779],[35.2304,31.7776]],81,28,true);
 // Only the terrace outline of the Antonia position is indicated, not a four-tower restoration.
 const ant=CITY.inside[4][1].slice(0,-1).map(p=>xz(...p));
 face(ant,0x997e70,cityGate).position.y=54;ant.forEach(([x,z],i)=>{const [u,v]=ant[(i+1)%ant.length];beam(x,z,u,v,54,2,1.1,0xd3af8b,cityGate)});
@@ -353,7 +372,7 @@ for(const [name,x,y,z] of [['왕의 주랑',stoaX,20,-stoaDepth/2],...southGates
  e.className='vlabel';e.textContent=name;e.hidden=true;host.append(e);
  labels.push(['court',e,south.localToWorld(new T.Vector3(x,y,z))]);
 }
-for(const [name,lo,la] of [['상부 도시',35.2300,31.7751],['다윗성 · 하부 도시',35.2360,31.7719],['성벽 복원안',35.2274,31.7802],['베데스다 못 부근',35.2364,31.7815]]){const [x,z]=xz(lo,la);const e=document.createElement('span');e.className='vlabel';e.textContent=name;host.append(e);labels.push(['site',e,new T.Vector3(x,elevAt(lo,la)+20,z)])}
+for(const [name,lo,la] of [['상부 도시',35.2300,31.7751],['다윗성 · 하부 도시',35.2360,31.7719],['베데스다 못 부근',35.2364,31.7815]]){const [x,z]=xz(lo,la);const e=document.createElement('span');e.className='vlabel';e.textContent=name;host.append(e);labels.push(['site',e,new T.Vector3(x,elevAt(lo,la)+20,z)])}
 // Water points reuse the SUP Bible place IDs and coordinates. Valley labels mark representative locations from Loffreda's water map.
 const terrainNames=[
  ['다윗성 능선',35.23535,31.7726,'left'],
@@ -408,7 +427,69 @@ addTerrainLabel('왕실 구역',early.royalLabel,'model-label left royal-label',
 for(const [name,position] of early.rooms){
  addTerrainLabel(name,position,'model-label model-room',null,null,()=>early.firstTemple.visible&&detail&&controls.solomonCut.checked);
 }
+// Golgotha keeps the coordinate SUP Bible uses for the Church of the Holy Sepulchre (via-dolorosa-stations-10-14).
+const GOLGOTHA=[35.22968,31.77848], [golX,golZ]=xz(...GOLGOTHA), golY=elevAt(...GOLGOTHA);
+const golgothaMark=new T.Group();
+const golgothaRing=new T.Mesh(new T.RingGeometry(20,26,40),new T.MeshBasicMaterial({color:0xff9d6b,side:T.DoubleSide,depthTest:false}));
+golgothaRing.rotation.x=-Math.PI/2;golgothaRing.position.set(golX,golY+3,golZ);golgothaRing.renderOrder=2;
+golgothaMark.add(golgothaRing);scene.add(golgothaMark);
+let era='late';
+const cityMode=()=>mode==='site'||mode==='golgotha';
+const showingToday=()=>cityMode()&&era==='today';
+const golgothaLabel=addTerrainLabel('골고다',new T.Vector3(golX,golY+5,golZ),'golgotha','via-dolorosa-stations-10-14',' ',null,'city');
+for(const [name,lon,lat,note,show] of [
+ ['제2성벽',35.2306,31.7812,'복원안',()=>era==='jesus'&&cityGate.visible],
+ ['제1성벽',35.2320,31.77668,'복원안',()=>era==='jesus'&&mode==='golgotha'&&cityGate.visible],
+ ['제3성벽',35.22818,31.77755,'복원안',()=>era==='late'&&cityGate.visible],
+ ['오늘의 성벽',35.22842,31.78018,null,()=>era==='today']
+]){
+ const [x,z]=xz(lon,lat);
+ addTerrainLabel(name,new T.Vector3(x,elevAt(lon,lat)+9,z),'wall-label',null,note,show,'city');
+}
+// Present-day walls and building outlines, fetched only when asked for.
+let todayRequest=null;
+function loadToday(){
+ todayRequest??=fetch('./media/jerusalem-old-city-today.json').then(q=>{if(!q.ok)throw Error(q.status);return q.json()}).then(buildToday).then(()=>draw()).catch(()=>{todayRequest=null});
+}
+function buildToday(data){
+ const ground=(x,z)=>inPoly(x,z,per)?38:elevAt(...ll(x,z));
+ const positions=[],tones=[],church=new T.Color(0xff9d6b),plain=new T.Color(0xcdbf9f);
+ data.buildings.forEach((raw,index)=>{
+  const ring=raw.slice(0,-1).map(([a,b])=>xz(data.origin[0]+a*data.scale,data.origin[1]+b*data.scale));
+  if(ring.length<3)return;
+  const special=index===data.church||index===data.dome;
+  const tone=index===data.church?church:plain;
+  const levels=ring.map(p=>ground(...p)), low=Math.min(...levels)-1, high=levels.reduce((a,b)=>a+b,0)/levels.length+(special?14:7);
+  const put=(p,y,shade)=>{positions.push(p[0],y,p[1]);tones.push(tone.r*shade,tone.g*shade,tone.b*shade)};
+  ring.forEach((p,i)=>{const q=ring[(i+1)%ring.length];for(const [v,y] of [[p,low],[q,low],[q,high],[p,low],[q,high],[p,high]])put(v,y,.72)});
+  const flat=ring.map(p=>new T.Vector2(...p));
+  for(const tri of T.ShapeUtils.triangulateShape(flat,[]))for(const k of tri)put(ring[k],high,1);
+  if(special){
+   const [cx,cz]=index===data.church?xz(35.22945,31.77845):ring.reduce((a,p)=>[a[0]+p[0]/ring.length,a[1]+p[1]/ring.length],[0,0]);
+   const cap=new T.Mesh(new T.SphereGeometry(index===data.church?10:12,24,12,0,Math.PI*2,0,Math.PI/2),mat(index===data.church?0xb9b6aa:0xe0ac3a));
+   cap.position.set(cx,high,cz);todayCity.add(cap);
+  }
+ });
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geometry.setAttribute('color',new T.Float32BufferAttribute(tones,3));
+ geometry.computeVertexNormals();
+ todayCity.add(new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide})));
+ for(let i=1;i<data.wall.length;i++){
+  const p=data.wall[i-1],q=data.wall[i],[a,b]=xz(...p),[c,d]=xz(...q),n=Math.ceil(Math.hypot(c-a,d-b)/30);
+  for(let k=0;k<n;k++){
+   const x0=a+(c-a)*k/n,z0=b+(d-b)*k/n,x1=a+(c-a)*(k+1)/n,z1=b+(d-b)*(k+1)/n;
+   beam(x0,z0,x1,z1,elevAt(...ll((x0+x1)/2,(z0+z1)/2))+5,5,12,0xf0cf8e,todayCity);
+  }
+ }
+}
+const eraCopy={
+ jesus:{tag:'예수님 때 · 서기 30년 무렵 배치안',note:'전승의 자리 · 성 밖',title:'골고다는 성 밖이었습니다',lead:'예수님 때의 성벽은 제1성벽과 제2성벽까지였습니다. 골고다로 전해 온 자리는 그 바깥, 성에서 가까운 곳입니다.',body:'요한복음 19:20은 못 박히신 곳이 “성에서 가까운 고로”라고 하고, 히브리서 13:12은 “성문 밖에서”라고 합니다. 제2성벽의 정확한 선은 남아 있지 않아 견해가 갈립니다. 여기 그린 선은 한 가지 복원안입니다. 주황 고리는 자리 표시이며 언덕의 실제 모양이 아닙니다.'},
+ late:{tag:'서기 66년 무렵 · 도시 배치안',note:'전승의 자리 · 성안이 됨',title:'십여 년 뒤, 성안이 되었습니다',lead:'헤롯 아그립바 1세가 북쪽에 제3성벽을 쌓기 시작하면서, 성 밖이던 자리가 성벽 안으로 들어왔습니다.',body:'아그립바 1세(서기 41~44년에 유대를 다스림)는 공사를 끝내지 못했고, 유대인들이 전쟁 무렵에 성벽을 더 높였다고 요세푸스는 전합니다(《유대 전쟁사》 5권). 제3성벽의 선도 견해가 갈리는 복원안입니다.'},
+ today:{tag:'오늘의 옛 성 · 건물 높이는 예시',note:'오늘의 성묘교회',title:'오늘은 성묘교회가 서 있습니다',lead:'골고다로 전해 온 자리는 지금 옛 성(올드시티) 성벽 안, 성묘교회입니다.',body:'지금 보이는 성벽은 16세기 오스만 시대에 다시 쌓은 것이라 예수님 때의 성벽과 선이 다릅니다. 그래서 오늘 가 보면 골고다가 성안에 있습니다. <a href="./jerusalem-modern.html">오늘의 지형</a> · <a href="./via-dolorosa.html">비아 돌로로사</a> · <a href="./holy-sepulchre-plan.html">성묘교회 평면</a>'}
+};
 const conf={
+ golgotha:{t:[-470,52,-60],a:-.55,p:.72,d:1150},
  terrain:{t:[-205,-20,550],a:.10,p:1.04,d:1790,title:'다윗성 능선과 두 물터',lead:'동쪽 기슭의 기혼 샘에서 기드론을 따라 남쪽으로 내려가면 엔로겔로 보는 우물에 이릅니다.',body:'열왕기상 1장에서 솔로몬은 기혼에서 기름부음을 받고, 아도니야는 에느로겔(엔로겔) 곁에 모입니다. 현대 고도 자료 위에 지형과 지명을 표시했습니다.'},
  site:{t:[-275,52,155],a:.27,p:.89,d:2520,title:'성벽 안의 도시',lead:'성전산을 중심으로 상부 도시와 다윗성 능선을 구분해 보세요.',body:'성벽선은 지형 위에 올린 배치 가설이고 성벽의 높이는 예시입니다. 황토색 주거 덩어리는 구역을 읽기 위한 표시이며 개별 집 유구의 복원이 아닙니다. 공식 박물관 모형 전체를 복제하지 않았습니다.'},
  court:{t:[-6,51,6],a:.68,p:.70,d:830,title:'지형 위의 성전산',lead:'성전산 옹벽·왕의 주랑·안쪽 뜰·성전 본체를 차례로 봅니다.',body:'여인의 뜰 → 니카노르 문 → 이스라엘·제사장의 뜰 → 번제단과 성전 본체를 따라 읽을 수 있도록 정리했어요. 이 차례는 미슈나를 따른 것이며, 요세푸스의 기록을 근거로 니카노르 문을 여인의 뜰 동쪽 입구로 보는 견해도 있습니다. 왕의 주랑 남쪽에는 서쪽 이중문과 동쪽 삼중문으로 오르는 계단이 따로 있습니다. 문과 계단의 모습은 복원안이며, 도면과 현재 옹벽을 맞춘 위치에는 몇 m의 오차가 있을 수 있습니다.'},
@@ -448,7 +529,7 @@ function frame(){
  if(mode==='terrain'&&detailViews[period])return detail?detailViews[period]:earlyOverview;
  return conf[mode];
 }
-const controls=Object.fromEntries(['cityLayer','houses','contrast','showValleys','valleyOption','exaggerate','exaggerateOption','terrainPeriod','earlyLegend','earlyTopography','earlyFocus','solomonCutControl','solomonCut','areaGPhoto','templeDimensions','areaGSource','solomonSource','solomonText','cityOptions','terrainOptions','terrainSources','cityLegend','modelTag','mapNorth','desc','plan'].map(id=>[id,document.getElementById(id)]));
+const controls=Object.fromEntries(['cityLayer','houses','contrast','showValleys','valleyOption','exaggerate','exaggerateOption','terrainPeriod','earlyLegend','earlyTopography','earlyFocus','solomonCutControl','solomonCut','areaGPhoto','templeDimensions','areaGSource','solomonSource','solomonText','cityOptions','terrainOptions','terrainSources','cityLegend','eraOptions','modelTag','mapNorth','desc','plan'].map(id=>[id,document.getElementById(id)]));
 function updateLayers(){
  const geography=mode==='terrain', cutaway=mode==='section';
  const period=controls.terrainPeriod.value;
@@ -473,8 +554,8 @@ function updateLayers(){
  controls.areaGPhoto.open=showDavid&&detail;
  controls.areaGSource.hidden=!showDavid&&!showSolomon;
  controls.solomonSource.hidden=controls.solomonText.hidden=!showSolomon;
- const city=!geography&&!cutaway;
- const showTemple=overlay||(city&&controls.contrast.checked);
+ const city=!geography&&!cutaway, today=showingToday();
+ const showTemple=overlay||(city&&!today&&controls.contrast.checked);
  terrain.visible=!geography&&!cutaway;
  sharedTerrain.visible=geography&&!showTemple;
  contours.visible=sharedTerrain.visible&&(!detail||showDavid);
@@ -483,9 +564,17 @@ function updateLayers(){
  sun.intensity=detail?2.35:2.15;
  document.body.dataset.detail=String(detail);
  terrainWithCity.visible=geography&&showTemple;
- cityGate.visible=overlay||(city&&controls.cityLayer.checked);
+ cityGate.visible=overlay||(city&&!today&&controls.cityLayer.checked);
+ thirdWall.visible=lateHouses.visible=geography||era!=='jesus';
+ todayCity.visible=today;
+ if(today)loadToday();
+ golgothaMark.visible=cityMode();
+ setLabelText(golgothaLabel,'골고다',eraCopy[era].note);
+ controls.eraOptions.hidden=!cityMode();
+ for(const button of document.querySelectorAll('[data-era]'))button.setAttribute('aria-pressed',button.dataset.era===era);
  houseLayer.visible=overlay||(cityGate.visible&&controls.houses.checked);
- bounds.visible=outer.visible=courts.visible=showTemple;
+ outer.visible=courts.visible=showTemple;
+ bounds.visible=showTemple||today;
  temple.visible=cutaway||showTemple;
  shell.visible=!cutaway;
  section.visible=cutaway;
@@ -504,13 +593,13 @@ function updateLayers(){
  for(const mesh of [terrain,sharedTerrain,terrainWithCity]){
   mesh.geometry.setAttribute('color',showValleys?mesh.userData.valleyColors:mesh.userData.baseColors);
  }
- controls.cityOptions.hidden=geography;
+ controls.cityOptions.hidden=geography||today;
  controls.terrainOptions.hidden=!geography;
  controls.terrainSources.hidden=!geography;
- controls.cityLegend.hidden=geography&&!overlay;
- controls.mapNorth.hidden=!geography;
+ controls.cityLegend.hidden=(geography&&!overlay)||today;
+ controls.mapNorth.hidden=!geography&&mode!=='golgotha';
  const geographyTags={land:'현대 지형 · 등고선 간격 20m'+(heightScale===2?' · 높이 2배 과장':''),david:detail?'다윗성 G구역 · 발굴 유적 모형':'다윗 시대 · 추정 도시 모형',solomon:detail?'솔로몬 성전 · 본문 기반 복원':'솔로몬 시대 · 추정 도시 모형',herod:'현대 지형 · 서기 66년 무렵 건축'};
- controls.modelTag.textContent=geography?geographyTags[period]:'서기 66년 무렵 · 도시 배치안';
+ controls.modelTag.textContent=geography?geographyTags[period]:cityMode()?eraCopy[era].tag:era==='jesus'&&mode==='court'?eraCopy.jesus.tag:eraCopy.late.tag;
  document.body.dataset.period=geography?period:'';
  document.body.dataset.sceneView=geography&&sceneView?sceneView:'';
  if(davidRidgeLabel){
@@ -526,7 +615,7 @@ function updateLayers(){
  document.body.dataset.temple=String(temple.visible);
 }
 function renderDescription(){
- const q=mode==='terrain'?(sceneView&&sceneViews[sceneView]||periodCopy[controls.terrainPeriod.value]||conf.terrain):conf[mode];
+ const q=mode==='terrain'?(sceneView&&sceneViews[sceneView]||periodCopy[controls.terrainPeriod.value]||conf.terrain):mode==='golgotha'||(mode==='site'&&era!=='late')?eraCopy[era]:conf[mode];
  controls.desc.innerHTML='<h2>'+q.title+'</h2><p class="lead">'+q.lead+'</p><p class="muted">'+q.body+'</p>';
 }
 function frameCamera(){
@@ -553,11 +642,11 @@ function draw(){
  cam.position.set(target.x+Math.sin(ang)*Math.cos(elev)*dist,target.y+Math.sin(elev)*dist,target.z+Math.cos(ang)*Math.cos(elev)*dist);
  cam.lookAt(target);
  r.render(scene,cam);
- if(mode==='terrain')controls.mapNorth.firstElementChild.style.transform='rotate('+ang+'rad)';
+ if(mode==='terrain'||mode==='golgotha')controls.mapNorth.firstElementChild.style.transform='rotate('+ang+'rad)';
  const placed=[];
  for(const [view,label,position,show] of labels){
-  const active=view===mode||(view==='valleys'&&(mode==='terrain'||mode==='site'));
-  if(!active||(show&&!show())||(view==='site'&&label.textContent==='헤롯 성전'&&!temple.visible)||(view==='court'&&!temple.visible)||(label.textContent==='성벽 복원안'&&!cityGate.visible)){
+  const active=view===mode||(view==='city'&&cityMode())||(view==='valleys'&&(mode==='terrain'||mode==='site'));
+  if(!active||(show&&!show())||(view==='site'&&label.textContent==='헤롯 성전'&&!temple.visible)||(view==='court'&&!temple.visible)){
    label.hidden=true;
    continue;
   }
@@ -585,10 +674,24 @@ function draw(){
   label.style.left=labelX+'px';
   label.style.top=labelY+'px';
  }
+ if(cityMode())hideOverlaps();
+}
+// Golgotha and the wall names come first; other names step aside when they would cover them.
+function hideOverlaps(){
+ const kept=[], rank=view=>view==='city'?0:view==='site'?1:2;
+ const shown=labels.filter(([,label])=>!label.hidden).sort((a,b)=>rank(a[0])-rank(b[0]));
+ const boxes=shown.map(([,label])=>label.getBoundingClientRect());
+ shown.forEach(([,label],i)=>{
+  const a=boxes[i];
+  if(kept.some(b=>a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom+3&&a.bottom>b.top-3))label.hidden=true;
+  else kept.push(a);
+ });
 }
 function size(){W=host.clientWidth;Hpx=host.clientHeight;cam.aspect=W/Hpx;cam.fov=W/Hpx<.95?51:39;cam.updateProjectionMatrix();r.setSize(W,Hpx,false);draw()}
 const clip=(x,l,h)=>Math.max(l,Math.min(x,h));
-for(const el of document.querySelectorAll('[data-view]'))el.onclick=()=>{sceneView=null;go(el.dataset.view)};
+for(const el of document.querySelectorAll('[data-view]'))el.onclick=()=>{sceneView=null;if(el.dataset.view==='golgotha'&&mode!=='golgotha')era='jesus';go(el.dataset.view)};
+// Changing the era keeps the camera where it is.
+for(const el of document.querySelectorAll('[data-era]'))el.onclick=()=>{era=el.dataset.era;updateLayers();renderDescription();draw()};
 document.getElementById('reset').onclick=()=>frameCamera();
 document.getElementById('plan').onclick=()=>{top=!top;elev=top?1.565:frame().p;ang=top?0:frame().a;document.getElementById('plan').setAttribute('aria-pressed',top);draw()};
 const pts=new Map(), cv=r.domElement;let oldPinch=0;
@@ -663,11 +766,13 @@ function openLinkedView(){
   return;
  }
  sceneView=null;
+ const eraParam=params.find(p=>p.startsWith('era='))?.slice(4);
+ era=eraCopy[eraParam]?eraParam:view==='golgotha'?'jesus':'late';
  const earlyPeriod=view==='david'||view==='solomon';
  controls.terrainPeriod.value=earlyPeriod?view:'land';
  controls.solomonCut.checked=false;
  controls.exaggerate.checked=false;
- go(earlyPeriod||view==='terrain'?'terrain':'site');
+ go(earlyPeriod||view==='terrain'?'terrain':view==='golgotha'?'golgotha':'site');
 }
 openLinkedView();
 window.addEventListener('hashchange',openLinkedView);
